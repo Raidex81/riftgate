@@ -29,6 +29,34 @@ const SECTIONS = [
         ["UCw--xPGVVxYzRsWyV1nFqgg", "Daniel Greene"], ["UCy6Qlkv2hif7KPtmMmNUGUw", "PeruseProject"], ["UCmT3SYwGCZvzFLTo_18Cvnw", "BooksandLala"],
         ["UCW5R53ckTBE4JJtUmc64lng", "BookswithEmilyFox"], ["UCOkc2PP2lPDUMLg0p6rGGDQ", "polandbananasBOOKS"], ["UC6i_QSkT7pCQH1llVVGd6cA", "readwithcindy"]] }
 ];
+
+// Trending: news, review and fan channels about each topic Riftgate covers (not only the
+// studios' own), so a video about any game, film, series, anime or book can show up,
+// whether or not it's in Riftgate. Every id checked against its channel's feed.
+const TOPICS = [
+    { id: "games", label: "Games", interests: ["games", "free"], channels: [
+        ["UCNvzD7Z-g64bPXxGzaQaa4g", "gameranx"], ["UCZ7AeeVbyslLM_8-nVy2B8Q", "Skill Up"], ["UC9PBzalIcEQCsiIkq36PyUA", "Digital Foundry"],
+        ["UCo_IB5145EVNcf8hw1Kku7w", "The Game Theorists"], ["UCsvn_Po0SmunchJYOWpOxMg", "videogamedunkey"], ["UCXIvhdNOzEdpdCSxTzsJm6w", "LegacyKillaHD"],
+        ["UCmXH6CX_juGwNFTj3PESdoA", "MrMattyPlays"], ["UCK9_x1DImhU-eolIay5rb2Q", "ACG"], ["UCT6QFE3peNry9PdO5uGj96g", "Kinda Funny Games"],
+        ["UCl7ZXbZUCWI2Hz--OrO4bsA", "Nintendo Life"], ["UCK-65DO2oOxxMwphl2tYtcw", "Game Informer"], ["UCciKycgzURdymx-GRSY2_dA", "Eurogamer"],
+        ["UCuVxaQDraOja6xKidcmoufA", "Polygon"], ["UC0fDG3byEcMtbOqPMymDNbw", "/noclip"]] },
+    { id: "screen", label: "Films & series", interests: ["screen"], channels: [
+        ["UCSJPFQdZwrOutnmSFYtbstA", "The Critical Drinker"], ["UC7v3-2K1N84V67IF-WTRG-Q", "Jeremy Jahns"], ["UC7yRILFFJ2QZCykymr8LPwA", "New Rockstars"],
+        ["UCL8h3ri2WN_-IbviBlWtUcQ", "CinemaWins"], ["UC3sznuotAs2ohg_U__Jzj_Q", "The Film Theorists"], ["UCYUQQgogVeQY8cMQamhHJcg", "CinemaSins"],
+        ["UCCqEeDAUf4Mg0GgEN658tkA", "Chris Stuckmann"], ["UCgRQHK8Ttr1j9xCEpCAlgbQ", "Variety"], ["UC_vz6SvmIkYs1_H3Wv2SKlg", "IMDb"],
+        ["UCq-O4Sq5kfgFgJN2jcgo8hw", "CinemaBlend"], ["UC2iUwfYi_1FCGGqhOUNx-iA", "ScreenRant"]] },
+    { id: "anime", label: "Anime", interests: ["anime"], channels: [
+        ["UCcmxOGYGF51T1XsqQLewGtQ", "Trash Taste"], ["UCBs2Y3i14e1NWQxOGliatmg", "Mother's Basement"], ["UC7dF9qfBMXrSlaaFFDvV_Yg", "Gigguk"],
+        ["UC14Yc2Qv92DMuyNRlHvpo2Q", "TOHO animation"], ["UCDb0peSmF5rLX7BvuTcJfCw", "Aniplex USA"], ["UC3ETCazlHenpXEsrEJH-k5A", "The Anime Man"]] },
+    { id: "books", label: "Books", interests: ["books"], channels: [
+        ["UCkSMDOtrKr43OGSSmKnx6tQ", "The Book Leo"], ["UCRfzPJWEHvpak4D4L8HD9hQ", "Bookborn"], ["UCm_DGonIiSrLBGLz0ProiWA", "Mike's Book Reviews"],
+        ["UCDPo9-NZFNi2Gwe8LnlvAUQ", "jessethereader"]] }
+];
+// the Watch sections' channels count for trending too: which topic each belongs to
+const SECTION_TOPIC = { games: "games", free: "games", movies: "screen", series: "screen", books: "books" };
+const ANIME_CHANNELS = new Set(["UC6pGDc4bFGD1_36IKv3FnYg", "UCBSs9x2KzSLhyyA9IKyt4YA"]); // Crunchyroll, Netflix Anime
+const topicOf = (section, channelId) => (ANIME_CHANNELS.has(channelId) ? "anime" : SECTION_TOPIC[section] || null);
+
 const feedUrl = (channelId) => `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`;
 
 const XML = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'", "&apos;": "'" };
@@ -81,4 +109,19 @@ function aboutYours(videos, titles, max = 12) {
     return out.sort((a, b) => b.views - a.views).slice(0, max);
 }
 
-module.exports = { SECTIONS, feedUrl, parseFeed, mostWatched, aboutYours, unxml };
+// Trending: the videos of the last few days getting the most views an hour (a big video from
+// last week and one that took off this morning both count), at most `perChannel` from a channel.
+// When the last `hours` hold too few, the last week's.
+function trending(videos, { hours = 72, max = 30, perChannel = 3, now = Date.now() } = {}) {
+    const age = (v) => (now - Date.parse(v.published)) / 3600e3;
+    const fresh = (h) => (videos || []).filter((v) => v && !v.short && v.published && v.views > 0 && age(v) <= h && age(v) >= -1);
+    let pool = fresh(hours);
+    if (pool.length < 12) pool = fresh(Math.max(hours, 168));
+    const seen = new Set(), by = new Map();
+    return pool.map((v) => ({ ...v, perHour: Math.round(v.views / (Math.max(age(v), 0) + 2)) }))
+        .sort((a, b) => b.perHour - a.perHour || b.views - a.views)
+        .filter((v) => { if (seen.has(v.id)) return false; seen.add(v.id); const n = by.get(v.channel) || 0; if (n >= perChannel) return false; by.set(v.channel, n + 1); return true; })
+        .slice(0, max);
+}
+
+module.exports = { SECTIONS, TOPICS, topicOf, feedUrl, parseFeed, mostWatched, aboutYours, trending, unxml };

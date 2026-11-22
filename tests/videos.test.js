@@ -44,3 +44,29 @@ assert.deepStrictEqual(v.aboutYours(feed, ["Wave"]), [], "part of a word doesn't
 assert.deepStrictEqual(v.aboutYours(feed, []), []);
 
 console.log("videos: ok");
+
+// trending: views an hour, the last 3 days (a week when too few), at most 3 a channel
+{
+    const now = Date.parse("2026-11-22T12:00:00Z");
+    const at = (h) => new Date(now - h * 3600e3).toISOString();
+    const vids = [];
+    for (let i = 0; i < 14; i++) vids.push({ id: `a${String(i).padStart(10, "0")}`, title: `A${i}`, channel: `C${i % 5}`, published: at(10 + i), views: 1000 * (i + 1), short: false });
+    vids.push({ id: "big00000000", title: "Big", channel: "Z", published: at(2), views: 400000, short: false });
+    vids.push({ id: "old00000000", title: "Old", channel: "Z", published: at(24 * 6), views: 9e6, short: false });
+    vids.push({ id: "sho00000000", title: "Short", channel: "Z", published: at(1), views: 9e6, short: true });
+    const t = v.trending(vids, { now });
+    assert.strictEqual(t[0].id, "big00000000", "the one taking off leads");
+    assert.ok(!t.some((v) => v.id === "old00000000"), "older than 3 days left out when there are enough");
+    assert.ok(!t.some((v) => v.short), "no Shorts");
+    const per = {}; t.forEach((v) => { per[v.channel] = (per[v.channel] || 0) + 1; });
+    assert.ok(Object.values(per).every((n) => n <= 3), "3 a channel at most");
+    assert.strictEqual(t[0].perHour, Math.round(400000 / 4));
+    const few = v.trending(vids.slice(14), { now });
+    assert.ok(few.some((v) => v.id === "old00000000"), "too few: the last week's");
+    assert.strictEqual(v.topicOf("series", "UC6pGDc4bFGD1_36IKv3FnYg"), "anime");
+    assert.strictEqual(v.topicOf("free", "x"), "games");
+    const ids = v.TOPICS.flatMap((tp) => tp.channels.map(([id]) => id));
+    assert.ok(ids.every((id) => /^UC[\w-]{22}$/.test(id)), "channel ids");
+    assert.strictEqual(new Set(ids).size, ids.length, "no channel twice");
+    console.log("videos: trending ok");
+}

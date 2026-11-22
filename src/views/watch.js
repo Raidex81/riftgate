@@ -14,7 +14,7 @@ import * as journal from "../app/store.js";
 import { ago } from "../app/format.js";
 import { shortAgo } from "../app/sources.js";
 import { toast } from "../components/toast.js";
-import { thumb, views, videoCard, player, markSeen, later, isLater, toggleLater } from "../components/videos.js";
+import { thumb, views, videoCard, player, markSeen, later, isLater, toggleLater, trendingTopics, trendingAll } from "../components/videos.js";
 
 const RANGES = [[7, "This week"], [14, "Two weeks"], [31, "This month"]];
 
@@ -84,8 +84,8 @@ export default {
                     h("label.wt-switch", null, h("input", { type: "checkbox", checked: wide, onchange: (e) => { wide = e.target.checked; journal.setPref("watch:wide", wide); stage.classList.toggle("wide", wide); } }), h("span", null, "Wide screen"))));
         }
 
-        function row(title, sub, list, { id, ranked = true } = {}) {
-            const track = h("div.wt-track", null, ...list.map((v, i) => videoCard(v, { rank: ranked ? i + 1 : null, onClick: (x) => show(x, { play: true, scroll: true }) })));
+        function row(title, sub, list, { id, ranked = true, rising = false } = {}) {
+            const track = h("div.wt-track", null, ...list.map((v, i) => videoCard(v, { rank: ranked ? i + 1 : null, rising, onClick: (x) => show(x, { play: true, scroll: true }) })));
             const step = (dir) => track.scrollBy({ left: dir * track.clientWidth * 0.85, behavior: "smooth" });
             return h("section.wt-row", { dataset: { row: id || "" } },
                 h("div.wt-rowhead", null, h("div", null, h("h2", null, title), sub ? h("p.muted", null, sub) : null),
@@ -120,6 +120,8 @@ export default {
                 .sort((a, b) => b.lvl - a.lvl || a.i - b.i);
             clear(rows);
             order = [];
+            const hot = trendingAll(trendingTopics(r), 30);
+            if (hot.length >= 4) { rows.append(row("Trending now", "Taking off in the last few days, about games, films, series, anime and books, from news, review and fan channels too.", hot, { id: "trending", rising: true })); order.push(...hot); }
             if (r.yours && r.yours.length) { rows.append(row("About your games and shows", "Videos naming something in your Library or the shows you follow.", r.yours, { id: "yours" })); order.push(...r.yours); }
             for (const s of sections) {
                 const list = s.videos.map((v) => ({ ...v, section: s.label }));

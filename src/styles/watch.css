@@ -104,3 +104,7 @@
 .nx-watch .wt-rowhead h2 { display: flex; gap: 8px; align-items: center; }
 .nx-watch .wt-rowhead h2 svg { width: 20px; height: 20px; color: var(--rift-pink); }
 .nx-watch .wt-rowhead .actions { display: flex; gap: var(--s2); align-items: center; }
+.nx-watch > .chips { margin: 0 0 var(--s3); }
+.wt-rise { position: absolute; right: 8px; top: 8px; display: inline-flex; gap: 4px; align-items: center; padding: 2px 8px; border-radius: 6px; font-size: var(--t-xs); font-weight: 700;
+    background: rgba(0, 0, 0, .72); color: #ffd28a; backdrop-filter: blur(4px); }
+.wt-rise svg { width: 12px; height: 12px; }

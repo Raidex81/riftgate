@@ -34,12 +34,13 @@ export function toggleLater(v) {
 export function playOnOpen(v) { try { sessionStorage.setItem("watch:open", JSON.stringify(v)); } catch (e) { /* */ } location.hash = "watch"; }
 
 // a card: the picture, its rank and views, the title and channel; a tick once you've seen it
-export function videoCard(v, { rank = null, onClick } = {}) {
+export function videoCard(v, { rank = null, rising = false, onClick } = {}) {
     const seen = isSeen(v.id);
     return h(`button.wt-card${seen ? ".seen" : ""}`, { type: "button", dataset: { id: v.id }, title: v.title, onclick: () => onClick && onClick(v) },
         h("span.wt-thumb", null, h("img", { src: thumb(v.id), alt: "", loading: "lazy", onerror: (e) => { e.target.style.visibility = "hidden"; } }),
             rank ? h("span.wt-rank", null, `#${rank}`) : null,
             h("span.wt-views", null, icon("eye"), views(v.views)),
+            rising && v.perHour ? h("span.wt-rise", { title: "Views an hour since it came out" }, icon("trending"), perHour(v.perHour)) : null,
             seen ? h("span.wt-seen", null, icon("check"), h("span", null, "Seen")) : null,
             h("span.wt-hover", null, icon("play"))),
         h("span.wt-title", { translate: "no" }, v.title),
@@ -68,23 +69,44 @@ export function player(id, { title = "", onEnd, onError } = {}) {
     return { el: frame, stop: () => window.removeEventListener("message", onMsg) };
 }
 
-// Nexus: the most watched videos right now, from the sections you're into; a click plays it in Watch
-export function watchStrip() {
+// Trending: the topics you're into (an interest you turned off isn't shown), and their videos
+// together, the fastest-rising first
+export function trendingTopics(r) {
+    return ((r && r.trending) || []).filter((t) => t.videos && t.videos.length && interests.level(...(t.interests || [])) > 0);
+}
+export function trendingAll(topics, max = 30) {
+    const seen = new Set();
+    return topics.flatMap((t) => t.videos.map((v) => ({ ...v, section: t.label })))
+        .sort((a, b) => (b.perHour || 0) - (a.perHour || 0)).filter((v) => !seen.has(v.id) && seen.add(v.id)).slice(0, max);
+}
+export const perHour = (n) => `${views(n)}/h`;
+
+// Nexus: what's trending on YouTube now about games, films, series, anime and books (any of
+// them, in Riftgate or not), a tab per topic; a click plays it in Watch
+export function trendingStrip() {
     const track = h("div.wt-track");
+    const tabs = h("div.chips", { role: "group", "aria-label": "Topic" });
     const step = (dir) => track.scrollBy({ left: dir * track.clientWidth * 0.85, behavior: "smooth" });
-    const el = h("section.wt-row.nx-watch", { hidden: true },
-        h("div.wt-rowhead", null, h("div", null, h("h2", null, icon("play"), h("span", null, "Most watched now")), h("p.muted", null, "The videos everyone is watching from game, film, TV and book channels.")),
+    const el = h("section.wt-row.nx-watch", { hidden: true, dataset: { row: "trending" } },
+        h("div.wt-rowhead", null, h("div", null, h("h2", null, icon("flame"), h("span", null, "Trending on YouTube")),
+            h("p.muted", null, "The videos taking off right now about games, films, series, anime and books, from news, review and fan channels as well as the studios'.")),
             h("div.actions", null, h("button.icon-btn", { type: "button", "aria-label": "Back", onclick: () => step(-1) }, icon("left")), h("button.icon-btn", { type: "button", "aria-label": "More", onclick: () => step(1) }, icon("right")),
                 h("button.btn.ghost", { type: "button", onclick: () => { location.hash = "watch"; } }, "Open Watch", icon("right")))),
-        track);
+        tabs, track);
     call("r2-videos", { days: 14 }).then((r) => {
-        if (!r || !r.sections) return;
-        const picked = [];
-        for (const s of r.sections) if (interests.level(s.interest) > 0) picked.push(...s.videos.slice(0, 6).map((v) => ({ ...v, section: s.label })));
-        const top = picked.sort((a, b) => b.views - a.views).slice(0, 14);
-        if (top.length < 4) return;
-        clear(track).append(...top.map((v, i) => videoCard(v, { rank: i + 1, onClick: playOnOpen })));
-        el.hidden = false;
+        const topics = trendingTopics(r);
+        if (!topics.length) return;
+        const lists = { all: trendingAll(topics, 30), ...Object.fromEntries(topics.map((t) => [t.id, t.videos.map((v) => ({ ...v, section: t.label }))])) };
+        let on = journal.pref("nexus:trending", "all");
+        if (!lists[on]) on = "all";
+        const paint = () => {
+            clear(tabs).append(...[["all", "Everything"], ...topics.map((t) => [t.id, t.label])].map(([id, label]) =>
+                h("button.chip", { type: "button", "aria-pressed": String(id === on), onclick: () => { on = id; journal.setPref("nexus:trending", id); paint(); } }, label)));
+            clear(track).append(...lists[on].map((v, i) => videoCard(v, { rank: i + 1, rising: true, onClick: playOnOpen })));
+            track.scrollLeft = 0;
+        };
+        paint();
+        el.hidden = lists.all.length < 4;
     }).catch(() => { /* no strip */ });
     return el;
 }

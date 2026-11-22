@@ -2157,5 +2157,11 @@ export default {
     "YouTube only plays that one on YouTube": "Esse vídeo só dá para ver no YouTube",
     "Most watched now": "Os mais vistos agora",
     "The videos everyone is watching from game, film, TV and book channels.": "Os vídeos que todos estão a ver, de canais de jogos, cinema, TV e livros.",
-    "Open Watch": "Abrir Ver"
+    "Open Watch": "Abrir Ver",
+    "Trending on YouTube": "Em alta no YouTube",
+    "The videos taking off right now about games, films, series, anime and books, from news, review and fan channels as well as the studios'.": "Os vídeos que estão a disparar agora sobre jogos, filmes, séries, anime e livros, de canais de notícias, críticas e fãs, além dos dos estúdios.",
+    "Trending now": "Em alta agora",
+    "Taking off in the last few days, about games, films, series, anime and books, from news, review and fan channels too.": "A disparar nos últimos dias, sobre jogos, filmes, séries, anime e livros, também de canais de notícias, críticas e fãs.",
+    "Films & series": "Filmes e séries",
+    "Views an hour since it came out": "Visualizações por hora desde que saiu"
 };
