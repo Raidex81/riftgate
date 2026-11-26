@@ -6,7 +6,7 @@ Everything Riftgate runs on Supabase, kept as code. Production project:
 ## Current state (Riftgate 2.0)
 
 - **Database:** migrations `0001`–`0009` below are applied; **`0010` (the opt-in usage
-  count, new in October 2026) still needs applying** in the SQL Editor before the count works (the app works without it). `select public.get_backend_info();` shows the live version;
+  count, new in October 2026) and `0011` (Friends and votes on ideas, new in November 2026) still need applying** in the SQL Editor before those work (the app works without them and says so). `select public.get_backend_info();` shows the live version;
   the app reads it to decide which server features it can use.
 - **Edge Functions deployed:**
 
@@ -42,6 +42,7 @@ Everything Riftgate runs on Supabase, kept as code. Production project:
   | 0008 | `20260926000800_vault_clean_fix.sql` | "Clean Vault now" passes Supabase's safe-delete check |
   | 0009 | `20261002000900_r2_themes.sql` | Shared theme gallery: `public.r2_themes` (public read only), `r2_publish_theme` / `r2_delete_theme` checked against the login session, `r2_use_theme` counter. Safe to run twice. Verify: `select count(*) from public.r2_themes;` |
   | 0010 | `20261011001000_usage_pings.sql` | Opt-in anonymous weekly count (October 2026): `public.r2_usage_pings` (no direct access), `r2_usage_ping(install, version, platform)` records this week's visit, `r2_usage_weekly(username, password)` for admins. Safe to run twice. Verify: `select public.r2_usage_ping(repeat('a', 32), '2.1.0', 'win');` then `delete from public.r2_usage_pings where install = repeat('a', 32);` |
+  | 0011 | `20261126001100_r2_friends_and_votes.sql` | Friends and votes (November 2026): `public.r2_profiles` (what you share with friends: playing, watching, reading, favourites; off until you turn it on), `public.r2_friends` (requests; accepted = friends), `public.r2_votes` (one vote per account per suggestion), all with no direct access. `r2_social_save`, `r2_friend_request`, `r2_friend_answer`, `r2_friend_remove`, `r2_friends` (a friend's shelf only when you're friends and they share), `r2_vote`, `r2_vote_counts`, every change checked against the login session. Safe to run twice. Verify: `select public.r2_vote_counts(null, null);` |
 
 - `rollback/` — one undo script per migration (0008 needs none).
 - `tests/` — `run.sh` applies every migration to a throwaway local

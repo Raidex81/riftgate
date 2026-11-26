@@ -1,6 +1,8 @@
 // Riftgate — Suggestions: ideas, bugs and app submissions from everyone,
 // with the Riftgate Team's replies and what happened to each (Applied or
-// Refused). Admins reply, mark, remove and export from right here.
+// Refused). Everyone signed in can vote for the ones they want most (one
+// vote each), and Most wanted puts them in that order: it's how the next
+// feature is chosen. Admins reply, mark, remove and export from right here.
 
 import { h, icon, clear, debounce } from "../app/dom.js";
 import { call, forget } from "../app/api.js";
@@ -10,6 +12,7 @@ import * as suggestWatch from "../app/suggest-watch.js";
 import { openAccount } from "../components/account.js";
 import { toast } from "../components/toast.js";
 import { ago } from "../app/format.js";
+import * as journal from "../app/store.js";
 
 const CATEGORIES = [
     { id: "Feature Request", label: "Feature request", icon: "sparkles" },
@@ -30,6 +33,8 @@ const CAT_LABEL = { "Feature Request": "Feature request", Bug: "Bug", Other: "Ot
 export default {
     async render(root) {
         let filter = "all", query = "", category = "Feature Request";
+        let sort = journal.pref("suggestions:sort", "new") === "votes" ? "votes" : "new";
+        let votes = { counts: {}, mine: new Set(), ready: false };
         await account.ready();
         const me = account.current();
         const role = await admin.myRole();
@@ -61,6 +66,10 @@ export default {
 
         // ---- List ----
         const chips = h("div.chips", { role: "group", "aria-label": "Show" });
+        const sorts = h("div.chips.sg-sorts", { role: "group", "aria-label": "Order" });
+        const paintSorts = () => clear(sorts).append(...[["new", "Newest"], ["votes", "Most wanted"]].map(([id, label]) =>
+            h("button.chip", { type: "button", "aria-pressed": String(sort === id), onclick: () => { sort = id; journal.setPref("suggestions:sort", id); paintSorts(); paint(); } }, id === "votes" ? icon("trending") : null, label)));
+        paintSorts();
         const search = h("input.input", { type: "search", placeholder: "Search suggestions", "aria-label": "Search suggestions", style: { width: "240px" } });
         const list = h("div.sg-list");
         const tools = h("div.actions");
@@ -79,7 +88,7 @@ export default {
                 h("div", null, h("h1", null, "Suggestions"), h("p", null, "Got an idea for Riftgate, or found a bug? Everyone can see what's been suggested, and the Riftgate Team answers here.")),
                 tools),
             h("section.sg-compose", null, catChips, text, h("div.sg-row", null, who, count), err, h("div", null, send)),
-            h("div.sg-filters", null, chips, search),
+            h("div.sg-filters", null, chips, h("div.sg-filters-right", null, sorts, search)),
             list);
 
         let all = [], admins = [];
@@ -102,9 +111,26 @@ export default {
                 });
         }
 
+        // one vote per account: click again to take it back
+        function voteButton(s) {
+            if (s.cat === "App" || !votes.ready) return null;
+            const n = votes.counts[s.id] || 0, on = votes.mine.has(s.id);
+            const b = h(`button.sg-vote${on ? ".on" : ""}`, { type: "button", "aria-pressed": String(on), title: on ? "Take your vote back" : "Vote for this: you want it too",
+                onclick: async () => {
+                    if (!account.current().signedIn) { openAccount("in", { reason: "Sign in to vote for the suggestions you want most." }); return; }
+                    b.disabled = true;
+                    const x = await call("r2-vote", { id: s.id, on: !on }).catch((e) => ({ error: e.message }));
+                    b.disabled = false;
+                    if (x && x.ok) { votes.counts[s.id] = x.votes; if (on) votes.mine.delete(s.id); else votes.mine.add(s.id); b.replaceWith(voteButton(s)); if (!on) toast("Voted"); }
+                    else toast((x && x.signIn) ? "Sign in again to vote" : (x && x.error) || "Your vote didn't go through.", "err");
+                } }, icon("trending"), h("b", null, String(n)), h("span", null, n === 1 ? "vote" : "votes"));
+            return b;
+        }
+
         function item(s) {
             const r = roleName(s.username);
             const el = h("article.sg-item", { dataset: { status: s.status || "open" } },
+                voteButton(s),
                 h("div.sg-meta", null,
                     h("b", null, s.username || "Anonymous"),
                     r ? h("span.sg-admin", null, r) : null,
@@ -147,6 +173,7 @@ export default {
                 all: () => true, mine: (s) => s.username === me2, answered: (s) => s.replies.length || s.status
             }[filter] || ((s) => s.cat === filter);
             const shown = all.filter(f).filter((s) => !q || `${s.text} ${s.username || ""}`.toLowerCase().includes(q));
+            if (sort === "votes") shown.sort((a, b) => (votes.counts[b.id] || 0) - (votes.counts[a.id] || 0) || Date.parse(b.created_at) - Date.parse(a.created_at));
             clear(list);
             if (!shown.length) { list.appendChild(h("div.empty", null, icon("list"), h("h3", null, all.length ? "Nothing matches" : "No suggestions yet"), h("p", null, all.length ? "Try another filter." : "Be the first!"))); return; }
             shown.forEach((s) => list.appendChild(item(s)));
@@ -155,8 +182,12 @@ export default {
         async function load() {
             clear(list).appendChild(h("p.muted", null, "Loading suggestions…"));
             forget("get-admin-list-detailed");
-            const [r, adm] = await Promise.all([call("get-suggestions"), admin.adminList()]);
+            const [r, adm, v] = await Promise.all([call("get-suggestions"), admin.adminList(), call("r2-votes-get").catch(() => null)]);
             admins = adm;
+            // votes (until Riftgate's server has them, the page works without)
+            votes = v && v.ok ? { counts: v.counts || {}, mine: new Set(v.mine || []), ready: true } : { counts: {}, mine: new Set(), ready: false };
+            sorts.hidden = !votes.ready;
+            if (!votes.ready) sort = "new";
             if (!r || !r.success) { clear(list).appendChild(h("div.empty", null, icon("info"), h("h3", null, (r && r.error) || "Suggestions couldn't load."))); return; }
             // Applied or refused ones stay visible for a day, as in Riftgate 1.x (admins see all)
             all = r.suggestions

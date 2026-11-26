@@ -67,7 +67,7 @@ export function wishItem(it, m) {
 // ---- Settings ---------------------------------------------------------------------
 export async function alertSettings() {
     const s = await settings({ fresh: true });
-    return { free: s.freeGameAlerts !== false, wishlist: s.wishlistAlerts !== false, episodes: s.episodeAlerts !== false, releases: s.releaseAlerts !== false, background: !!s.runInBackground, startup: !!s.launchAtStartup };
+    return { free: s.freeGameAlerts !== false, wishlist: s.wishlistAlerts !== false, episodes: s.episodeAlerts !== false, releases: s.releaseAlerts !== false, friends: s.friendAlerts !== false, background: !!s.runInBackground, startup: !!s.launchAtStartup };
 }
 // Keep running in the tray (so alerts reach you with the window closed) and start with Windows
 export async function keepWatching(on) {

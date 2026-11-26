@@ -39,6 +39,8 @@ import journalView from "../views/journal.js";
 import themesView from "../views/themes.js";
 import duneView from "../views/dune.js";
 import watchView from "../views/watch.js";
+import friendsView from "../views/friends.js";
+import * as friendsApp from "./friends.js";
 import * as D from "./data.js";
 import suggestionsView from "../views/suggestions.js";
 import { bellButton, openWhatsNew, checkForUpdates } from "../components/whatsnew.js";
@@ -69,6 +71,7 @@ const VIEWS = [
     { id: "apps", label: "Applications", icon: "app", view: apps, group: "Discover" },
     { id: "library", label: "Library", icon: "library", view: library, group: "Yours" },
     { id: "journal", label: "Journal", icon: "journal", view: journalView, group: "Yours" },
+    { id: "friends", label: "Friends", icon: "users", view: friendsView, group: "Yours" },
     { id: "themes", label: "Themes", icon: "sparkles", view: themesView, group: "Yours" },
     { id: "suggestions", label: "Suggestions", icon: "chat", view: suggestionsView, group: "Yours" },
     // a game's companion, in the rail while the game is in your Library (always at #dune)
@@ -375,6 +378,7 @@ on("r2-alert-open", (d) => { if (d && typeof d.view === "string" && /^[a-z]+$/.t
     // a seasonal event (season.js) goes on first, so the opening plays in its colours
     appSettings().then((s) => { season.start({ on: s.seasonalEvents !== false }); playIntro({ enabled: s.startupAnimation !== false, sound: s.startupSound !== false }); });
     account.restore();
+    friendsApp.start(); // while sharing is on, your Journal's changes reach your friends
     // the age gate and admin status; admins get their sections in the rail
     let wasAdmin = false, sawMature = false;
     gate.onChange(() => {

@@ -23,3 +23,8 @@ $P -d rgtest -f supabase/migrations/20260926000700_vault_function.sql
 $P -d rgtest -f supabase/tests/test_0007.sql
 $P -d rgtest -f supabase/migrations/20260926000800_vault_clean_fix.sql
 $P -d rgtest -f supabase/tests/test_0008.sql
+$P -d rgtest -f supabase/migrations/20261002000900_r2_themes.sql
+$P -d rgtest -f supabase/migrations/20261011001000_usage_pings.sql
+$P -d rgtest -f supabase/migrations/20261126001100_r2_friends_and_votes.sql
+$P -d rgtest -f supabase/tests/test_0011.sql
+$P -d rgtest -f supabase/migrations/20261126001100_r2_friends_and_votes.sql

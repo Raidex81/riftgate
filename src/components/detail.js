@@ -349,6 +349,8 @@ function snapshot(item) {
     return { title: item.title, type: item.type, kind: item.kind, image: item.image || null, backdrop: item.backdrop || null, sub: item.sub || "", url: item.url || null, tmdbId: item.tmdbId || null,
         // its release date, so Riftgate can tell you on the day something you planned comes out
         date: typeof item.date === "string" ? item.date.slice(0, 10) : null,
+        // never shared with friends (src/app/friends.js)
+        mature: !!item.mature,
         // what it's like, so Ask the Rift can learn your taste from what you rate
         genres: (item.genres || []).slice(0, 6), tags: (Array.isArray(raw.tags) ? raw.tags : item.genre ? [item.genre] : []).slice(0, 6).map(String),
         subjects: (item.subjects || []).slice(0, 10), about: String(item.desc || raw.description || "").slice(0, 400) };

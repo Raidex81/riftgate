@@ -159,6 +159,7 @@ export default {
                     check(a.wishlist, "Price drops on my wishlist", async (v) => { await saveSettings({ wishlistAlerts: v }); toast(v ? "Wishlist alerts on" : "Wishlist alerts off"); }),
                     check(a.episodes, "New episodes of the shows I follow", async (v) => { await saveSettings({ episodeAlerts: v }); toast(v ? "Episode alerts on" : "Episode alerts off"); }),
                     check(a.releases, "What I planned in my Journal, on the day it comes out", async (v) => { await saveSettings({ releaseAlerts: v }); toast(v ? "Release-day alerts on" : "Release-day alerts off"); }),
+                    check(a.friends, "Friend requests", async (v) => { await saveSettings({ friendAlerts: v }); toast(v ? "Friend request alerts on" : "Friend request alerts off"); }),
                     check(a.background, "Keep watching from the tray when I close the window", async (v) => { await keepWatching(v); toast(v ? "Closing the window now asks whether to keep Riftgate in the tray" : "Closing the window quits Riftgate"); }),
                     check(a.startup, "Start Riftgate with Windows (in the tray)", async (v) => { await startWithWindows(v); toast(v ? "Riftgate starts with Windows" : "Riftgate no longer starts with Windows"); }))));
         }

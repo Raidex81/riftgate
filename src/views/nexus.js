@@ -15,6 +15,7 @@ import { shelf } from "../components/shelf.js";
 import { todayBand, scaryPicks, christmasPicks } from "../components/today.js";
 import { adventBand } from "../components/advent.js";
 import { trendingStrip } from "../components/videos.js";
+import { friendsStrip } from "../components/friends.js";
 import * as season from "../app/season.js";
 import { openRewind, rewindSeason, rewindYear } from "../components/rewind.js";
 import * as interests from "../app/interests.js";
@@ -165,6 +166,8 @@ export default {
         askToCount(body);
         // what's trending on YouTube about everything Riftgate covers (the Watch page plays it)
         if (interests.level("games", "free", "screen", "anime", "books") > 0) body.append(trendingStrip());
+        // what your friends are playing, watching and reading (Friends)
+        body.append(friendsStrip());
         // Rift Rewind's season (1 December to 15 January): the year, ready to look back on
         if (rewindSeason() && !journal.pref(`rewind:seen:${rewindYear()}`, false)) {
             const n = h("div.notice.rw-notice", null, icon("rift"),
