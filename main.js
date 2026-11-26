@@ -1931,7 +1931,8 @@ ipcMain.handle("update-watchlist-item", async (event, { id, description, trailer
 // the next scheduled episode, so countdowns cost no extra request.
 const R2_EPISODES_FILE = "cache-r2-episodes.json";
 const R2_EPISODES_TTL_MS = 6 * 3600 * 1000;
-ipcMain.handle("get-latest-episodes", async () => {
+ipcMain.handle("get-latest-episodes", async () => r2LatestEpisodes());
+async function r2LatestEpisodes() {
     const list = readWatchlist();
     const cache = loadDataCache(R2_EPISODES_FILE) || {};
     let dirty = false;
@@ -1986,7 +1987,7 @@ ipcMain.handle("get-latest-episodes", async () => {
     }
     latest.sort((x, y) => new Date(y.airdate) - new Date(x.airdate));
     return latest;
-});
+}
 
 // Lightweight per-show metadata (genre type, community rating, next
 // scheduled episode) that powers the type/rating badges and "Next: ..."
@@ -4794,7 +4795,8 @@ require("./engine/install-watch").register({ findMissingGames: () => r2FindMissi
 require("./engine/alerts").register(ipcMain, {
     usdRate: (currency) => fetchUsdToTargetRate(currency),
     currencyFor: (country) => CURRENCY_BY_COUNTRY[country],
-    iconPath: () => resolveIconPath("icon.ico")
+    iconPath: () => resolveIconPath("icon.ico"),
+    latestEpisodes: () => r2LatestEpisodes()
 });
 require("./engine/pictures").register(ipcMain);
 require("./engine/usage").register(ipcMain);

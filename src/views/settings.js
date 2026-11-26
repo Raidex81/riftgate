@@ -153,10 +153,12 @@ export default {
             const { alertSettings, keepWatching, startWithWindows } = await import("../app/alerts.js");
             const a = await alertSettings();
             const check = (on, label, fn) => { const c = h("input", { type: "checkbox", checked: on || null }); c.addEventListener("change", () => fn(c.checked)); return h("label.check", null, c, h("span", null, label)); };
-            box.appendChild(setting("Alerts", "Riftgate tells you when a game goes free to keep, reminds you on the last day of one you haven't claimed, and tells you when a game on your wishlist gets cheaper. Notifications come from Windows, never more than a few at a time.",
+            box.appendChild(setting("Alerts", "Riftgate tells you when a game goes free to keep, reminds you on the last day of one you haven't claimed, tells you when a game on your wishlist gets cheaper, when a new episode of a show you follow is out, and when something you planned in your Journal comes out. Notifications come from Windows, never more than a few at a time.",
                 h("div", { style: { display: "grid", gap: "8px", justifyItems: "start" } },
                     check(a.free, "New free games and last-day reminders", async (v) => { await saveSettings({ freeGameAlerts: v }); toast(v ? "Free-game alerts on" : "Free-game alerts off"); }),
                     check(a.wishlist, "Price drops on my wishlist", async (v) => { await saveSettings({ wishlistAlerts: v }); toast(v ? "Wishlist alerts on" : "Wishlist alerts off"); }),
+                    check(a.episodes, "New episodes of the shows I follow", async (v) => { await saveSettings({ episodeAlerts: v }); toast(v ? "Episode alerts on" : "Episode alerts off"); }),
+                    check(a.releases, "What I planned in my Journal, on the day it comes out", async (v) => { await saveSettings({ releaseAlerts: v }); toast(v ? "Release-day alerts on" : "Release-day alerts off"); }),
                     check(a.background, "Keep watching from the tray when I close the window", async (v) => { await keepWatching(v); toast(v ? "Closing the window now asks whether to keep Riftgate in the tray" : "Closing the window quits Riftgate"); }),
                     check(a.startup, "Start Riftgate with Windows (in the tray)", async (v) => { await startWithWindows(v); toast(v ? "Riftgate starts with Windows" : "Riftgate no longer starts with Windows"); }))));
         }

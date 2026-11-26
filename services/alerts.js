@@ -162,4 +162,31 @@ function diffPrices(items, prices, now = Date.now()) {
     return { drops, items: next };
 }
 
-module.exports = { normalizeName, fetchEpicGiveaways, fetchGamerPowerGiveaways, fetchGiveaways, diffGiveaways, liveGiveaways, findCheapSharkGame, cheapSharkPrices, diffPrices };
+// ---- Your shows and what you planned ----------------------------------------------------
+// A new episode of a show you follow: aired in the last day and a half, not told before.
+// `latest` is what Theatre's "New episodes" shows (each show's latest aired episode).
+const episodeKey = (e) => `${e.showId}:${e.season}x${e.number}`;
+function newEpisodes(latest, told = {}, now = Date.now()) {
+    return (Array.isArray(latest) ? latest : []).filter((e) => {
+        if (!e || e.showId == null || e.season == null || e.number == null) return false;
+        const at = Date.parse(e.airstamp || e.airdate || "");
+        return Number.isFinite(at) && at <= now && now - at <= 36 * 3600e3 && !told[episodeKey(e)];
+    });
+}
+
+// Out today: a game, film, series or book in your Journal as Planned (or a favourite) whose
+// release date is today, where you are
+const localDay = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function outToday(journal, told = {}, now = Date.now()) {
+    const today = localDay(now);
+    return Object.entries(journal || {}).map(([key, e]) => ({ key, ...e }))
+        .filter((e) => e.item && e.item.title && (e.status === "planned" || (e.favourite && e.status !== "completed")))
+        .filter((e) => String(e.item.date || "").slice(0, 10) === today && !told[`${e.key}@${today}`])
+        .map((e) => ({ key: e.key, told: `${e.key}@${today}`, title: e.item.title, type: e.item.type || null }));
+}
+// what's been told is kept a month (so the file doesn't grow forever)
+function pruneTold(told = {}, now = Date.now()) {
+    return Object.fromEntries(Object.entries(told).filter(([, at]) => now - at < 31 * 86400e3));
+}
+
+module.exports = { newEpisodes, episodeKey, outToday, pruneTold, localDay, normalizeName, fetchEpicGiveaways, fetchGamerPowerGiveaways, fetchGiveaways, diffGiveaways, liveGiveaways, findCheapSharkGame, cheapSharkPrices, diffPrices };
