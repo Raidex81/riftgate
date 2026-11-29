@@ -2222,5 +2222,15 @@ export default {
     "Sign in again to vote": "Inicia sessão outra vez para votar",
     "Your vote didn't go through.": "O teu voto não foi registado.",
     "vote": "voto",
-    "votes": "votos"
+    "votes": "votos",
+    "Publish an app": "Publicar uma aplicação",
+    "Publish to Applications": "Publicar em Aplicações",
+    "Admins only: it goes straight into Applications for everyone.": "Só para administradores: vai diretamente para Aplicações, para todos.",
+    "Who made it": "Quem a fez",
+    "The app's name": "O nome da aplicação",
+    "What it does, and who it's for": "O que faz, e para quem é",
+    "{0} is in Applications": "{0} já está em Aplicações",
+    "It wasn't published. Try again.": "Não foi publicada. Tenta outra vez.",
+    "Link to the app": "Link da aplicação",
+    "Download": "Descarregar"
 };

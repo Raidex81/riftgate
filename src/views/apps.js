@@ -9,6 +9,7 @@ import * as journal from "../app/store.js";
 import { card } from "../components/card.js";
 import { toast } from "../components/toast.js";
 import { plural, ago } from "../app/format.js";
+import * as admin from "../app/admin.js";
 
 const SORTS = {
     newest: { label: "Newest", fn: (a, b) => String(b.date || "").localeCompare(String(a.date || "")) },
@@ -63,12 +64,48 @@ function promoteForm(onDone) {
     return form;
 }
 
+// Admins: publish an app straight to Applications (a GitHub link fills in the rest)
+function publishForm(onDone) {
+    const f = {
+        url: h("input.input", { type: "url", placeholder: "https://github.com/owner/app", required: true, "aria-label": "Link to the app" }),
+        name: h("input.input", { type: "text", placeholder: "The app's name", maxlength: 80, required: true, "aria-label": "App name" }),
+        author: h("input.input", { type: "text", placeholder: "Who made it", maxlength: 80, "aria-label": "Made by" }),
+        description: h("textarea.input.note-input", { placeholder: "What it does, and who it's for", maxlength: 600, "aria-label": "Description" })
+    };
+    const status = h("p.muted");
+    const go = h("button.btn.primary.lg", { type: "submit" }, icon("check"), "Publish to Applications");
+    const field = (label, el) => h("label.field", null, h("span", null, label), el);
+    f.url.addEventListener("change", async () => {
+        const r = await call("r2-app-preview", f.url.value.trim());
+        if (!r || !r.github) return;
+        if (!f.name.value && r.name) f.name.value = r.name;
+        if (!f.author.value && r.author) f.author.value = r.author;
+        if (!f.description.value && r.description) f.description.value = r.description;
+    });
+    return h("form.promote", { onsubmit: async (e) => {
+        e.preventDefault();
+        go.disabled = true; status.textContent = "";
+        const r = await admin.run("add-community-app", { name: f.name.value.trim(), url: f.url.value.trim(), author: f.author.value.trim(), description: f.description.value.trim() });
+        go.disabled = false;
+        if (!r) return; // the unlock was cancelled
+        if (!r.success) { status.textContent = r.error || "It wasn't published. Try again."; return; }
+        toast(`${f.name.value.trim()} is in Applications`);
+        onDone(false);
+    } },
+        h("div.promote-head", null, h("h2", null, "Publish an app"), h("p.muted", null, "Admins only: it goes straight into Applications for everyone.")),
+        field("Link", f.url),
+        h("div.field-row", null, field("Name", f.name), field("Made by", f.author)),
+        field("Description", f.description),
+        h("div.promote-actions", null, go, h("button.btn.ghost", { type: "button", onclick: () => onDone(true) }, "Cancel"), status));
+}
+
 export default {
     async render(root) {
         let query = "", sort = "newest";
         const search = h("input.input", { type: "search", placeholder: "Search applications", "aria-label": "Search applications", style: { width: "240px" } });
         const sortSel = h("select.input", { "aria-label": "Sort" }, Object.entries(SORTS).map(([k, s]) => h("option", { value: k }, s.label)));
         const promote = h("button.btn.primary", { type: "button" }, icon("plus"), "Promote your app");
+        const publish = h("button.btn", { type: "button", hidden: true }, icon("shield"), "Publish an app");
         const formBox = h("div");
         const pending = h("div");
         const summary = h("p", null, "Apps made by the Riftgate community.");
@@ -76,7 +113,7 @@ export default {
         root.append(
             h("div.view-head", null,
                 h("div", null, h("h1", null, "Applications"), summary),
-                h("div.actions", null, search, sortSel, promote)),
+                h("div.actions", null, search, sortSel, publish, promote)),
             formBox, pending, grid);
 
         const showForm = (on) => {
@@ -85,6 +122,16 @@ export default {
             promote.hidden = on;
         };
         promote.onclick = () => showForm(true);
+        // admins publish directly
+        admin.myRole().then((role) => { publish.hidden = !role; }).catch(() => {});
+        publish.onclick = () => {
+            clear(formBox).appendChild(publishForm(async (cancelled) => {
+                clear(formBox); publish.hidden = false;
+                if (!cancelled) { all = await D.communityApps({ fresh: true }); paint(); }
+            }));
+            publish.hidden = true;
+            formBox.querySelector("input")?.focus();
+        };
 
         let all = [];
         function paintPending() {

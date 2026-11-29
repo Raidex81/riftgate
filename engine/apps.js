@@ -33,7 +33,9 @@ function register(ipcMain) {
         }
     });
 
-    ipcMain.handle("add-community-app", async (event, { adminUsername, adminPassword, name, url, author, description }) => {
+    // (Riftgate 1.x sent adminUsername/adminPassword; 2.x's admin.run sends username/password)
+    ipcMain.handle("add-community-app", async (event, { adminUsername, adminPassword, username, password, name, url, author, description } = {}) => {
+        adminUsername = adminUsername || username; adminPassword = adminPassword || password;
         const trimmedName = (name || "").trim();
         const trimmedUrl = (url || "").trim();
 
@@ -116,9 +118,12 @@ function register(ipcMain) {
         if (!repoPath) return { github: false };
         try {
             const data = await fetchWithRetry(`https://api.github.com/repos/${repoPath}`, 8000, 1);
+            // an Electron app's own name (package.json's productName: "Yliop", not the repository's "daybook")
+            let product = null;
+            try { const pkg = await fetchWithRetry(`https://raw.githubusercontent.com/${repoPath}/HEAD/package.json`, 8000, 1); product = pkg && typeof pkg.productName === "string" ? pkg.productName.trim().slice(0, 80) : null; } catch (e) { /* not a Node app */ }
             return {
                 github: true,
-                name: data && data.name ? String(data.name) : repoPath.split("/")[1],
+                name: product || (data && data.name ? String(data.name) : repoPath.split("/")[1]),
                 author: repoPath.split("/")[0],
                 description: (data && typeof data.description === "string" && data.description.trim()) || null,
                 stars: data && typeof data.stargazers_count === "number" ? data.stargazers_count : null,

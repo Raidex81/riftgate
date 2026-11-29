@@ -174,12 +174,14 @@ function buildActions(item, box, cover) {
                 : btn(item.access === "public" ? "Read free" : "Open", "book", () => openExternal(item.url), true));
             if (seen.canMark(item)) add(watchedButton(item, !item.url));
             break;
-        case "community":
-            add(btn(item.source === "GitHub" ? "Open on GitHub" : "Visit", "external", () => {
-                if (item.appId != null) call("increment-community-app-visit", item.appId);
-                openExternal(item.url);
-            }, true));
+        case "community": {
+            const visit = () => { if (item.appId != null) call("increment-community-app-visit", item.appId); };
+            // an app on GitHub: its latest release, where the installers are
+            const repo = item.source === "GitHub" ? (/github\.com\/([^/]+\/[^/#?]+)/i.exec(item.url) || [])[1] : null;
+            if (repo) add(btn("Download", "download", () => { visit(); openExternal(`https://github.com/${repo.replace(/\.git$/, "")}/releases/latest`); }, true));
+            add(btn(item.source === "GitHub" ? "Open on GitHub" : "Visit", "external", () => { visit(); openExternal(item.url); }, !repo));
             break;
+        }
         case "upcoming":
             if (item.url) add(btn("Open on RAWG", "external", () => openExternal(item.url), true));
             break;
