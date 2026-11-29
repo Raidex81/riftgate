@@ -125,21 +125,73 @@ function register(ipcMain) {
         return { success: result.success && !!result.result, error: result.error };
     });
 
-    // An app's cover: an admin (username/password from admin.run), or the app's owner (their login session)
+    // Admin actions in Applications use the login session (supabase 0013): an admin signed in
+    // isn't asked for their password. Until the server has 0013, { needsPassword: true } sends the
+    // window back to the password route (add-community-app / delete-community-app / password below).
+    const sessionRpc = async (fn, params) => {
+        const s = currentSession();
+        if (!s) return { signIn: true, error: "Sign in again to do that." };
+        const r = await callAdminRpc(fn, { input_username: s.username, input_token: s.token, ...params });
+        if (coverMissing(r)) return { needsPassword: true };
+        if (!r.success) return { error: "Riftgate's server didn't answer. Try again in a moment." };
+        return { result: r.result };
+    };
+    // what the server now shows for an app's cover (so "changed" is only said when it really is)
+    async function coverOnServer(appId) {
+        const r = await supabaseRequest(`community_apps?select=cover&id=eq.${encodeURIComponent(appId)}`, "GET").catch(() => null);
+        if (!r || r.statusCode !== 200 || !Array.isArray(r.body) || !r.body[0]) return { unknown: true };
+        return { cover: "cover" in r.body[0] ? r.body[0].cover : undefined };
+    }
+
+    ipcMain.handle("r2-app-publish", async (event, { name, url, author, description, cover, owner } = {}) => {
+        const n = String(name || "").trim().slice(0, 80), u = String(url || "").trim().slice(0, 300);
+        if (!n || !/^https:\/\/\S+$/.test(u)) return { success: false, error: "An app needs a name and an https:// link." };
+        const c = cover ? cleanCover(cover) : "";
+        if (c === null) return { success: false, error: "That picture can't be used. Try a PNG or JPEG." };
+        let a = String(author || "").trim().slice(0, 80) || null, d = String(description || "").trim().slice(0, 600) || null;
+        const repoPath = github.extractRepoPath(u);
+        if (!a && repoPath) a = repoPath.split("/")[0];
+        if (!d) d = await github.fetchRepoDescription(u).catch(() => null);
+        const r = await sessionRpc("r2_app_publish", { p_name: n, p_url: u, p_author: a, p_description: d, p_cover: c || null, p_owner: String(owner || "").trim().slice(0, 40) || null });
+        if (!("result" in r)) return { success: false, ...r };
+        return r.result && r.result.success ? { success: true, id: r.result.id } : { success: false, error: (r.result && r.result.error) || "It wasn't published." };
+    });
+    ipcMain.handle("r2-app-remove", async (event, { appId } = {}) => {
+        if (appId == null || !/^[\w-]{1,64}$/.test(String(appId))) return { success: false, error: "Unknown app." };
+        const r = await sessionRpc("r2_app_remove", { p_app_id: appId });
+        if (!("result" in r)) return { success: false, ...r };
+        return r.result === true ? { success: true } : { success: false, error: "Only admins can remove an app. Sign in again if you are one." };
+    });
+    // An app's cover: by the login session (an admin, or the app's owner); with username/password
+    // (admin.run), the older admin route. Afterwards the server is read again to make sure.
     ipcMain.handle("r2-app-cover", async (event, { appId, cover, username, password } = {}) => {
         if (appId == null || !/^[\w-]{1,64}$/.test(String(appId))) return { success: false, error: "Unknown app." };
         const c = cleanCover(cover);
         if (c === null) return { success: false, error: "That picture can't be used. Try a PNG or JPEG." };
-        let r;
-        if (password) r = await callAdminRpc("r2_app_cover", { p_admin_username: username, p_admin_password: password, p_app_id: appId, p_cover: c || null });
-        else {
-            const s = currentSession();
-            if (!s) return { success: false, signIn: true, error: "Sign in to change your app's cover." };
-            r = await callAdminRpc("r2_app_cover_mine", { input_username: s.username, input_token: s.token, p_app_id: appId, p_cover: c || null });
+        let ok;
+        if (password) {
+            const r = await callAdminRpc("r2_app_cover", { p_admin_username: username, p_admin_password: password, p_app_id: appId, p_cover: c || null });
+            if (coverMissing(r)) return { success: false, error: "Covers need an update to Riftgate's server first (0012)." };
+            if (!r.success) return { success: false, error: "Riftgate's server didn't answer. Try again in a moment." };
+            ok = r.result === true;
+            if (!ok) return { success: false, error: "Not authorized." };
+        } else {
+            const r = await sessionRpc("r2_app_cover_set", { p_app_id: appId, p_cover: c || null });
+            if (r.needsPassword) {
+                // no 0013 yet: the owner's own route from 0012, else the admin password
+                const s = currentSession();
+                const m = s ? await callAdminRpc("r2_app_cover_mine", { input_username: s.username, input_token: s.token, p_app_id: appId, p_cover: c || null }) : { success: false };
+                if (m.success && m.result === true) ok = true;
+                else return { success: false, needsPassword: true };
+            } else if (!("result" in r)) return { success: false, ...r };
+            else if (r.result !== true) return { success: false, error: "Only the app's owner or an admin can change its cover." };
+            else ok = true;
         }
-        if (coverMissing(r)) return { success: false, error: "Covers need an update to Riftgate's server first." };
-        if (!r.success) return { success: false, error: "Riftgate's server didn't answer. Try again in a moment." };
-        return r.result === true ? { success: true } : { success: false, error: password ? "Not authorized." : "Only the app's owner or an admin can change its cover." };
+        const back = await coverOnServer(appId);
+        if (back.unknown) return { success: true };
+        if (back.cover === undefined) return { success: false, error: "The cover was saved, but Riftgate's server doesn't let the app read it yet: run the server update 0013 in Supabase." };
+        if ((back.cover || "") !== (c || "")) return { success: false, error: "The server didn't keep the new cover. Try again." };
+        return { success: true };
     });
 
     // Public counter, not admin-gated — anyone browsing Applications can bump

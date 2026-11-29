@@ -32,3 +32,6 @@ $P -d rgtest -c "create table if not exists public.community_apps (id bigserial 
 $P -d rgtest -f supabase/migrations/20261129001200_r2_app_covers.sql
 $P -d rgtest -f supabase/tests/test_0012.sql
 $P -d rgtest -f supabase/migrations/20261129001200_r2_app_covers.sql
+$P -d rgtest -f supabase/migrations/20261129001300_r2_app_admin_session.sql
+$P -d rgtest -f supabase/tests/test_0013.sql
+$P -d rgtest -f supabase/migrations/20261129001300_r2_app_admin_session.sql

@@ -6,7 +6,7 @@ Everything Riftgate runs on Supabase, kept as code. Production project:
 ## Current state (Riftgate 2.0)
 
 - **Database:** migrations `0001`–`0009` below are applied; **`0010` (the opt-in usage
-  count, new in October 2026) and `0012` (covers for Applications, November 2026) still need applying (`0011`, Friends and votes, is applied)** in the SQL Editor before those work (the app works without them and says so). `select public.get_backend_info();` shows the live version;
+  count, new in October 2026) and `0012`/`0013` (covers for Applications, and admin actions there without the password prompt, November 2026) still need applying (`0011`, Friends and votes, is applied)** in the SQL Editor before those work (the app works without them and says so). `select public.get_backend_info();` shows the live version;
   the app reads it to decide which server features it can use.
 - **Edge Functions deployed:**
 
@@ -44,6 +44,7 @@ Everything Riftgate runs on Supabase, kept as code. Production project:
   | 0010 | `20261011001000_usage_pings.sql` | Opt-in anonymous weekly count (October 2026): `public.r2_usage_pings` (no direct access), `r2_usage_ping(install, version, platform)` records this week's visit, `r2_usage_weekly(username, password)` for admins. Safe to run twice. Verify: `select public.r2_usage_ping(repeat('a', 32), '2.1.0', 'win');` then `delete from public.r2_usage_pings where install = repeat('a', 32);` |
   | 0011 | `20261126001100_r2_friends_and_votes.sql` | Friends and votes (November 2026): `public.r2_profiles` (what you share with friends: playing, watching, reading, favourites; off until you turn it on), `public.r2_friends` (requests; accepted = friends), `public.r2_votes` (one vote per account per suggestion), all with no direct access. `r2_social_save`, `r2_friend_request`, `r2_friend_answer`, `r2_friend_remove`, `r2_friends` (a friend's shelf only when you're friends and they share), `r2_vote`, `r2_vote_counts`, every change checked against the login session. Safe to run twice. Verify: `select public.r2_vote_counts(null, null);` |
   | 0012 | `20261129001200_r2_app_covers.sql` | Covers for Applications (November 2026): `community_apps` gets `cover` (a shrunk picture or an https link) and `owner` (the account it belongs to); `r2_app_cover` (admins), `r2_app_cover_mine` (the owner, checked against the login session), `r2_app_set_owner` (admins). Safe to run twice. Verify: `select column_name from information_schema.columns where table_name = 'community_apps' and column_name in ('cover', 'owner');` |
+  | 0013 | `20261129001300_r2_app_admin_session.sql` | Applications without the admin password prompt (November 2026): `r2_app_publish`, `r2_app_remove`, `r2_app_cover_set` (admins or the app's owner), `r2_app_owner_set`, all checked against the login session and the admins list; lets everyone read `cover`/`owner`. Safe to run twice. Verify: `select public.r2_app_remove('nobody', 'x', null);` (false) |
 
 - `rollback/` — one undo script per migration (0008 needs none).
 - `tests/` — `run.sh` applies every migration to a throwaway local

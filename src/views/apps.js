@@ -96,7 +96,10 @@ function publishForm(onDone) {
     return h("form.promote", { onsubmit: async (e) => {
         e.preventDefault();
         go.disabled = true; status.textContent = "";
-        const r = await admin.run("add-community-app", { name: f.name.value.trim(), url: f.url.value.trim(), author: f.author.value.trim(), description: f.description.value.trim(), cover, owner: f.owner.value.trim() });
+        const app = { name: f.name.value.trim(), url: f.url.value.trim(), author: f.author.value.trim(), description: f.description.value.trim(), cover, owner: f.owner.value.trim() };
+        // your login session (no password); the admin password only while the server lacks update 0013
+        let r = await call("r2-app-publish", app).catch((e) => ({ success: false, error: e.message }));
+        if (r && r.needsPassword) r = await admin.run("add-community-app", app);
         go.disabled = false;
         if (!r) return; // the unlock was cancelled
         if (!r.success) { status.textContent = r.error || "It wasn't published. Try again."; return; }

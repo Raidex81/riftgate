@@ -2254,5 +2254,13 @@ export default {
     "Published, but there's no Riftgate account called {0} to make it theirs.": "Publicada, mas não há nenhuma conta Riftgate chamada {0} a quem a atribuir.",
     "Remove from Applications": "Remover das Aplicações",
     "{0} isn't in Applications any more": "{0} já não está nas Aplicações",
-    "{0} wasn't removed.": "{0} não foi removida."
+    "{0} wasn't removed.": "{0} não foi removida.",
+    "The cover was saved, but Riftgate's server doesn't let the app read it yet: run the server update 0013 in Supabase.": "A capa foi guardada, mas o servidor do Riftgate ainda não deixa a aplicação lê-la: corre a atualização 0013 do servidor no Supabase.",
+    "The server didn't keep the new cover. Try again.": "O servidor não guardou a nova capa. Tenta outra vez.",
+    "Only the app's owner or an admin can change its cover.": "Só o dono da aplicação ou um administrador pode mudar a capa.",
+    "Only admins can remove an app. Sign in again if you are one.": "Só os administradores podem remover uma aplicação. Inicia sessão outra vez se fores um.",
+    "An app needs a name and an https:// link.": "Uma aplicação precisa de um nome e de um link https://.",
+    "Covers need an update to Riftgate's server first (0012).": "As capas precisam primeiro de uma atualização do servidor do Riftgate (0012).",
+    "Sign in again to do that.": "Inicia sessão outra vez para fazer isso.",
+    "That picture can't be used. Try a PNG or JPEG.": "Não é possível usar essa imagem. Experimenta um PNG ou JPEG."
 };

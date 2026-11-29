@@ -123,15 +123,22 @@ function watchOnButton(item, btn, primary) {
 async function coverButton(item) {
     const me = account.current();
     const owner = !!(me.signedIn && item.raw && item.raw.owner && String(item.raw.owner).toLowerCase() === String(me.username).toLowerCase());
-    const isAdmin = !owner && me.signedIn && !!(await admin.myRole().catch(() => null));
+    const isAdmin = me.signedIn && !!(await admin.myRole().catch(() => null));
     if (!owner && !isAdmin) return null;
     return h("button.btn.lg", { type: "button", onclick: async () => {
         const c = await pickCover();
         if (!c) { toast("That picture couldn't be used. Try a PNG or JPEG.", "err"); return; }
-        const r = owner ? await call("r2-app-cover", { appId: item.appId, cover: c }) : await admin.run("r2-app-cover", { appId: item.appId, cover: c });
+        // your login session first (no password); the admin password only while the server lacks update 0013
+        let r = await call("r2-app-cover", { appId: item.appId, cover: c }).catch((e) => ({ error: e.message }));
+        if (r && r.needsPassword && isAdmin) r = await admin.run("r2-app-cover", { appId: item.appId, cover: c });
         if (!r) return;
-        if (r.success) { toast("Cover changed. Applications shows it from now on."); forget("get-community-apps"); window.dispatchEvent(new CustomEvent("r2-apps-changed")); }
-        else toast(r.error || "The cover wasn't changed.", "err");
+        if (r.success) {
+            toast("Cover changed. Applications shows it from now on.");
+            forget("get-community-apps");
+            window.dispatchEvent(new CustomEvent("r2-apps-changed"));
+            // this page shows it at once too
+            openDetail({ ...item, image: c, backdrop: c, raw: { ...(item.raw || {}), cover: c } });
+        } else toast(r.error || "The cover wasn't changed.", "err", 8000);
     } }, icon("upload"), "Change cover");
 }
 
@@ -148,7 +155,8 @@ async function removeAppButton(item) {
         }
         clearTimeout(armed); armed = null;
         b.disabled = true;
-        const r = await admin.run("delete-community-app", { appId: item.appId });
+        let r = await call("r2-app-remove", { appId: item.appId }).catch((e) => ({ error: e.message }));
+        if (r && r.needsPassword) r = await admin.run("delete-community-app", { appId: item.appId });
         b.disabled = false;
         if (!r) return; // the unlock was cancelled
         if (r.success) {
