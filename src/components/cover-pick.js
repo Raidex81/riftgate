@@ -19,25 +19,31 @@ export function pickCover() {
     });
 }
 
+// read as a data: address (Riftgate's window only shows pictures from data:, https: and its own
+// files; a blob: address would be refused), then drawn smaller and saved as a JPEG
 export function shrink(file) {
     return new Promise((resolve, reject) => {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-            URL.revokeObjectURL(url);
-            const k = Math.min(1, MAX_W / img.naturalWidth, MAX_H / img.naturalHeight);
-            const c = document.createElement("canvas");
-            c.width = Math.max(1, Math.round(img.naturalWidth * k));
-            c.height = Math.max(1, Math.round(img.naturalHeight * k));
-            const g = c.getContext("2d");
-            g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height);
-            g.imageSmoothingQuality = "high";
-            g.drawImage(img, 0, 0, c.width, c.height);
-            let q = 0.86, out = c.toDataURL("image/jpeg", q);
-            while (out.length > MAX_CHARS && q > 0.4) { q -= 0.08; out = c.toDataURL("image/jpeg", q); }
-            out.length > MAX_CHARS ? reject(new Error("too large")) : resolve(out);
+        if (!file || !/^image\/(png|jpeg|webp)$/i.test(file.type || "") && !/\.(png|jpe?g|webp)$/i.test(file.name || "")) return reject(new Error("not a picture"));
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("couldn't read it"));
+        reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+                const k = Math.min(1, MAX_W / img.naturalWidth, MAX_H / img.naturalHeight);
+                const c = document.createElement("canvas");
+                c.width = Math.max(1, Math.round(img.naturalWidth * k));
+                c.height = Math.max(1, Math.round(img.naturalHeight * k));
+                const g = c.getContext("2d");
+                g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height);
+                g.imageSmoothingQuality = "high";
+                g.drawImage(img, 0, 0, c.width, c.height);
+                let q = 0.86, out = c.toDataURL("image/jpeg", q);
+                while (out.length > MAX_CHARS && q > 0.4) { q -= 0.08; out = c.toDataURL("image/jpeg", q); }
+                out.length > MAX_CHARS ? reject(new Error("too large")) : resolve(out);
+            };
+            img.onerror = () => reject(new Error("not a picture"));
+            img.src = String(reader.result || "");
         };
-        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("not a picture")); };
-        img.src = url;
+        reader.readAsDataURL(file);
     });
 }
