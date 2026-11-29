@@ -4816,19 +4816,8 @@ require("./engine/pc-check").register(ipcMain);
 require("./engine/game-guides").register(ipcMain);
 // the Watch page: the most watched videos from game, film, TV and book channels (free YouTube feeds, no quota)
 require("./engine/videos").register(ipcMain);
-// the Dune: Awakening companion; its boss videos are searched on YouTube through the media proxy
-require("./engine/dune").register(ipcMain, {
-    // { duration: "medium" } keeps to 4-20 minute videos (guides, not hours-long streams); { order: "viewCount" } the most watched first
-    youtubeSearch: async (q, { duration, order } = {}) => {
-        const params = { part: "snippet", maxResults: "10", type: "video", videoEmbeddable: "true", q };
-        if (duration) params.videoDuration = duration;
-        if (order) params.order = order;
-        const r = await mediaProxyGetJson("youtube", "/search", params);
-        if (!r || r.error || !Array.isArray(r.items)) return [];
-        return r.items.map((i) => ({ id: i.id && i.id.videoId, title: (i.snippet && i.snippet.title) || "", description: (i.snippet && i.snippet.description) || "",
-            channel: (i.snippet && i.snippet.channelTitle) || "", live: (i.snippet && i.snippet.liveBroadcastContent) || "none" })).filter((v) => v.id);
-    }
-});
+// a game's companion that's an app of its own (the Dune Companion): installed? open it
+require("./engine/companions").register(ipcMain);
 // Admins: new suggestions (the Suggestions button blinks, and a notification)
 require("./engine/suggestions").register(ipcMain, { iconPath: () => resolveIconPath("icon.ico") });
 // Your history from Letterboxd, Goodreads, IMDb and MyAnimeList exports, and your Steam wishlist

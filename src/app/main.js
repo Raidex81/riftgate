@@ -37,7 +37,7 @@ import reading from "../views/reading.js";
 import apps from "../views/apps.js";
 import journalView from "../views/journal.js";
 import themesView from "../views/themes.js";
-import duneView from "../views/dune.js";
+import companionView from "../views/companion.js";
 import watchView from "../views/watch.js";
 import friendsView from "../views/friends.js";
 import * as friendsApp from "./friends.js";
@@ -74,13 +74,13 @@ const VIEWS = [
     { id: "friends", label: "Friends", icon: "users", view: friendsView, group: "Yours" },
     { id: "themes", label: "Themes", icon: "sparkles", view: themesView, group: "Yours" },
     { id: "suggestions", label: "Suggestions", icon: "chat", view: suggestionsView, group: "Yours" },
-    // a game's companion, in the rail while the game is in your Library (always at #dune)
-    { id: "dune", label: "Dune: Awakening", icon: "compass", view: duneView, group: "Yours", when: () => companions.has("dune") },
+    // a game's companion (its own app: views/companion.js opens or downloads it), in the rail while the game is in your Library (always at #dune)
+    { id: "dune", label: "Dune: Awakening", icon: "compass", view: companionView, group: "Yours", when: () => companions.has("dune") },
     // only for admins (the rail shows them once your account is known to be one)
     { id: "vault", admin: true, label: "The Vault", icon: "vault", view: vaultView, group: "Admin" },
     { id: "admin", admin: true, label: "Admin", icon: "shield", view: adminView, group: "Admin" }
 ];
-// the games in your Library that have a companion page (see views/dune.js)
+// the games in your Library that have a companion app (see views/companion.js)
 const companions = new Set();
 const COMPANIONS = { dune: /^dune\s*:?\s*awakening$/i };
 const SETTINGS = { id: "settings", label: "Settings", icon: "settings", view: settings };

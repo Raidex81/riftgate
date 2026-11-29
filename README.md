@@ -210,22 +210,17 @@ for its creator. Made one yourself? Put it forward from inside the app.
   game, free-to-play, film, TV and book channels on YouTube, a row for each,
   played on a big screen inside Riftgate; videos about your own games and shows
   come first. Read from the channels' public feeds: free, with no quota.
-- **Dune: Awakening companion**: with Dune: Awakening in your Library, a page
-  of its own. Build loadouts on an equipment screen like the game's (the
-  eight-slot wheel, your gear on the character, worn on the avatar) and save
-  them; hover a piece for its stats and its hammer for the recipe; see what the
-  whole build takes to farm, down to raw materials, and where each piece comes
-  from (the dungeons and wrecks a Unique's schematic drops in, with the chance,
-  or the tier and Intel to research it). Weapons ranked best to weakest, armour
-  by protection, with a search that jumps to an item; click one for every stat
-  at every Mk level side by side and the augments it takes (their icons, grades
-  and where their schematics drop), with the best one suggested. Every dungeon
-  with its hazard, the gear for it, its boss's strategy and a guide to the
-  fight on video (never a stream or a walkthrough). Skills: the best ones for
-  fighting, farming, exploring or crafting, the Landsraad specialization for
-  it, and every archetype's skill tree with its trainers. In English or
-  Portuguese, with item names as the game shows them, never translated. All
-  from the Dune: Awakening Community Wiki, kept up to date with it.
+- **Dune: Awakening companion**: its own app now, the
+  [Dune Companion](https://github.com/Raidex81/dune-companion) (builds, weapons and armour
+  with every Mk level and augment, where each piece drops, dungeons and boss fights, the
+  best skills, in English or Portuguese). With Dune: Awakening in your Library, Riftgate
+  opens it, or downloads it.
+- **Friends**: add friends by their Riftgate name and see what they're playing, watching and
+  reading, their favourites and what they finished; a Nexus row shows what they're into now.
+  Sharing is off until you turn it on, only friends see it, and mature titles are never shared.
+- **Trending on YouTube**: on Nexus and in Watch, the videos taking off in the last few days
+  about games, films, series, anime and books, from news, review and fan channels too.
+- **Votes**: vote for the suggestions you want most; Suggestions sorts by Most wanted.
 - **Buy now or wait?** A game's details show its best price across stores,
   the lowest it has ever been and a plain verdict, and say when PC Game
   Pass already includes it.

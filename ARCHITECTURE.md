@@ -509,36 +509,36 @@ to a version that's already out (anyone who installed it would never be
 offered the new build); raise the version, or tick "replace" for a build
 nobody can have installed yet.
 
-## The Dune: Awakening companion
+## Companion apps
 
-`views/dune.js` appears in the rail when Dune: Awakening is in the Library.
-Everything comes from the Dune: Awakening Community Wiki (awakening.wiki,
-CC BY-NC-SA 4.0, credited on the page). `engine/dune.js` reads its public
-API (api.awakening.wiki: weapons, garments, tools and power packs, built from
-the game's files) once a day, plus its dungeon pages, the Research page (each
-schematic's tier, Intel cost and prerequisite) and the pages of every Unique
-(where its schematic drops and how often); a recipe page is read when needed
-and read again whenever the wiki has a newer edit of it (checked at most every
-six hours). `services/dune.js` is pure: it ranks weapons by sustained damage
-(a magazine and its reload), reads armour, dungeons (hazard from the pop-up
-picture, boss, strategy, rewards), the generated "Crafted By" tables, the
-crafting tree down to raw materials, and "found in [[Place]] with a drop
-chance of N%" sentences, ignoring the wiki's unfilled templates. It also reads
-the Augmentations page (each weapon family's augments with their grades; the
-engine marks which go on each item and the strongest, weighing damage and
-armour most), the five archetype pages (`{{SkillTable}}`/`{{SkillRow}}`) and
-the Specializations page (both of its table layouts), and picks the best
-skills for a goal from what each one says it does. Boss videos are scored by
-their titles: guides and strategies up, streams, blind first tries and
-walkthroughs of the whole dungeon out. The companion has its own language (English
-or Portuguese, `dune:lang`), applied with `i18n.localize()` to its page and
-to the panels it opens outside it; names are never translated: in Portuguese
-an item shows the game's own Portuguese name from `lang/dune-names-pt.js` or
-the one the player set (`dune:names-pt`), else the wiki's English name. Builds are
-kept in the Journal's settings (`dune:builds`). Boss videos come from the
-YouTube search Riftgate already uses, one per boss, with "Not this fight" to
-pick another. Riftgate can't see a player's real inventory or progress: the
-game keeps it on Funcom's servers, with no public API.
+A game's companion can be an app of its own. The Dune: Awakening companion is
+the Dune Companion (github.com/Raidex81/dune-companion: its code, how it reads
+the Dune: Awakening Community Wiki, and its releases). With Dune: Awakening in
+the Library, the rail's Dune: Awakening entry opens `views/companion.js`:
+`engine/companions.js` tells whether the app is installed (it answers its own
+`dune-companion://` links: `app.getApplicationNameForProtocol`) and opens it,
+or the page links to its latest release. On its first start the Companion
+brings over the builds made in Riftgate (`dune:*` in `r2-data.json`).
+
+## Friends and votes
+
+Both live on Riftgate's server (supabase migration 0011), every change checked
+against the login session. `engine/social.js` calls them; `src/app/friends.js`
+makes your "shelf" from the Journal (in progress, favourites, finished, next;
+never mature titles) and keeps it up to date while sharing is on (off until
+you turn it on, on the Friends page). A friend's shelf comes back only when
+you're friends (a request they accepted) and they share. While you're signed
+in, new friend requests arrive as a notification (checked every 30 minutes).
+Votes: one per account per suggestion; Suggestions sorts by Most wanted.
+
+## Smart alerts
+
+`engine/alerts.js` (every three hours) also tells you when a new episode of a
+show you follow airs (from Theatre's episode data: aired in the last 36 hours,
+told once; the first check only learns what's out) and on the day something
+you planned (or made a favourite) in your Journal comes out (the item's date,
+saved with it). Each has its switch in Settings, and the notifications speak
+Riftgate's language (English or Portuguese).
 
 ## Game saves in backups
 

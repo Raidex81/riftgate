@@ -2232,5 +2232,11 @@ export default {
     "{0} is in Applications": "{0} já está em Aplicações",
     "It wasn't published. Try again.": "Não foi publicada. Tenta outra vez.",
     "Link to the app": "Link da aplicação",
-    "Download": "Descarregar"
+    "Download": "Descarregar",
+    "The Dune Companion is its own app now": "O Dune Companion agora é uma aplicação à parte",
+    "It's on this PC. Open it from here whenever you like: it keeps your builds, and it updates itself.": "Já está neste PC. Abre-o daqui sempre que quiseres: guarda as tuas builds e atualiza-se sozinho.",
+    "Download it once (Windows or Mac): it brings over the builds you made here, and it updates itself.": "Descarrega-o uma vez (Windows ou Mac): traz as builds que fizeste aqui e atualiza-se sozinho.",
+    "Open the Companion": "Abrir o Companion",
+    "Download the Companion": "Descarregar o Companion",
+    "Builds, weapons and armour with every Mk level and the best augments, where each piece drops, dungeons and their bosses, and the best skills.": "Builds, armas e armaduras com todos os níveis Mk e os melhores aumentos, onde cai cada peça, masmorras e os seus chefes, e as melhores habilidades."
 };

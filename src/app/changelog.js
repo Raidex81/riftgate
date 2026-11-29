@@ -3,6 +3,15 @@
 import { HISTORY } from "./changelog-history.js";
 
 export const CURRENT_NOTES = {
+    "2.0.8": [
+        "New: Friends. Add friends by their Riftgate name and see what they're playing, watching and reading, their favourites, what they finished lately and what's next for them; a row on Nexus shows what your friends are into right now, and a friend request arrives as a notification. You share only when you turn it on, only with your friends, and mature titles never",
+        "New: vote for the suggestions you want most (one vote each), and sort Suggestions by Most wanted: it's how the next feature gets chosen",
+        "New: Trending on YouTube on Nexus, and Trending now in Watch: the videos taking off in the last few days about games, films, series, anime and books, from news, review and fan channels as well as the studios', a tab per topic",
+        "New: Watch plays the next video by itself, skips one YouTube only plays on YouTube, has N for next, Wide screen, Seen ticks and Watch later",
+        "New: a notification when a new episode of a show you follow airs, and on the day something you planned in your Journal comes out (each can be turned off in Settings). Riftgate's notifications speak Portuguese when Riftgate does",
+        "New: Applications gets a Download button for apps on GitHub (their latest release), and Yliop, the digital diary, joins the list",
+        "Changed: the Dune: Awakening companion is its own app now, the Dune Companion, with its own updates. With Dune: Awakening in your Library, its page opens the Companion, or downloads it; your builds come along"
+    ],
     "2.0.7": [
         "New: Watch. A page of the most watched videos of the week, two weeks or month from game, free-to-play, film, TV and book channels on YouTube, a row for each, with a big screen at the top: pick a video and it plays right here, with Next to go on. Videos about the games in your Library and the shows you follow get a row of their own, first. It reads each channel's public feed, so it costs nothing and never runs out",
         "New: in Watch, the next video starts by itself when one ends (you can turn it off), a video YouTube only plays on YouTube is skipped, N jumps to the next one, Wide screen puts the video across the page, videos you've seen get a tick, and Watch later keeps the ones you save in a row of your own",
