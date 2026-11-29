@@ -9,7 +9,7 @@ export const CURRENT_NOTES = {
         "New: Trending on YouTube on Nexus, and Trending now in Watch: the videos taking off in the last few days about games, films, series, anime and books, from news, review and fan channels as well as the studios', a tab per topic",
         "New: Watch plays the next video by itself, skips one YouTube only plays on YouTube, has N for next, Wide screen, Seen ticks and Watch later",
         "New: a notification when a new episode of a show you follow airs, and on the day something you planned in your Journal comes out (each can be turned off in Settings). Riftgate's notifications speak Portuguese when Riftgate does",
-        "New: Applications gets a Download button for apps on GitHub (their latest release), and Yliop, the digital diary, joins the list",
+        "New: Applications gets a Download button for apps on GitHub (their latest release) and covers: a screenshot chosen by the admins or by the app's own maker. Yliop, the digital diary, joins the list",
         "Changed: the Dune: Awakening companion is its own app now, the Dune Companion, with its own updates. With Dune: Awakening in your Library, its page opens the Companion, or downloads it; your builds come along"
     ],
     "2.0.7": [

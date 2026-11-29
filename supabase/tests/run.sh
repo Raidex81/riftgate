@@ -28,3 +28,7 @@ $P -d rgtest -f supabase/migrations/20261011001000_usage_pings.sql
 $P -d rgtest -f supabase/migrations/20261126001100_r2_friends_and_votes.sql
 $P -d rgtest -f supabase/tests/test_0011.sql
 $P -d rgtest -f supabase/migrations/20261126001100_r2_friends_and_votes.sql
+$P -d rgtest -c "create table if not exists public.community_apps (id bigserial primary key, name text not null, url text not null, author text, description text, visit_count integer not null default 0, created_at timestamptz not null default now()); alter table public.community_apps enable row level security; grant select on public.community_apps to anon;"
+$P -d rgtest -f supabase/migrations/20261129001200_r2_app_covers.sql
+$P -d rgtest -f supabase/tests/test_0012.sql
+$P -d rgtest -f supabase/migrations/20261129001200_r2_app_covers.sql

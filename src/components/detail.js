@@ -16,6 +16,8 @@ import { recordView } from "../app/foryou.js";
 import { hasGuides, guidesButton } from "./game-guides.js";
 import * as gate from "../app/mature.js";
 import * as admin from "../app/admin.js";
+import * as account from "../app/account.js";
+import { pickCover } from "./cover-pick.js";
 import * as alerts from "../app/alerts.js";
 import { achievementsBox } from "./achievements.js";
 import { newsBox } from "./game-news.js";
@@ -117,6 +119,22 @@ function watchOnButton(item, btn, primary) {
     return btn(`Watch on ${name}`, "play", () => (known ? openExternal(known[1](encodeURIComponent(item.title))) : openWhereToWatch(item.title)), primary);
 }
 
+// ---- An app's cover (Applications): for its owner and admins ------------------------------
+async function coverButton(item) {
+    const me = account.current();
+    const owner = !!(me.signedIn && item.raw && item.raw.owner && String(item.raw.owner).toLowerCase() === String(me.username).toLowerCase());
+    const isAdmin = !owner && me.signedIn && !!(await admin.myRole().catch(() => null));
+    if (!owner && !isAdmin) return null;
+    return h("button.btn.lg", { type: "button", onclick: async () => {
+        const c = await pickCover();
+        if (!c) { toast("That picture couldn't be used. Try a PNG or JPEG.", "err"); return; }
+        const r = owner ? await call("r2-app-cover", { appId: item.appId, cover: c }) : await admin.run("r2-app-cover", { appId: item.appId, cover: c });
+        if (!r) return;
+        if (r.success) { toast("Cover changed. Applications shows it from now on."); forget("get-community-apps"); }
+        else toast(r.error || "The cover wasn't changed.", "err");
+    } }, icon("upload"), "Change cover");
+}
+
 // ---- Actions per kind --------------------------------------------------------
 function buildActions(item, box, cover) {
     const add = (el) => box.appendChild(el);
@@ -180,6 +198,8 @@ function buildActions(item, box, cover) {
             const repo = item.source === "GitHub" ? (/github\.com\/([^/]+\/[^/#?]+)/i.exec(item.url) || [])[1] : null;
             if (repo) add(btn("Download", "download", () => { visit(); openExternal(`https://github.com/${repo.replace(/\.git$/, "")}/releases/latest`); }, true));
             add(btn(item.source === "GitHub" ? "Open on GitHub" : "Visit", "external", () => { visit(); openExternal(item.url); }, !repo));
+            // its cover: the app's owner, or an admin, chooses a screenshot
+            coverButton(item).then((b) => { if (b) add(b); });
             break;
         }
         case "upcoming":

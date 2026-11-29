@@ -10,6 +10,7 @@ import { card } from "../components/card.js";
 import { toast } from "../components/toast.js";
 import { plural, ago } from "../app/format.js";
 import * as admin from "../app/admin.js";
+import { pickCover } from "../components/cover-pick.js";
 
 const SORTS = {
     newest: { label: "Newest", fn: (a, b) => String(b.date || "").localeCompare(String(a.date || "")) },
@@ -70,8 +71,18 @@ function publishForm(onDone) {
         url: h("input.input", { type: "url", placeholder: "https://github.com/owner/app", required: true, "aria-label": "Link to the app" }),
         name: h("input.input", { type: "text", placeholder: "The app's name", maxlength: 80, required: true, "aria-label": "App name" }),
         author: h("input.input", { type: "text", placeholder: "Who made it", maxlength: 80, "aria-label": "Made by" }),
-        description: h("textarea.input.note-input", { placeholder: "What it does, and who it's for", maxlength: 600, "aria-label": "Description" })
+        description: h("textarea.input.note-input", { placeholder: "What it does, and who it's for", maxlength: 600, "aria-label": "Description" }),
+        owner: h("input.input", { type: "text", placeholder: "Their Riftgate name (optional)", maxlength: 40, "aria-label": "Whose app it is", autocomplete: "off", spellcheck: "false" })
     };
+    // the cover: a screenshot of the app (without one, GitHub's preview picture is shown)
+    let cover = null;
+    const coverBox = h("div.cover-pick");
+    const paintCover = () => clear(coverBox).append(
+        h("div.cover-pick-frame", null, cover ? h("img", { src: cover, alt: "" }) : h("span.muted", null, icon("app"), "No cover: GitHub's preview picture is shown")),
+        h("div.cover-pick-btns", null,
+            h("button.btn", { type: "button", onclick: async () => { const c = await pickCover(); if (c) { cover = c; paintCover(); } else toast("That picture couldn't be used. Try a PNG or JPEG.", "err"); } }, icon("upload"), cover ? "Change cover" : "Choose a cover"),
+            cover ? h("button.btn.ghost", { type: "button", onclick: () => { cover = null; paintCover(); } }, "Remove") : null));
+    paintCover();
     const status = h("p.muted");
     const go = h("button.btn.primary.lg", { type: "submit" }, icon("check"), "Publish to Applications");
     const field = (label, el) => h("label.field", null, h("span", null, label), el);
@@ -85,17 +96,19 @@ function publishForm(onDone) {
     return h("form.promote", { onsubmit: async (e) => {
         e.preventDefault();
         go.disabled = true; status.textContent = "";
-        const r = await admin.run("add-community-app", { name: f.name.value.trim(), url: f.url.value.trim(), author: f.author.value.trim(), description: f.description.value.trim() });
+        const r = await admin.run("add-community-app", { name: f.name.value.trim(), url: f.url.value.trim(), author: f.author.value.trim(), description: f.description.value.trim(), cover, owner: f.owner.value.trim() });
         go.disabled = false;
         if (!r) return; // the unlock was cancelled
         if (!r.success) { status.textContent = r.error || "It wasn't published. Try again."; return; }
-        toast(`${f.name.value.trim()} is in Applications`);
+        toast(r.note || `${f.name.value.trim()} is in Applications`, r.note ? "err" : "ok", r.note ? 8000 : 3200);
         onDone(false);
     } },
         h("div.promote-head", null, h("h2", null, "Publish an app"), h("p.muted", null, "Admins only: it goes straight into Applications for everyone.")),
         field("Link", f.url),
         h("div.field-row", null, field("Name", f.name), field("Made by", f.author)),
         field("Description", f.description),
+        h("div.field", null, h("span", null, "Cover"), coverBox),
+        h("label.field", null, h("span", null, "Whose app it is"), f.owner, h("small.muted", null, "That account can change the app's cover itself. A submission says who sent it.")),
         h("div.promote-actions", null, go, h("button.btn.ghost", { type: "button", onclick: () => onDone(true) }, "Cancel"), status));
 }
 

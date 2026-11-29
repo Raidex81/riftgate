@@ -13,7 +13,7 @@ Downloads for every version are on the [releases page](https://github.com/Raidex
 - Trending on YouTube on Nexus, and Trending now in Watch: the videos taking off in the last few days about games, films, series, anime and books, from news, review and fan channels as well as the studios', a tab per topic.
 - Watch plays the next video by itself, skips one YouTube only plays on YouTube, has N for next, Wide screen, Seen ticks and Watch later.
 - A notification when a new episode of a show you follow airs, and on the day something you planned in your Journal comes out (each can be turned off in Settings). Riftgate's notifications speak Portuguese when Riftgate does.
-- Applications gets a Download button for apps on GitHub (their latest release), and Yliop, the digital diary, joins the list.
+- Applications gets a Download button for apps on GitHub (their latest release) and covers: a screenshot chosen by the admins or by the app's own maker. Yliop, the digital diary, joins the list.
 
 **Changed**
 

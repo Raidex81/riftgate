@@ -2238,5 +2238,18 @@ export default {
     "Download it once (Windows or Mac): it brings over the builds you made here, and it updates itself.": "Descarrega-o uma vez (Windows ou Mac): traz as builds que fizeste aqui e atualiza-se sozinho.",
     "Open the Companion": "Abrir o Companion",
     "Download the Companion": "Descarregar o Companion",
-    "Builds, weapons and armour with every Mk level and the best augments, where each piece drops, dungeons and their bosses, and the best skills.": "Builds, armas e armaduras com todos os níveis Mk e os melhores aumentos, onde cai cada peça, masmorras e os seus chefes, e as melhores habilidades."
+    "Builds, weapons and armour with every Mk level and the best augments, where each piece drops, dungeons and their bosses, and the best skills.": "Builds, armas e armaduras com todos os níveis Mk e os melhores aumentos, onde cai cada peça, masmorras e os seus chefes, e as melhores habilidades.",
+    "Cover": "Capa",
+    "Choose a cover": "Escolher uma capa",
+    "No cover: GitHub's preview picture is shown": "Sem capa: aparece a imagem de pré-visualização do GitHub",
+    "Whose app it is": "De quem é a aplicação",
+    "Their Riftgate name (optional)": "O nome Riftgate dessa pessoa (opcional)",
+    "That account can change the app's cover itself. A submission says who sent it.": "Essa conta pode mudar a capa da aplicação. Cada submissão diz quem a enviou.",
+    "That picture couldn't be used. Try a PNG or JPEG.": "Não foi possível usar essa imagem. Experimenta um PNG ou JPEG.",
+    "Cover changed. Applications shows it from now on.": "Capa mudada. As Aplicações passam a mostrá-la.",
+    "The cover wasn't changed.": "A capa não foi mudada.",
+    "Published. Its cover can be added from its page in a moment.": "Publicada. A capa pode ser adicionada na página dela daqui a pouco.",
+    "Published, without its cover: Riftgate's server needs its update for covers (0012).": "Publicada, sem capa: o servidor do Riftgate precisa da atualização das capas (0012).",
+    "Published, but the cover wasn't saved. Try it from the app's page.": "Publicada, mas a capa não foi guardada. Tenta na página da aplicação.",
+    "Published, but there's no Riftgate account called {0} to make it theirs.": "Publicada, mas não há nenhuma conta Riftgate chamada {0} a quem a atribuir."
 };

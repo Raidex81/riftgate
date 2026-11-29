@@ -327,7 +327,8 @@ export function fromSearchHit(r) {
 export function fromCommunityApp(a) {
     let repo = null;
     try { const u = new URL(a.url); if (/(^|\.)github\.com$/i.test(u.hostname)) { const p = u.pathname.split("/").filter(Boolean); if (p.length >= 2) repo = `${p[0]}/${p[1]}`; } } catch {}
-    const og = repo ? `https://opengraph.githubassets.com/riftgate/${repo}` : null;
+    // its own cover (chosen by an admin or the app's owner), else GitHub's preview picture
+    const og = a.cover || (repo ? `https://opengraph.githubassets.com/riftgate/${repo}` : null);
     return {
         key: journalKey("app", a.name),
         kind: "community", type: "app",
