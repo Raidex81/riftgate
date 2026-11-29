@@ -383,3 +383,7 @@ select.input option { background: var(--nebula); }
     clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 .ach-mark svg { width: 14px; height: 14px; }
 .card-art:has(.progress-ring) .ach-mark { bottom: 50px; }
+
+/* A button that removes something: red when it's armed (a second click confirms) */
+.btn.danger-ghost { --b: color-mix(in srgb, var(--st-dropped) 45%, transparent); color: var(--st-dropped); }
+.btn.danger-ghost.armed { background: color-mix(in srgb, var(--st-dropped) 22%, transparent); color: #fff; --b: var(--st-dropped); }

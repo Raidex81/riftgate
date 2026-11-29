@@ -172,10 +172,14 @@ export default {
         sortSel.addEventListener("change", () => { sort = sortSel.value; paint(); });
         for (let i = 0; i < 6; i++) grid.appendChild(h("div.card.wide.skeleton", null, h("div.card-frame", null, h("div.card-body", null, h("div.card-art.skel")))));
         all = await D.communityApps();
+        // an app removed (or its cover changed) from its page: the list is read again
+        const onChanged = async () => { if (!root.isConnected) return; all = await D.communityApps({ fresh: true }); paint(); };
+        window.addEventListener("r2-apps-changed", onChanged);
         const visits = all.reduce((s, a) => s + (a.visits || 0), 0);
         summary.textContent = `${plural(all.length, "app")} made by the Riftgate community${visits ? `, visited ${visits.toLocaleString()} times` : ""}.`;
         paint();
         paintPending();
+        return () => window.removeEventListener("r2-apps-changed", onChanged);
     },
     rollTitle: "Try something new",
     async rollPool() { return D.communityApps(); }

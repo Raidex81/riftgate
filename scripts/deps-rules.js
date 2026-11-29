@@ -56,6 +56,7 @@ module.exports = {
         "r2-theme-applied": "theme.js → season.js: a theme (maybe one carrying a season's decorations) was applied",
         "r2-elf-present": "yuletide.js → present-hunt.js: the elf's present was clicked",
         "r2-snow-changed": "Settings → yuletide.js: Let it snow was turned on or off",
+        "r2-apps-changed": "an app's page (detail.js) → Applications: an admin removed an app or a cover changed, so the list is read again",
     },
     // Storage keys used by more than one file
     sharedStorageKeys: {

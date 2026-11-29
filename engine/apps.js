@@ -114,7 +114,9 @@ function register(ipcMain) {
         return { success: result.success && !!result.result, error: result.error };
     });
 
-    ipcMain.handle("delete-community-app", async (event, { adminUsername, adminPassword, appId }) => {
+    // (Riftgate 1.x sent adminUsername/adminPassword; 2.x's admin.run sends username/password)
+    ipcMain.handle("delete-community-app", async (event, { adminUsername, adminPassword, username, password, appId } = {}) => {
+        adminUsername = adminUsername || username; adminPassword = adminPassword || password;
         const result = await callAdminRpc("delete_community_app", {
             p_admin_username: adminUsername,
             p_admin_password: adminPassword,

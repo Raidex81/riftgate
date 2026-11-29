@@ -130,9 +130,35 @@ async function coverButton(item) {
         if (!c) { toast("That picture couldn't be used. Try a PNG or JPEG.", "err"); return; }
         const r = owner ? await call("r2-app-cover", { appId: item.appId, cover: c }) : await admin.run("r2-app-cover", { appId: item.appId, cover: c });
         if (!r) return;
-        if (r.success) { toast("Cover changed. Applications shows it from now on."); forget("get-community-apps"); }
+        if (r.success) { toast("Cover changed. Applications shows it from now on."); forget("get-community-apps"); window.dispatchEvent(new CustomEvent("r2-apps-changed")); }
         else toast(r.error || "The cover wasn't changed.", "err");
     } }, icon("upload"), "Change cover");
+}
+
+// An admin takes an app off Applications (a second click confirms: no pop-up prompts in Riftgate)
+async function removeAppButton(item) {
+    if (item.appId == null || !account.current().signedIn || !(await admin.myRole().catch(() => null))) return null;
+    let armed = null;
+    const b = h("button.btn.lg.danger-ghost", { type: "button", onclick: async () => {
+        if (!armed) {
+            b.lastChild.textContent = `Click again to remove ${item.title}`;
+            b.classList.add("armed");
+            armed = setTimeout(() => { armed = null; b.classList.remove("armed"); b.lastChild.textContent = "Remove from Applications"; }, 5000);
+            return;
+        }
+        clearTimeout(armed); armed = null;
+        b.disabled = true;
+        const r = await admin.run("delete-community-app", { appId: item.appId });
+        b.disabled = false;
+        if (!r) return; // the unlock was cancelled
+        if (r.success) {
+            toast(`${item.title} isn't in Applications any more`);
+            forget("get-community-apps");
+            closeDetail();
+            window.dispatchEvent(new CustomEvent("r2-apps-changed"));
+        } else toast(r.error || `${item.title} wasn't removed.`, "err");
+    } }, icon("trash"), h("span", null, "Remove from Applications"));
+    return b;
 }
 
 // ---- Actions per kind --------------------------------------------------------
@@ -198,8 +224,9 @@ function buildActions(item, box, cover) {
             const repo = item.source === "GitHub" ? (/github\.com\/([^/]+\/[^/#?]+)/i.exec(item.url) || [])[1] : null;
             if (repo) add(btn("Download", "download", () => { visit(); openExternal(`https://github.com/${repo.replace(/\.git$/, "")}/releases/latest`); }, true));
             add(btn(item.source === "GitHub" ? "Open on GitHub" : "Visit", "external", () => { visit(); openExternal(item.url); }, !repo));
-            // its cover: the app's owner, or an admin, chooses a screenshot
+            // its cover: the app's owner, or an admin, chooses a screenshot; an admin can also take it off Applications
             coverButton(item).then((b) => { if (b) add(b); });
+            removeAppButton(item).then((b) => { if (b) add(b); });
             break;
         }
         case "upcoming":

@@ -2251,5 +2251,8 @@ export default {
     "Published. Its cover can be added from its page in a moment.": "Publicada. A capa pode ser adicionada na página dela daqui a pouco.",
     "Published, without its cover: Riftgate's server needs its update for covers (0012).": "Publicada, sem capa: o servidor do Riftgate precisa da atualização das capas (0012).",
     "Published, but the cover wasn't saved. Try it from the app's page.": "Publicada, mas a capa não foi guardada. Tenta na página da aplicação.",
-    "Published, but there's no Riftgate account called {0} to make it theirs.": "Publicada, mas não há nenhuma conta Riftgate chamada {0} a quem a atribuir."
+    "Published, but there's no Riftgate account called {0} to make it theirs.": "Publicada, mas não há nenhuma conta Riftgate chamada {0} a quem a atribuir.",
+    "Remove from Applications": "Remover das Aplicações",
+    "{0} isn't in Applications any more": "{0} já não está nas Aplicações",
+    "{0} wasn't removed.": "{0} não foi removida."
 };
