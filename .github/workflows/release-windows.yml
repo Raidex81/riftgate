@@ -73,7 +73,7 @@ jobs:
       - name: Hand the installer to SignPath
         if: env.SIGNPATH_ON == 'true'
         id: unsigned
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: riftgate-installer-unsigned
           path: dist/Riftgate-Setup-*.exe
