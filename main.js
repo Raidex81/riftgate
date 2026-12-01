@@ -1593,6 +1593,21 @@ async function createWindow() {
 
     win.loadURL(`http://127.0.0.1:${port}`);
 
+    // RG_SMOKE=1 (the weekly security check on GitHub): open the real packed app, check the
+    // interface drew and nothing crashed, then quit (exit code 1 if anything went wrong).
+    if (process.env.RG_SMOKE) {
+        const errors = [];
+        win.webContents.on("did-fail-load", (_e, code, desc, url) => errors.push(`page did not load: ${code} ${desc} ${url}`));
+        win.webContents.on("render-process-gone", () => errors.push("the page crashed"));
+        win.webContents.on("preload-error", (_e, p, err) => errors.push(`preload failed: ${err && err.message}`));
+        win.webContents.once("did-finish-load", () => setTimeout(async () => {
+            const ok = await win.webContents.executeJavaScript("document.body && document.body.children.length > 0 && typeof window.riftgate !== 'undefined'").catch(() => false);
+            if (!ok) errors.push("the interface did not draw, or the bridge is missing");
+            console.log(errors.length ? `SMOKE FAILED\n${errors.join("\n")}` : "SMOKE OK: Riftgate opened without an error");
+            app.exit(errors.length ? 1 : 0);
+        }, 8000));
+    }
+
     win.on("enter-full-screen", () => {
         win.webContents.send("fullscreen-changed", true);
     });

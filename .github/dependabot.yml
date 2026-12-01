@@ -1,0 +1,8 @@
+# Keeps the GitHub Actions used by the build up to date (the app's own packages are
+# kept up to date by the weekly Security upkeep workflow, which also tests them).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

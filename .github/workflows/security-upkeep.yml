@@ -1,0 +1,65 @@
+# Every Monday (and on demand): newest Electron + updater, known vulnerabilities fixed,
+# the app's own checks, and the real packed app opened (smoke). Only if all of it passes
+# is a new version published — the installed apps then update themselves silently.
+# Script: .github/scripts/upkeep.mjs · settings: .github/upkeep.json
+name: Security upkeep
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  pull-requests: write
+
+concurrency:
+  group: security-upkeep
+  cancel-in-progress: false
+
+jobs:
+  upkeep:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Update, fix, check and open the packed app
+        id: up
+        shell: bash
+        run: |
+          node .github/scripts/upkeep.mjs
+          echo "changed=$(node -p "require('./upkeep-result.json').changed")" >> "$GITHUB_OUTPUT"
+          echo "failed=$(node -p "require('./upkeep-result.json').failed")" >> "$GITHUB_OUTPUT"
+      - name: Summary
+        if: always()
+        shell: bash
+        run: node -e "const r=require('./upkeep-result.json');console.log('### Security upkeep\n\n- '+r.summary.join('\n- '))" >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Publish the update
+        if: steps.up.outputs.changed == 'true' && steps.up.outputs.failed != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npm version patch --no-git-tag-version > /dev/null
+          V=$(node -p "require('./package.json').version")
+          MSG="Security upkeep $V: $(node -p "require('./upkeep-result.json').summary.filter(l=>l.startsWith('after:')).join('; ')")"
+          MODE=$(node -p "require('./.github/upkeep.json').mode")
+          if [ "$MODE" = "release" ]; then
+            git add -u && git commit -m "$MSG" && git push origin HEAD:main
+            gh workflow run "$(node -p "require('./.github/upkeep.json').releaseWorkflow")" --ref main
+          else
+            B="security-upkeep/$V"
+            git checkout -b "$B" && git add -u && git commit -m "$MSG" && git push origin "$B"
+            gh pr create --base main --head "$B" --title "$MSG" --body "$(node -p "require('./upkeep-result.json').summary.join('\n')")"
+          fi
+      - name: Needs a look
+        if: steps.up.outputs.failed == 'true'
+        shell: bash
+        run: |
+          echo "::error::The security upkeep could not move to the newest versions safely, or a serious vulnerability remains. See the summary."
+          exit 1

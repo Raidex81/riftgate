@@ -1,0 +1,11 @@
+{
+    "mode": "pr",
+    "smokeEnv": "RG_SMOKE",
+    "checks": [
+        "node scripts/check-deps.js",
+        "node tests/providers.test.js",
+        "node tests/backup.test.js",
+        "node --no-warnings tests/i18n.test.js",
+        "node scripts/engine-surface.js --call --check"
+    ]
+}
