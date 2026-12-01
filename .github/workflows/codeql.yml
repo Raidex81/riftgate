@@ -24,3 +24,22 @@ jobs:
           languages: javascript-typescript
           queries: security-extended
       - uses: github/codeql-action/analyze@v3
+        with:
+          output: sarif-results
+      # The findings, also in the run's log and summary (readable without code-scanning access).
+      - name: List the findings
+        if: always()
+        shell: bash
+        run: |
+          node -e '
+          const fs = require("fs"), p = require("path"); let n = 0; const out = [];
+          for (const f of fs.existsSync("sarif-results") ? fs.readdirSync("sarif-results") : []) {
+            const s = JSON.parse(fs.readFileSync(p.join("sarif-results", f), "utf8"));
+            for (const r of s.runs || []) for (const x of r.results || []) {
+              if ((x.suppressions || []).length) continue; n++;
+              const l = ((x.locations || [])[0] || {}).physicalLocation || {};
+              out.push("- " + x.ruleId + " " + ((l.artifactLocation || {}).uri || "") + ":" + ((l.region || {}).startLine || "") + " — " + String((x.message || {}).text || "").split("\n")[0]);
+            }
+          }
+          console.log("CODEQL FINDINGS: " + n); console.log(out.join("\n"));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### CodeQL: " + n + " findings\n" + out.join("\n") + "\n");'
