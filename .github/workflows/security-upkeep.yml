@@ -55,7 +55,8 @@ jobs:
           else
             B="security-upkeep/$V"
             git checkout -b "$B" && git add -u && git commit -m "$MSG" && git push origin "$B"
-            gh pr create --base main --head "$B" --title "$MSG" --body "$(node -p "require('./upkeep-result.json').summary.join('\n')")"
+            gh pr create --base main --head "$B" --title "$MSG" --body "$(node -p "require('./upkeep-result.json').summary.join('\n')")" \
+              || echo "::notice::Tested update pushed to branch $B (this repo doesn't let Actions open pull requests); the weekly check releases it."
           fi
       - name: Needs a look
         if: steps.up.outputs.failed == 'true'

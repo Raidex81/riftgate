@@ -43,7 +43,7 @@ function checks() {
 function upgrade(electronSpec) {
   const core = [['electron', electronSpec], ['electron-builder', 'latest'], ['electron-updater', 'latest']].filter(([n]) => where(n) && (readPkg().dependencies?.[n] || readPkg().devDependencies?.[n]));
   for (const [n, v] of core) sh(`npm install ${where(n) === 'dev' ? '--save-dev' : '--save'} --save-exact --no-audit --no-fund ${n}@${v}`);
-  shOk('npm audit fix --omit=dev --no-fund');
+  shOk('npm audit fix --no-fund'); // (not --omit=dev: that would also uninstall the build tools)
 }
 
 const before = snapshot();

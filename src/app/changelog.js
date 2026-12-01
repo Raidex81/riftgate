@@ -3,6 +3,10 @@
 import { HISTORY } from "./changelog-history.js";
 
 export const CURRENT_NOTES = {
+    "2.0.9": [
+        "Security: Riftgate now runs on Electron 45.5.0, the newest version of the engine under it, with every security fix in it",
+        "Security: from now on Riftgate is checked every week: when a newer engine or a security fix comes out, it's tested (the app has to open and pass its checks) and arrives as a normal update"
+    ],
     "2.0.8": [
         "New: Friends. Add friends by their Riftgate name and see what they're playing, watching and reading, their favourites, what they finished lately and what's next for them; a row on Nexus shows what your friends are into right now, and a friend request arrives as a notification. You share only when you turn it on, only with your friends, and mature titles never",
         "New: vote for the suggestions you want most (one vote each), and sort Suggestions by Most wanted: it's how the next feature gets chosen",
