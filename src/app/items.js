@@ -169,6 +169,15 @@ export function fromWatchlist(s) {
     };
 }
 
+// "Latest: S03E07 · 12 Nov 2026" — the newest episode already out, for a show you follow.
+export function latestLabel(e) {
+    if (!e || e.season == null || e.number == null) return "";
+    const code = `S${String(e.season).padStart(2, "0")}E${String(e.number).padStart(2, "0")}`;
+    const d = e.airdate ? new Date(e.airdate) : null;
+    const when = d && !isNaN(d) ? d.toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" }) : "";
+    return `Latest: ${code}${when ? " · " + when : ""}`;
+}
+
 export function fromEpisode(e) {
     const code = `S${String(e.season).padStart(2, "0")}E${String(e.number).padStart(2, "0")}`;
     return {

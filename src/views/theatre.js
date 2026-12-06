@@ -97,7 +97,7 @@ export default {
         const rows = shelf("theatre", [
             row({ title: "In cinemas", icon: "film", items: D.inCinemas().then(noMature), full: { kind: "now-playing" } }),
             row({ title: "New episodes of your shows", icon: "tv", items: () => Promise.all([D.latestEpisodes(), seen.load()]).then(([l]) => seen.unwatchedFirst(l)), empty: "Follow a show (Add a show, below, or open any series → Track this show) and its new episodes land here." }),
-            row({ title: "My shows", id: "your-shows", icon: "journal", items: () => D.watchlist(),
+            row({ title: "My shows", id: "your-shows", icon: "journal", items: () => D.myShows(),
                 empty: "Follow any series or anime: Add a show finds it, even if Riftgate doesn't list it.",
                 tools: [h("button.btn.sm", { type: "button", title: "Search any series and add it to My shows", onclick: () => openAddShow() }, icon("plus"), "Add a show"),
                     h("button.btn.sm", { type: "button", title: "See every show you follow and remove the ones you've stopped watching", onclick: () => openManageShows() }, icon("list"), "Manage")] }),

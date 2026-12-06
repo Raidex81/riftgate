@@ -568,6 +568,8 @@ export default {
     "{0}: watched": "{0}: visto",
     "{0}: back to unwatched": "{0}: outra vez por ver",
     "Next episode": "Próximo episódio",
+    "Latest: {0}": "Último episódio: {0}",
+    "Since {0}": "Desde {0}",
     "Title not announced yet": "Título ainda não anunciado",
     "Track this show": "Acompanhar esta série",
     "Remove from My shows": "Remover das Minhas séries",

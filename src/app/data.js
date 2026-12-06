@@ -141,6 +141,13 @@ export const newAnime = source("anime", "get-new-anime", (s) => I.fromTmdbShow(s
 export const upcomingGames = source("upcomingGames", "get-upcoming-games", I.fromUpcomingGame);
 export const watchlist = source("watchlist", "get-watchlist", I.fromWatchlist);
 export const latestEpisodes = source("episodes", "get-latest-episodes", I.fromEpisode);
+// My shows, each showing the season and episode of its newest episode already out
+// (shows with nothing out yet keep "Since 2025")
+export async function myShows() {
+    const [shows, eps] = await Promise.all([watchlist(), latestEpisodes().catch(() => [])]);
+    const byShow = new Map((eps || []).map((e) => [e.tvmazeId, e.raw]));
+    return (shows || []).map((s) => { const l = I.latestLabel(byShow.get(s.tvmazeId)); return l ? { ...s, sub: l, latest: byShow.get(s.tvmazeId) } : s; });
+}
 export const booksPopular = source("booksPopular", "get-openlibrary-popular", I.fromBook, null, "get-cached-openlibrary-popular");
 export const booksBest = source("booksBest", "get-openlibrary-most-sold", I.fromBook, null, "get-cached-openlibrary-most-sold");
 export const booksNew = source("booksNew", "get-openlibrary-new-releases", I.fromBook, null, "get-cached-openlibrary-new-releases");

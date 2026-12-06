@@ -6,6 +6,7 @@
 import { h, icon, clear, coverSrc } from "../app/dom.js";
 import { call, cached } from "../app/api.js";
 import * as D from "../app/data.js";
+import { latestLabel } from "../app/items.js";
 import * as gate from "../app/mature.js";
 import { toast } from "./toast.js";
 
@@ -104,7 +105,8 @@ export function openManageShows() {
     document.body.appendChild(wrap);
     openNow = { input: box };
 
-    cached("get-watchlist", [], { fresh: true }).then((shows) => {
+    Promise.all([cached("get-watchlist", [], { fresh: true }), D.latestEpisodes().catch(() => [])]).then(([shows, eps]) => {
+        const latestOf = new Map((eps || []).map((e) => [e.tvmazeId, latestLabel(e.raw)]));
         shows = (shows || []).filter((s) => s && s.name).sort((a, b) => a.name.localeCompare(b.name));
         status.textContent = shows.length ? `${shows.length} ${shows.length === 1 ? "show" : "shows"}` : "You don't follow any shows yet. Add a show finds any series or anime.";
         for (const s of shows) {
@@ -112,7 +114,7 @@ export function openManageShows() {
             const btn = h("button.btn", { type: "button" });
             const row = h("div.addshow-row", { role: "listitem" },
                 h("div.addshow-art", null, s.image ? h("img", { src: coverSrc(s.image), alt: "", loading: "lazy" }) : icon("tv")),
-                h("div.grow", null, h("b", null, s.name), s.premiered ? h("small", null, `Since ${String(s.premiered).slice(0, 4)}`) : null),
+                h("div.grow", null, h("b", null, s.name), latestOf.get(s.id) ? h("small", null, latestOf.get(s.id)) : s.premiered ? h("small", null, `Since ${String(s.premiered).slice(0, 4)}`) : null),
                 btn);
             const paint = () => { row.classList.toggle("is-removed", removed); clear(btn).append(icon(removed ? "refresh" : "trash"), removed ? "Undo" : "Remove"); btn.title = removed ? `Follow ${s.name} again` : `Stop following ${s.name}`; };
             btn.onclick = async () => {
