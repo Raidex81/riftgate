@@ -1,6 +1,6 @@
 // Riftgate — Library: your games, apps and VR, ready to launch.
 
-import { h, icon, clear, art, debounce } from "../app/dom.js";
+import { h, icon, clear, art, debounce, WEB } from "../app/dom.js";
 import { call, forget } from "../app/api.js";
 import * as D from "../app/data.js";
 import { card } from "../components/card.js";
@@ -39,7 +39,8 @@ export default {
         const search = h("input.input", { type: "search", placeholder: "Filter your library", "aria-label": "Filter your library", style: { width: "220px" } });
         const summary = h("p");
         const notices = h("div");
-        missingNotice(() => reload(true)).then((n) => { if (n && root.isConnected) notices.appendChild(n); });
+        // (the web version can't see the PC's files, so it never says a game is missing)
+        if (!WEB) missingNotice(() => reload(true)).then((n) => { if (n && root.isConnected) notices.appendChild(n); });
         const onChanged = () => { if (!root.isConnected) return window.removeEventListener("r2-library-changed", onChanged); reload(true); };
         window.addEventListener("r2-library-changed", onChanged);
 
@@ -48,12 +49,14 @@ export default {
                 h("div", null, h("h1", null, "Library"), summary),
                 h("div.actions", null,
                     askButton("play"),
-                    h("button.btn", { type: "button", onclick: () => scanPc(reload) }, icon("search"), "Scan this PC"),
-                    h("button.btn.primary", { type: "button", onclick: () => addOne(reload) }, icon("plus"), "Add a game or app"))),
+                    // the web version can't see or start what's installed on a computer
+                    WEB ? null : h("button.btn", { type: "button", onclick: () => scanPc(reload) }, icon("search"), "Scan this PC"),
+                    WEB ? null : h("button.btn.primary", { type: "button", onclick: () => addOne(reload) }, icon("plus"), "Add a game or app"))),
             notices,
             h("div", { style: { display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap", marginBottom: "28px" } }, chips, h("div", { style: { flex: 1 } }), search, sortSel),
             grid,
-            h("p.muted.drop-hint", null, icon("plus"), "Tip: drag cards to put them in your own order (or Ctrl + arrows). Drop a game, app or shortcut anywhere on the window to add it."));
+            WEB ? h("p.muted.drop-hint", null, icon("app"), "This is your library as your last backup brought it. Games start from the Riftgate app on your PC.")
+                : h("p.muted.drop-hint", null, icon("plus"), "Tip: drag cards to put them in your own order (or Ctrl + arrows). Drop a game, app or shortcut anywhere on the window to add it."));
 
         let all = [];
         async function reload(fresh) {
@@ -201,6 +204,11 @@ function footFor(g) {
 }
 
 function emptyState(reload) {
+    if (WEB) return h("div.empty", null, icon("library"),
+        h("h3", null, "Your library lives on your PC"),
+        h("p", null, "Games and apps are found and started by the Riftgate app on your computer. To see your library here too, make a backup in the app (Settings › Back up and restore) and restore it here."),
+        h("div", { style: { display: "flex", gap: "8px" } },
+            h("button.btn.primary", { type: "button", onclick: () => { location.hash = "settings"; } }, icon("refresh"), "Restore a backup")));
     return h("div.empty", null, icon("library"),
         h("h3", null, "Your library is empty"),
         h("p", null, "Scan this PC to find installed games and apps, or add one by hand. Already use Riftgate? Import it from Nexus."),

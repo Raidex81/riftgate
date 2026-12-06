@@ -1,0 +1,244 @@
+/* Riftgate — app frame: title bar, rail with the rift line, main stage. */
+
+.app {
+    display: grid;
+    grid-template-columns: var(--rail-w) 1fr;
+    grid-template-rows: var(--titlebar-h) 1fr auto; /* the last row: Did you know? */
+    height: 100vh;
+    background:
+        radial-gradient(1200px 700px at 78% -10%, color-mix(in srgb, var(--amethyst) 14%, transparent), transparent 60%),
+        radial-gradient(900px 600px at -10% 110%, color-mix(in srgb, var(--rift-pink) 8%, transparent), transparent 60%),
+        var(--void);
+}
+
+/* ---- Title bar (frameless window) --------------------------------------- */
+.titlebar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: var(--s4);
+    padding-left: var(--s4);
+    -webkit-app-region: drag;
+    user-select: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    background: color-mix(in srgb, var(--void) 70%, transparent);
+    backdrop-filter: blur(12px);
+    position: relative;
+    z-index: 30;
+}
+.titlebar .search-trigger { -webkit-app-region: no-drag; }
+.titlebar-spacer { flex: 1; }
+.win-controls { display: flex; height: 100%; -webkit-app-region: no-drag; }
+.win-btn {
+    width: 46px; height: 100%;
+    display: grid; place-items: center;
+    color: var(--dust);
+    transition: background var(--fast), color var(--fast);
+}
+.win-btn:hover { background: var(--nebula-3); color: var(--starlight); }
+.win-btn.close:hover { background: #c42b4a; color: #fff; }
+.win-btn svg { width: 14px; height: 14px; }
+
+/* The search trigger sits in the title bar like a command line into the rift */
+.search-trigger {
+    display: flex; align-items: center; gap: var(--s3);
+    width: min(520px, 46vw);
+    height: 28px;
+    margin-left: calc(var(--rail-w) - var(--s4) - 2px + var(--bleed, 0px));
+    padding: 0 var(--s3);
+    color: var(--dust);
+    background: var(--nebula);
+    border: 1px solid var(--line);
+    clip-path: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+    font-size: var(--t-sm);
+    transition: border-color var(--fast), color var(--fast);
+}
+.search-trigger:hover { border-color: var(--line-strong); color: var(--starlight-2); }
+.search-trigger svg { width: 15px; height: 15px; flex: none; }
+.search-trigger .grow { flex: 1; text-align: left; }
+kbd {
+    font-family: var(--font);
+    font-size: var(--t-xs);
+    color: var(--dust);
+    padding: 1px 6px;
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    background: var(--void);
+}
+
+/* ---- Rail -------------------------------------------------------------- */
+.rail {
+    grid-row: 2 / 4;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: var(--s5) 0 var(--s4);
+    border-right: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--nebula) 85%, transparent), color-mix(in srgb, var(--void) 90%, transparent));
+    overflow: hidden;
+}
+
+/* The brand: the original Riftgate gem and wordmark (heavy, widely spaced,
+   accent gradient), with the original tagline. */
+.brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 var(--s4) var(--s6) var(--s5);
+    color: inherit;
+}
+.brand-gem {
+    width: 38px; height: 42px; flex: none; object-fit: contain;
+    filter: var(--logo-filter, none) drop-shadow(0 0 10px color-mix(in srgb, var(--amethyst) 55%, transparent));
+    animation: brand-glow 5s ease-in-out infinite;
+}
+@keyframes brand-glow {
+    0%, 100% { filter: var(--logo-filter, none) drop-shadow(0 0 8px color-mix(in srgb, var(--amethyst) 40%, transparent)); }
+    50% { filter: var(--logo-filter, none) drop-shadow(0 0 16px color-mix(in srgb, var(--rift-pink) 65%, transparent)); }
+}
+.brand-text { display: grid; gap: 5px; min-width: 0; }
+.brand-word {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: .26em;
+    line-height: 1;
+    background: linear-gradient(90deg, var(--amethyst), var(--rift-pink));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.brand-tagline {
+    font-size: 7.5px; font-weight: 600;
+    letter-spacing: .075em; text-transform: uppercase;
+    color: var(--dust); white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) { .brand-gem { animation: none; } }
+
+.nav { display: flex; flex-direction: column; gap: 2px; padding: 0 var(--s3); }
+.nav-group-label {
+    font-size: var(--t-xs); color: var(--dust-2);
+    padding: var(--s5) var(--s3) var(--s2);
+}
+.nav-item {
+    position: relative;
+    display: flex; align-items: center; gap: var(--s3);
+    height: 40px;
+    padding: 0 var(--s3);
+    color: var(--dust);
+    font-size: var(--t-md);
+    transition: color var(--fast), background var(--fast);
+    clip-path: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+}
+.nav-item svg { width: 19px; height: 19px; flex: none; }
+.nav-item:hover { color: var(--starlight); background: color-mix(in srgb, var(--nebula-3) 70%, transparent); }
+.nav-item[aria-current="page"] {
+    color: var(--hi);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--amethyst) 26%, transparent), transparent 85%);
+}
+.nav-item[aria-current="page"] svg { color: var(--amethyst-soft); filter: drop-shadow(0 0 6px var(--amethyst)); }
+/* Suggestions, for admins, while there are new ones: a slow glowing pulse and a count */
+.nav-item.is-calling { color: var(--starlight); animation: nav-calling 1.6s var(--ease) infinite; }
+.nav-item.is-calling svg { color: var(--energy-1, var(--amethyst-soft)); }
+.nav-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; display: grid; place-items: center; border-radius: 10px;
+    font-size: var(--t-xs); font-weight: 700; color: var(--on-accent); background: var(--energy); }
+@keyframes nav-calling {
+    0%, 100% { background: transparent; box-shadow: none; }
+    50% { background: color-mix(in srgb, var(--amethyst) 26%, transparent); box-shadow: inset 3px 0 0 var(--amethyst), 0 0 18px color-mix(in srgb, var(--amethyst) 45%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .nav-item.is-calling { animation: none; background: color-mix(in srgb, var(--amethyst) 20%, transparent); } }
+.nav-item .count { margin-left: auto; font-size: var(--t-xs); color: var(--dust-2); }
+
+/* The rift line: a thin energy seam down the rail's edge. Its bright node
+   travels to whichever section is open. */
+.rift-line {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 2px;
+    background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--amethyst) 35%, transparent) 20%, color-mix(in srgb, var(--rift-pink) 25%, transparent) 80%, transparent);
+    pointer-events: none;
+}
+.rift-node {
+    position: absolute; left: -1px; width: 4px; height: 40px;
+    background: var(--energy);
+    box-shadow: 0 0 12px var(--amethyst), 0 0 28px color-mix(in srgb, var(--rift-pink) 70%, transparent);
+    transition: transform var(--slow) var(--ease);
+    border-radius: 2px;
+}
+
+.rail-foot { margin-top: auto; padding: var(--s4) var(--s3) 0; display: flex; flex-direction: column; gap: var(--s2); }
+.rail-version { font-size: var(--t-xs); color: var(--dust-2); padding: var(--s2) var(--s3) 0; }
+
+/* ---- Stage --------------------------------------------------------------- */
+.stage {
+    grid-column: 2; grid-row: 2;
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+}
+.view {
+    padding: var(--s8) var(--gutter) var(--s16);
+    max-width: var(--view-max);
+    margin-inline: auto;
+    animation: view-in var(--mid) var(--ease);
+}
+@keyframes view-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.view-head { display: flex; align-items: flex-end; gap: var(--s6); margin-bottom: var(--s8); flex-wrap: wrap; }
+.view-head h1 { font-size: var(--t-3xl); }
+.view-head p { color: var(--dust); max-width: 62ch; margin-top: var(--s2); }
+.view-head .actions { margin-left: auto; display: flex; gap: var(--s2); flex-wrap: wrap; }
+
+@media (max-width: 1100px) {
+    :root { --rail-w: 76px; --gutter: 24px; }
+    .brand-text, .nav-item span, .nav-group-label, .nav-item .count, .rail-version { display: none; }
+    .nav-item { justify-content: center; padding: 0; }
+    .brand { justify-content: center; padding: 0 0 var(--s6); }
+}
+
+/* ---- Wide and ultrawide screens (21:9, 32:9) ------------------------------------
+   The page grows with the screen up to a width you can take in without turning
+   your head, and stays centred. --bleed (set by main.js) is how far the stage
+   reaches past it on each side: the Nexus banner spans it, the rest of the page
+   keeps to the column, and two faint rift seams frame it. */
+:root { --view-max: 1880px; }
+@media (min-width: 2300px) { :root { --view-max: 2400px; } }
+@media (min-width: 3200px) { :root { --view-max: 2880px; } }
+@media (min-width: 4400px) { :root { --view-max: 3360px; } }
+.app.is-wide .stage {
+    background:
+        linear-gradient(90deg,
+            transparent calc(var(--bleed) - 90px),
+            color-mix(in srgb, var(--amethyst) 5%, transparent) calc(var(--bleed) - 1px),
+            color-mix(in srgb, var(--amethyst) 22%, transparent) var(--bleed),
+            transparent calc(var(--bleed) + 1px),
+            transparent calc(100% - var(--bleed) - 1px),
+            color-mix(in srgb, var(--rift-pink) 18%, transparent) calc(100% - var(--bleed)),
+            color-mix(in srgb, var(--rift-pink) 4%, transparent) calc(100% - var(--bleed) + 1px),
+            transparent calc(100% - var(--bleed) + 90px));
+}
+.app.is-wide .facts { padding-left: calc(var(--gutter) + var(--bleed)); padding-right: calc(var(--s2) + var(--bleed)); }
+
+/* ---- Sources not answering (components/sources-banner.js) ---------------------- */
+.app > .source-banner { /* beats themes.css's ".app > *" */
+    position: absolute; top: calc(var(--titlebar-h) + var(--s3)); left: var(--rail-w); right: 0;
+    margin-inline: auto; width: max-content;
+    z-index: 40; max-width: min(760px, calc(100vw - var(--rail-w) - 40px));
+    grid-area: auto;
+    display: flex; align-items: center; gap: var(--s3);
+    padding: var(--s2) var(--s2) var(--s2) var(--s4);
+    font-size: var(--t-sm); color: var(--starlight-2);
+    background: color-mix(in srgb, var(--nebula-2, var(--nebula)) 92%, transparent);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+    backdrop-filter: blur(10px);
+    clip-path: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+    animation: fade var(--mid) var(--ease);
+}
+.source-banner[hidden] { display: none; }
+.source-banner > svg { width: 17px; height: 17px; flex: none; color: var(--amethyst-soft); }
+.source-banner span { flex: 1; }
+.source-banner button { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 4px 10px; color: var(--starlight); }
+.source-banner button svg { width: 14px; height: 14px; }
+.source-banner-retry { border: 1px solid var(--line-strong); }
+.source-banner-retry:hover, .source-banner-close:hover { background: var(--nebula-3); }
+/* the narrow rail: the count sits on the icon */
+@media (max-width: 1100px) {
+    .nav-item { position: relative; }
+    .nav-badge { position: absolute; top: 3px; right: 3px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; }
+}

@@ -3,7 +3,7 @@
 // automatically in a folder you choose, such as OneDrive or Dropbox
 // (engine/backup.js does the work).
 
-import { h, icon, clear } from "../app/dom.js";
+import { h, icon, clear, WEB } from "../app/dom.js";
 import { call } from "../app/api.js";
 import { toast } from "./toast.js";
 import { plural } from "../app/format.js";
@@ -80,7 +80,7 @@ export function backupSetting() {
             ? `Found for ${plural(r.games.length, "game")} (${size(total)}): ${r.games.slice(0, 8).map((g) => g.name).join(", ")}${r.games.length > 8 ? "…" : ""}.`
             : "No save files found for the games in your Library yet. Games that keep their saves only in the cloud, or in the registry, aren't included.";
     };
-    call("r2-saves-status").then(paintSaves).catch(() => {});
+    if (!WEB) call("r2-saves-status").then(paintSaves).catch(() => {});
     findBtn.onclick = async () => {
         findBtn.disabled = true;
         savesLine.textContent = "Looking… The first time, Riftgate downloads the list of where games keep their saves (about 18 MB).";
@@ -106,9 +106,9 @@ export function backupSetting() {
 
     backupBtn.onclick = async () => {
         backupBtn.disabled = true;
-        if (withSaves.checked) savesLine.textContent = "Backing up, game saves included…";
-        const r = await call("r2-backup-create", { ebooks: withBooks.checked, gameSaves: withSaves.checked }).catch((err) => ({ ok: false, error: err.message }));
-        if (withSaves.checked) call("r2-saves-status").then(paintSaves).catch(() => {});
+        if (withSaves.checked && !WEB) savesLine.textContent = "Backing up, game saves included…";
+        const r = await call("r2-backup-create", { ebooks: withBooks.checked, gameSaves: !WEB && withSaves.checked }).catch((err) => ({ ok: false, error: err.message }));
+        if (withSaves.checked && !WEB) call("r2-saves-status").then(paintSaves).catch(() => {});
         backupBtn.disabled = false;
         if (r && r.ok) toast(r.counts && r.counts.saves ? `Backed up (${size(r.bytes)}), with the saves of ${plural(r.counts.saves, "game")}` : `Backed up (${size(r.bytes)})`, "ok");
         else if (!(r && r.canceled)) toast((r && r.error) || "The backup couldn't be saved", "err");
@@ -130,12 +130,13 @@ export function backupSetting() {
 
     const el = h("section.setting.wide.backup-setting", null,
         h("div.grow", null, h("h3", null, "Back up and restore"), summary,
-            h("p", null, "Covers Riftgate can download again and your sign-in aren't included. Restore a backup here or on a new PC.")),
+            h("p", null, WEB ? "Restore a backup made in the Riftgate app to have your Library, Journal and shows here too. Back up now saves a file you can open in the app." : "Covers Riftgate can download again and your sign-in aren't included. Restore a backup here or on a new PC.")),
         h("div.backup-actions", null, backupBtn, restoreBtn, h("label.check", null, withBooks, h("span", null, "Include the eBook files"))),
-        h("div.backup-auto", null, h("h4", null, "Game saves"), savesLine,
+        // game saves and folder copies need the PC: not in the web version
+        WEB ? null : h("div.backup-auto", null, h("h4", null, "Game saves"), savesLine,
             h("div.backup-actions", null, h("label.check", null, withSaves, h("span", null, "Include game saves in every backup")), findBtn),
             h("small.muted", null, "Where games keep their saves comes from the Ludusavi manifest, built from PCGamingWiki.")),
-        h("div.backup-auto", null, h("h4", null, "Keep a copy automatically"), autoLine,
+        WEB ? null : h("div.backup-auto", null, h("h4", null, "Keep a copy automatically"), autoLine,
             h("div.backup-actions", null, autoBtn, autoOff, autoBooksLabel)));
     refresh();
     return el;

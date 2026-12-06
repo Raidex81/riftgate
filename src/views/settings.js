@@ -1,6 +1,6 @@
 // Riftgate — Settings: region, look, your data.
 
-import { h, icon, clear } from "../app/dom.js";
+import { h, icon, clear, WEB } from "../app/dom.js";
 import { call, settings, saveSettings, forget } from "../app/api.js";
 import * as journal from "../app/store.js";
 import { toast } from "../components/toast.js";
@@ -68,10 +68,10 @@ export default {
         box.appendChild(h("section.setting.about", null,
             h("img.about-gem", { src: "assets/riftgate-gem-mark.png", alt: "" }),
             h("div.grow", null, h("h3", null, `Riftgate ${ver}`),
-                h("p", null, isPreview(ver) ? "A test version: it doesn't take automatic updates." : "Riftgate checks for updates when it starts and always asks before installing one.")),
+                h("p", null, WEB ? "The web version: always the newest, nothing to install. Your data stays in this browser." : isPreview(ver) ? "A test version: it doesn't take automatic updates." : "Riftgate checks for updates when it starts and always asks before installing one.")),
             h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } },
                 h("button.btn", { type: "button", onclick: () => openWhatsNew() }, icon("bell"), "What's new"),
-                h("button.btn", { type: "button", onclick: () => checkForUpdates() }, icon("refresh"), "Check for updates"),
+                WEB ? null : h("button.btn", { type: "button", onclick: () => checkForUpdates() }, icon("refresh"), "Check for updates"),
                 h("button.btn", { type: "button", onclick: () => { location.hash = "suggestions"; } }, icon("chat"), "Suggestions"))));
 
         // Language
@@ -160,8 +160,8 @@ export default {
                     check(a.episodes, "New episodes of the shows I follow", async (v) => { await saveSettings({ episodeAlerts: v }); toast(v ? "Episode alerts on" : "Episode alerts off"); }),
                     check(a.releases, "What I planned in my Journal, on the day it comes out", async (v) => { await saveSettings({ releaseAlerts: v }); toast(v ? "Release-day alerts on" : "Release-day alerts off"); }),
                     check(a.friends, "Friend requests", async (v) => { await saveSettings({ friendAlerts: v }); toast(v ? "Friend request alerts on" : "Friend request alerts off"); }),
-                    check(a.background, "Keep watching from the tray when I close the window", async (v) => { await keepWatching(v); toast(v ? "Closing the window now asks whether to keep Riftgate in the tray" : "Closing the window quits Riftgate"); }),
-                    check(a.startup, "Start Riftgate with Windows (in the tray)", async (v) => { await startWithWindows(v); toast(v ? "Riftgate starts with Windows" : "Riftgate no longer starts with Windows"); }))));
+                    WEB ? null : check(a.background, "Keep watching from the tray when I close the window", async (v) => { await keepWatching(v); toast(v ? "Closing the window now asks whether to keep Riftgate in the tray" : "Closing the window quits Riftgate"); }),
+                    WEB ? null : check(a.startup, "Start Riftgate with Windows (in the tray)", async (v) => { await startWithWindows(v); toast(v ? "Riftgate starts with Windows" : "Riftgate no longer starts with Windows"); }))));
         }
 
         // Help Riftgate grow: the opt-in weekly count
@@ -288,8 +288,8 @@ export default {
         };
         box.appendChild(setting("Steam playtime", "Your public Steam profile's hours, shown on your games. Paste your SteamID64 (find it on steamid.io) or your Steam profile link.", h("div", { style: { display: "flex", gap: "8px" } }, steamIn, steamBtn)));
 
-        // This PC, as "Will it run on this PC?" sees it
-        {
+        // This PC, as "Will it run on this PC?" sees it (not on the web: a browser can't see the parts)
+        if (!WEB) {
             const line = h("p", null, "Looking at this PC…");
             box.appendChild(setting("This PC", "What a game's details compare with its Steam requirements to say whether it will run.", line));
             call("r2-pc-info").then((pc) => {
@@ -302,7 +302,8 @@ export default {
         box.appendChild(sourcesSetting());
 
         // Data
-        box.appendChild(setting("Your data", "Library, Journal, covers and settings live in Riftgate's data folder on this PC.",
+        if (WEB) box.appendChild(setting("Your data", "In the web version your Library, Journal and settings are kept in this browser, on this device. To bring what you have in the Riftgate app, make a backup there and restore it below; a backup made here opens in the app too."));
+        else box.appendChild(setting("Your data", "Library, Journal, covers and settings live in Riftgate's data folder on this PC.",
             h("button.btn", { type: "button", onclick: () => call("open-data-folder") }, icon("folder"), "Open data folder")));
         box.appendChild(backupSetting());
     }

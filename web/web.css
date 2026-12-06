@@ -1,0 +1,3 @@
+/* Riftgate web: the few things that differ from the desktop window. The
+   window's own title bar (minimise / maximise / close) belongs to the browser here. */
+.titlebar .win-controls, .window-controls, [data-window-control] { display: none !important; }

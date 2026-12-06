@@ -1,7 +1,7 @@
 // Riftgate — entry point: builds the frame (title bar, rail), routes
 // between views, wires keyboard shortcuts and the engine's events.
 
-import { h, icon, clear } from "./dom.js";
+import { h, icon, clear, WEB } from "./dom.js";
 import { call, on, send, settings as appSettings, forget, openExternal, onAnswerMeta } from "./api.js";
 import { playIntro, done as introDone, quiet as introQuiet } from "../components/intro.js";
 import { markVisits, maybeWelcome } from "../components/welcome.js";
@@ -138,7 +138,8 @@ function buildTitlebar() {
         h("div.titlebar-spacer"),
         githubStar(),
         bellButton(),
-        h("div.win-controls", null,
+        // the browser has its own minimise / maximise / close
+        WEB ? null : h("div.win-controls", null,
             h("button.win-btn", { type: "button", "aria-label": "Minimise", onclick: () => call("window-minimize") }, icon("min")),
             maxBtn,
             h("button.win-btn.close", { type: "button", "aria-label": "Close", onclick: () => call("window-close") }, icon("x"))));
@@ -342,7 +343,7 @@ setCommands([
     { title: "Make Riftgate yours (your interests)", icon: "heart", run: () => interests.openInterests() },
     { title: "What's new in Riftgate", icon: "bell", run: () => openWhatsNew() },
     { title: "Controller & remote controls", icon: "app", run: () => gamepad.toggleControls(true) },
-    { title: "Check for updates", icon: "refresh", run: () => checkForUpdates() },
+    WEB ? null : { title: "Check for updates", icon: "refresh", run: () => checkForUpdates() },
     { title: "Send a suggestion or report a bug", icon: "chat", run: () => { location.hash = "suggestions"; } },
     { title: "Change the theme", icon: "sparkles", run: () => { location.hash = "themes"; } },
     { title: "Create a theme", icon: "plus", run: () => { location.hash = "themes/studio"; } },
@@ -356,7 +357,7 @@ setCommands([
     { title: "Change the card size", icon: "resize", run: () => { location.hash = "settings"; } },
     { title: "Open the Vault (admins)", icon: "vault", run: () => { location.hash = "vault"; } },
     { title: "Admin tools (admins)", icon: "shield", run: () => { location.hash = "admin"; } }
-]);
+].filter(Boolean));
 
 window.addEventListener("r2-engine-outdated", () => toast("Riftgate was updated. Quit it from the system tray (right-click its icon, Quit) and open it again to finish.", "err", 15000));
 

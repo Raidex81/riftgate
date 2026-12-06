@@ -77,6 +77,20 @@ and sends: [Privacy](https://raidex81.github.io/riftgate/privacy.html).
 
 ---
 
+## Riftgate in your browser
+
+**https://raidex81.github.io/riftgate/web/** — the same Riftgate, with nothing to install: Nexus, Watch,
+free games, deals, Theatre, the Reading room, your Journal, friends and themes. It's the same interface
+and the same engine as the desktop app (`web/build.mjs` packs `main.js`, `engine/` and `services/` for
+the browser, with small stand-ins for Node and Electron in `web/shims/`), rebuilt into `docs/web/` on
+every change by `.github/workflows/web.yml`. Outside sources are reached through the `web-proxy` Edge
+Function, which only talks to the sources the app already uses.
+
+Your data stays in that browser (IndexedDB). To bring your Library, Journal and shows from the desktop
+app, make a backup there (Settings › Back up and restore) and restore it in the web version; a backup
+made on the web opens in the app too. Finding and starting games installed on a PC only works in the
+desktop app.
+
 ## What's inside
 
 **💠 Nexus** is the home page and shows what matters right now: what's

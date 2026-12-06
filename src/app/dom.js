@@ -77,9 +77,14 @@ export function debounce(fn, ms) {
 // Remote images go through Riftgate's local cover cache (covercache://), the
 // same path the engine uses for every cover: faster on the second view, and
 // it works with image hosts that refuse direct loads.
+// true in the web version (https://raidex81.github.io/riftgate/web/), where
+// the engine runs in the browser tab and nothing on the computer is reachable
+export const WEB = !!(typeof window !== "undefined" && window.riftgate && window.riftgate.web);
+
 export function coverSrc(url) {
     if (!url) return null;
-    if (/^https?:\/\//i.test(url)) return `covercache://cover?u=${encodeURIComponent(url)}`;
+    // the web version has no covercache: the browser caches pictures itself
+    if (/^https?:\/\//i.test(url)) return window.riftgate && window.riftgate.web ? url : `covercache://cover?u=${encodeURIComponent(url)}`;
     return url;
 }
 
