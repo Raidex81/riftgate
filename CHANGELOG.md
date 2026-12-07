@@ -4,6 +4,13 @@ Every Riftgate version, newest first. This file is made from the same notes as *
 
 Downloads for every version are on the [releases page](https://github.com/Raidex81/riftgate/releases).
 
+## 2.0.15
+
+**Fixed**
+
+- The Android indie games from itch.io now arrive in Free games, and Google Play giveaways no longer end in "(Mobile)".
+- In Themes, your own themes' buttons no longer run into the next card.
+
 ## 2.0.14
 
 **New**

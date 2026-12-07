@@ -1,4 +1,4 @@
-/* Riftgate engine for the web — built by web/build.mjs from main.js, engine/ and services/ (v2.0.14). */
+/* Riftgate engine for the web — built by web/build.mjs from main.js, engine/ and services/ (v2.0.15). */
 (function () {
 const __defs = [], __cache = [], __builtins = {"electron":1,"electron-updater":6,"adm-zip":10,"fs":4,"fs/promises":4,"path":3,"https":7,"http":8,"crypto":9,"os":40,"child_process":46,"zlib":41,"net":26,"dns":27,"async_hooks":14,"events":2,"buffer":5};
 function __req(id) { if (__cache[id]) return __cache[id].exports; const d = __defs[id]; const module = { exports: {} }; __cache[id] = module; const N = globalThis.__RG_NODE; d.fn.call(module.exports, (s) => { if (!(s in d.deps)) { if (s === "process") return N.process; if (s in __builtins) return __req(__builtins[s]); throw new Error("web: can't load " + s + " from " + d.file); } return __req(d.deps[s]); }, module, module.exports, d.file, d.file.replace(/\/[^/]*$/, ""), N.process, N.Buffer, N.global, N.setTimeout, N.setInterval, N.clearTimeout, N.clearInterval, N.setImmediate, N.clearImmediate); return module.exports; }
@@ -11553,7 +11553,7 @@ async function fetchGamerPowerAndroid() {
             .filter((g) => g && g.status !== "Expired" && (!g.type || g.type === "Game"))
             .map((g) => ({
                 id: `gamerpower-android-${g.id}`,
-                name: (g.title || "").replace(/\s*Giveaway\s*$/i, "").replace(/\s*\((Android|Google Play|Play Store)[^)]*\)\s*$/i, "").trim() || g.title,
+                name: (g.title || "").replace(/\s*Giveaway\s*$/i, "").replace(/\s*\((Android|Google Play|Play Store|Mobile)[^)]*\)\s*$/i, "").trim() || g.title,
                 description: g.description || null,
                 image: g.image || g.thumbnail || null,
                 url: g.open_giveaway_url || g.gamerpower_url || "https://www.gamerpower.com",
@@ -11690,7 +11690,12 @@ async function fetchItchVrFreeGames() {
 // itch.io's free games that run on Android (its own "Android" platform filter, newest and
 // popular first). The claim link opens the game's itch.io page, where the APK is downloaded.
 async function fetchItchAndroidFreeGames() {
-    const games = await fetchItchFreeGamesFromPage("https://itch.io/games/new-and-popular/free/platform-android", null);
+    // itch.io turns away several listing pages asked for at the same moment (429), and the general
+    // and VR pages go first: this one waits its turn, and tries once more if it was turned away
+    const URL_ANDROID = "https://itch.io/games/free/platform-android";
+    await new Promise((r) => setTimeout(r, 2500));
+    let games = await fetchItchFreeGamesFromPage(URL_ANDROID, null);
+    if (!games.length) { await new Promise((r) => setTimeout(r, 4000)); games = await fetchItchFreeGamesFromPage(URL_ANDROID, null); }
     console.log(`[free-games] itch.io Android: found ${games.length} free game(s).`);
     return games.map((g) => ({
         ...g,

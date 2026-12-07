@@ -242,7 +242,7 @@ async function fetchGamerPowerAndroid() {
             .filter((g) => g && g.status !== "Expired" && (!g.type || g.type === "Game"))
             .map((g) => ({
                 id: `gamerpower-android-${g.id}`,
-                name: (g.title || "").replace(/\s*Giveaway\s*$/i, "").replace(/\s*\((Android|Google Play|Play Store)[^)]*\)\s*$/i, "").trim() || g.title,
+                name: (g.title || "").replace(/\s*Giveaway\s*$/i, "").replace(/\s*\((Android|Google Play|Play Store|Mobile)[^)]*\)\s*$/i, "").trim() || g.title,
                 description: g.description || null,
                 image: g.image || g.thumbnail || null,
                 url: g.open_giveaway_url || g.gamerpower_url || "https://www.gamerpower.com",
@@ -379,7 +379,12 @@ async function fetchItchVrFreeGames() {
 // itch.io's free games that run on Android (its own "Android" platform filter, newest and
 // popular first). The claim link opens the game's itch.io page, where the APK is downloaded.
 async function fetchItchAndroidFreeGames() {
-    const games = await fetchItchFreeGamesFromPage("https://itch.io/games/new-and-popular/free/platform-android", null);
+    // itch.io turns away several listing pages asked for at the same moment (429), and the general
+    // and VR pages go first: this one waits its turn, and tries once more if it was turned away
+    const URL_ANDROID = "https://itch.io/games/free/platform-android";
+    await new Promise((r) => setTimeout(r, 2500));
+    let games = await fetchItchFreeGamesFromPage(URL_ANDROID, null);
+    if (!games.length) { await new Promise((r) => setTimeout(r, 4000)); games = await fetchItchFreeGamesFromPage(URL_ANDROID, null); }
     console.log(`[free-games] itch.io Android: found ${games.length} free game(s).`);
     return games.map((g) => ({
         ...g,
