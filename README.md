@@ -90,7 +90,7 @@ On the phone, **Free games** starts with the Android games: paid games free on G
 limited time, the big free-to-play games, indie games from itch.io and open-source games from F-Droid.
 The PC giveaways follow, and you can still claim them from the phone for your account.
 
-<p align="center"><img src="screenshots/phone-nexus.jpg" alt="Riftgate on an Android phone" width="300"></p>
+<p align="center"><img src="screenshots/phone-nexus.jpg" alt="Riftgate on an Android phone: Nexus" width="280"> <img src="screenshots/phone-free-games.jpg" alt="Riftgate on an Android phone: free Android games first" width="280"></p>
 
 ### Your things on every device
 
