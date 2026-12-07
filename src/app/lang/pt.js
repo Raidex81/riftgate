@@ -568,6 +568,8 @@ export default {
     "{0}: watched": "{0}: visto",
     "{0}: back to unwatched": "{0}: outra vez por ver",
     "Next episode": "Próximo episódio",
+    "Free Android games on Google Play": "Jogos Android grátis no Google Play",
+    "{0} free on Google Play for a limited time": "{0} grátis no Google Play por tempo limitado",
     "This is your library as your last backup brought it. Games start from the Riftgate app on your PC.": "Esta é a tua biblioteca tal como veio na última cópia de segurança. Os jogos abrem-se a partir da app Riftgate no teu PC.",
     "Your library lives on your PC": "A tua biblioteca está no teu PC",
     "Games and apps are found and started by the Riftgate app on your computer. To see your library here too, make a backup in the app (Settings › Back up and restore) and restore it here.": "Os jogos e as aplicações são encontrados e abertos pela app Riftgate no teu computador. Para veres a tua biblioteca também aqui, faz uma cópia de segurança na app (Definições › Cópia de segurança e restauro) e restaura-a aqui.",

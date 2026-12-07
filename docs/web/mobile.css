@@ -180,6 +180,18 @@
     .toasts { left: 10px; right: 10px; bottom: calc(var(--tabbar-h) + 10px); align-items: stretch; }
     .toast { min-width: 0; max-width: none; font-size: 12px; }
 
+    /* Nexus › Trending on YouTube (and Watch's rows): the heading uses the whole width, the
+       arrows give way to swiping, "Open Watch" sits under it */
+    .wt-rowhead { flex-wrap: wrap; align-items: flex-start; gap: var(--s2); }
+    .wt-rowhead > div:first-child { flex: 1 1 100%; min-width: 0; }
+    .wt-rowhead .actions .icon-btn, .wt-arrows { display: none; }
+    .wt-rowhead h2 { font-size: 16px; }
+    .wt-track { grid-auto-columns: 72vw; gap: var(--s3); }
+    .wt-stage { gap: var(--s4); }
+    .wt-info h2 { font-size: 18px; }
+    .wt-play { width: 60px; height: 60px; }
+    .wt-play svg { width: 24px; height: 24px; }
+
     /* dialogs fill the phone */
     dialog, .modal, .modal-box, .addlib-box, .backup-box { max-width: calc(100vw - 20px) !important; }
     .studio { grid-template-columns: 1fr; }

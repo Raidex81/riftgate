@@ -177,10 +177,12 @@ function decodeHtmlEntities(str) {
 // created for it.
 async function fetchGamerPowerFreeGames() {
     try {
-        const data = await httpsGetJsonPlain(
-            "https://www.gamerpower.com/api/giveaways?type=game&sort-by=date",
-            10000
-        );
+        // PC (and VR) giveaways, plus Android ones: paid Google Play games that are free for a
+        // while (claimed on the phone, from the Android app or Google Play's own link)
+        const [data, android] = await Promise.all([
+            httpsGetJsonPlain("https://www.gamerpower.com/api/giveaways?type=game&sort-by=date", 10000),
+            fetchGamerPowerAndroid()
+        ]);
 
         const list = Array.isArray(data) ? data : (data && Array.isArray(data.giveaways) ? data.giveaways : []);
         const COVERED_PLATFORMS = ["steam", "epic games store", "gog", "itch.io", "itch"];
@@ -218,9 +220,37 @@ async function fetchGamerPowerFreeGames() {
                     vr: isVrPlatform ? "native" : null
                 };
             })
-            .filter(Boolean);
+            .filter(Boolean)
+            .concat(android);
     } catch (err) {
         console.error("[free-games] GamerPower fetch failed:", err.message || err);
+        return [];
+    }
+}
+
+// Android: GamerPower's Google Play giveaways (paid games free for a limited time). They show as
+// their own platform, "Android", next to Steam, Epic and the rest; the claim link opens Google Play.
+async function fetchGamerPowerAndroid() {
+    try {
+        const data = await httpsGetJsonPlain("https://www.gamerpower.com/api/giveaways?platform=android&type=game&sort-by=date", 10000);
+        const list = Array.isArray(data) ? data : [];
+        return list
+            .filter((g) => g && g.status !== "Expired" && (!g.type || g.type === "Game"))
+            .map((g) => ({
+                id: `gamerpower-android-${g.id}`,
+                name: (g.title || "").replace(/\s*Giveaway\s*$/i, "").replace(/\s*\((Android|Google Play|Play Store)[^)]*\)\s*$/i, "").trim() || g.title,
+                description: g.description || null,
+                image: g.image || g.thumbnail || null,
+                url: g.open_giveaway_url || g.gamerpower_url || "https://www.gamerpower.com",
+                source: "Android",
+                android: true,
+                worth: g.worth && g.worth !== "N/A" ? g.worth : null,
+                endDate: g.end_date && g.end_date !== "N/A" ? g.end_date : null,
+                tags: [],
+                vr: null
+            }));
+    } catch (err) {
+        console.error("[free-games] GamerPower Android fetch failed:", err.message || err);
         return [];
     }
 }

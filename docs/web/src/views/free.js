@@ -67,24 +67,33 @@ export default {
             const by = new Map();
             list.forEach((g) => { const p = platformOf(g); if (!p) return; if (!by.has(p)) by.set(p, []); by.get(p).push(g); });
             const vr = list.filter((g) => g.vr);
-            const platforms = [...by.entries()].sort((a, b) => b[1].length - a[1].length);
+            // on a phone (the Android app, or a narrow window) Android games come first
+            const phone = /Android/i.test(navigator.userAgent) || matchMedia("(max-width: 760px)").matches;
+            const platforms = [...by.entries()].sort((a, b) => (phone ? (b[0] === "Android") - (a[0] === "Android") : 0) || b[1].length - a[1].length);
 
             clear(chips);
             const chip = (id, label, n, ico) => chips.appendChild(h("button.chip", { type: "button", "aria-pressed": String(platform === id),
                 onclick: () => { platform = id; genre = "all"; paint(); } }, ico ? icon(ico) : null, label, h("span.n", null, n.toLocaleString())));
             chip("all", "All platforms", list.length);
+            const droidFirst = phone && by.has("Android");
+            if (droidFirst) chip("Android", "Android", by.get("Android").length, "phone");
             if (vr.length) chip("VR", "VR", vr.length, "vr");
-            platforms.forEach(([src, l]) => chip(src, src, l.length));
+            platforms.forEach(([src, l]) => { if (!(droidFirst && src === "Android")) chip(src, src, l.length, src === "Android" ? "phone" : null); });
 
             clear(body);
             if (platform !== "all") return paintOne(platform === "VR" ? vr : (by.get(platform) || []));
 
             const rows = [];
+            // on a phone, the Android games lead (PC giveaways follow and can still be claimed from here)
+            const androidRow = (l) => row({ title: "Android", icon: "phone", quietSource: true, items: l.slice().sort(SORTS.newest.fn),
+                note: `${l.length.toLocaleString()} free on Google Play for a limited time`, seeAllTitle: "Free Android games on Google Play" });
+            if (droidFirst) rows.push(androidRow(by.get("Android")));
             const fresh = list.filter(isNew).sort(SORTS.newest.fn);
             if (fresh.length) rows.push(row({ title: "Newly added", icon: "sparkles", items: fresh, quietSource: true, seeAllTitle: "Free games added this week" }));
             if (vr.length) rows.push(row({ title: "VR", icon: "vr", quietSource: true, note: `${vr.length.toLocaleString()} from every store`,
                 items: vr.slice().sort((a, b) => (a.vr === "native" ? 0 : 1) - (b.vr === "native" ? 0 : 1) || SORTS.popular.fn(a, b)), seeAllTitle: "Every free VR game" }));
             platforms.forEach(([src, l]) => {
+                if (src === "Android") { if (!droidFirst) rows.push(androidRow(l)); return; }
                 // itch.io has far more free games than any list can hold: its See all pages through all of them
                 const itch = /^itch/i.test(src) && !q;
                 rows.push(row({ title: src, icon: "gift", quietSource: true, items: l.slice().sort(SORTS.popular.fn), note: `${l.length.toLocaleString()} free`,
