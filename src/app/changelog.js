@@ -3,6 +3,10 @@
 import { HISTORY } from "./changelog-history.js";
 
 export const CURRENT_NOTES = {
+    "2.0.13": [
+        "New: Applications has a section for each kind of app: for your computer, Android (APK) and on the web, with Riftgate and Yliop for Android and on the web",
+        "Security: the Android app saves backups only where you choose, and the web version's updates only take orders from Riftgate's own pages"
+    ],
     "2.0.12": [
         "New: signed in, your Journal, your Seals and the seals on your cards (watched films and episodes, read books) are the same on every device: this PC, Riftgate on the web and the Android app",
         "New: free Android games (paid Google Play games free for a limited time) in Free games",

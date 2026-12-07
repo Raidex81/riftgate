@@ -346,7 +346,9 @@ export function fromCommunityApp(a) {
         desc: a.description || "",
         image: og, backdrop: og,
         url: a.url,
-        source: repo ? "GitHub" : (() => { try { return new URL(a.url).hostname.replace(/^www\./, ""); } catch { return null; } })(),
+        // what kind of app: for your computer, Android (an APK), or on the web
+        platform: a.platform === "android" || a.platform === "web" ? a.platform : "desktop",
+        source: a.platform === "android" ? "Android (APK)" : a.platform === "web" ? "Web" : repo ? "GitHub" : (() => { try { return new URL(a.url).hostname.replace(/^www\./, ""); } catch { return null; } })(),
         visits: typeof a.visit_count === "number" ? a.visit_count : (typeof a.visits === "number" ? a.visits : 0),
         date: a.created_at || null,
         appId: a.id,

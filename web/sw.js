@@ -13,7 +13,8 @@ self.addEventListener("install", (e) => e.waitUntil((async () => {
     // in small groups: some networks allow only a few connections at a time
     for (let i = 0; i < PRECACHE.length; i += 12) await c.addAll(PRECACHE.slice(i, i + 12).map((u) => new Request(u, { cache: "reload" })));
 })()));
-self.addEventListener("message", (e) => { if (e.data === "riftgate-skip-waiting") self.skipWaiting(); });
+// only Riftgate's own pages may ask the new version to take over
+self.addEventListener("message", (e) => { if (e.origin && e.origin !== self.location.origin) return; if (e.data === "riftgate-skip-waiting") self.skipWaiting(); });
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k.startsWith("riftgate-web-") && k !== CACHE) await caches.delete(k);
     await self.clients.claim();

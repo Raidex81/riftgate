@@ -1,4 +1,4 @@
-/* Riftgate engine for the web — built by web/build.mjs from main.js, engine/ and services/ (v2.0.12). */
+/* Riftgate engine for the web — built by web/build.mjs from main.js, engine/ and services/ (v2.0.13). */
 (function () {
 const __defs = [], __cache = [], __builtins = {"electron":1,"electron-updater":6,"adm-zip":10,"fs":4,"fs/promises":4,"path":3,"https":7,"http":8,"crypto":9,"os":40,"child_process":46,"zlib":41,"net":26,"dns":27,"async_hooks":14,"events":2,"buffer":5};
 function __req(id) { if (__cache[id]) return __cache[id].exports; const d = __defs[id]; const module = { exports: {} }; __cache[id] = module; const N = globalThis.__RG_NODE; d.fn.call(module.exports, (s) => { if (!(s in d.deps)) { if (s === "process") return N.process; if (s in __builtins) return __req(__builtins[s]); throw new Error("web: can't load " + s + " from " + d.file); } return __req(d.deps[s]); }, module, module.exports, d.file, d.file.replace(/\/[^/]*$/, ""), N.process, N.Buffer, N.global, N.setTimeout, N.setInterval, N.clearTimeout, N.clearInterval, N.setImmediate, N.clearImmediate); return module.exports; }
@@ -17303,7 +17303,7 @@ function register(ipcMain) {
         return { cover: "cover" in r.body[0] ? r.body[0].cover : undefined };
     }
 
-    ipcMain.handle("r2-app-publish", async (event, { name, url, author, description, cover, owner } = {}) => {
+    ipcMain.handle("r2-app-publish", async (event, { name, url, author, description, cover, owner, platform } = {}) => {
         const n = String(name || "").trim().slice(0, 80), u = String(url || "").trim().slice(0, 300);
         if (!n || !/^https:\/\/\S+$/.test(u)) return { success: false, error: "An app needs a name and an https:// link." };
         const c = cover ? cleanCover(cover) : "";
@@ -17314,7 +17314,17 @@ function register(ipcMain) {
         if (!d) d = await github.fetchRepoDescription(u).catch(() => null);
         const r = await sessionRpc("r2_app_publish", { p_name: n, p_url: u, p_author: a, p_description: d, p_cover: c || null, p_owner: String(owner || "").trim().slice(0, 40) || null });
         if (!("result" in r)) return { success: false, ...r };
-        return r.result && r.result.success ? { success: true, id: r.result.id } : { success: false, error: (r.result && r.result.error) || "It wasn't published." };
+        if (!(r.result && r.result.success)) return { success: false, error: (r.result && r.result.error) || "It wasn't published." };
+        // a web or Android app goes to its own section of Applications
+        if (r.result.id != null && (platform === "web" || platform === "android")) await sessionRpc("r2_app_platform_set", { p_app_id: r.result.id, p_platform: platform }).catch(() => null);
+        return { success: true, id: r.result.id };
+    });
+    // what kind of app it is (for your computer, Android, the web): an admin or the app's owner
+    ipcMain.handle("r2-app-platform", async (event, { appId, platform } = {}) => {
+        if (appId == null || !/^[\w-]{1,64}$/.test(String(appId)) || !["desktop", "web", "android"].includes(platform)) return { success: false, error: "Unknown app." };
+        const r = await sessionRpc("r2_app_platform_set", { p_app_id: appId, p_platform: platform });
+        if (!("result" in r)) return { success: false, ...r };
+        return r.result === true ? { success: true } : { success: false, error: "Only admins (or the app's owner) can change this." };
     });
     ipcMain.handle("r2-app-remove", async (event, { appId } = {}) => {
         if (appId == null || !/^[\w-]{1,64}$/.test(String(appId))) return { success: false, error: "Unknown app." };

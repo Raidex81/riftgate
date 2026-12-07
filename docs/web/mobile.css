@@ -3,6 +3,9 @@
    search, the sections in a bottom bar (web/mobile.js), the full menu in a
    sheet that slides up from "More", and rows of cards sized for a phone. */
 
+/* the bottom bar and the "More" sheet exist only on a phone-sized screen */
+.rg-tabbar, .rg-scrim { display: none; }
+
 @media (max-width: 760px) {
     :root {
         --rail-w: 0px;
@@ -72,6 +75,7 @@
     .rail .nav-badge { position: absolute; top: 6px; right: 6px; margin: 0; }
     .rail-foot { padding: var(--s4) var(--s4) 0; }
     .rg-scrim {
+        display: block;
         position: fixed; inset: 0; z-index: 55; background: rgba(4, 4, 10, .55);
         opacity: 0; pointer-events: none; transition: opacity .25s;
     }

@@ -142,6 +142,24 @@ async function coverButton(item) {
     } }, icon("upload"), "Change cover");
 }
 
+// What kind of app it is (its section in Applications): for its owner and admins
+async function platformPicker(item) {
+    if (item.appId == null) return null;
+    const me = account.current();
+    const owner = !!(me.signedIn && item.raw && item.raw.owner && String(item.raw.owner).toLowerCase() === String(me.username).toLowerCase());
+    if (!owner && !(me.signedIn && (await admin.myRole().catch(() => null)))) return null;
+    const kinds = [["desktop", "For your computer"], ["android", "Android (APK)"], ["web", "On the web"]];
+    const sel = h("select.input", { "aria-label": "Kind of app" }, kinds.map(([v, t]) => h("option", { value: v, selected: (item.platform || "desktop") === v }, t)));
+    sel.addEventListener("change", async () => {
+        sel.disabled = true;
+        const r = await call("r2-app-platform", { appId: item.appId, platform: sel.value }).catch((e) => ({ error: e.message }));
+        sel.disabled = false;
+        if (r && r.success) { toast("Moved to its section in Applications."); forget("get-community-apps"); window.dispatchEvent(new CustomEvent("r2-apps-changed")); }
+        else { toast((r && r.error) || "It wasn't changed.", "err"); sel.value = item.platform || "desktop"; }
+    });
+    return h("label.field.inline-field", null, h("span", null, "Kind of app"), sel);
+}
+
 // An admin takes an app off Applications (a second click confirms: no pop-up prompts in Riftgate)
 async function removeAppButton(item) {
     if (item.appId == null || !account.current().signedIn || !(await admin.myRole().catch(() => null))) return null;
@@ -235,6 +253,7 @@ function buildActions(item, box, cover) {
             // its cover: the app's owner, or an admin, chooses a screenshot; an admin can also take it off Applications
             coverButton(item).then((b) => { if (b) add(b); });
             removeAppButton(item).then((b) => { if (b) add(b); });
+            platformPicker(item).then((b) => { if (b) add(b); });
             break;
         }
         case "upcoming":

@@ -72,7 +72,8 @@ function publishForm(onDone) {
         name: h("input.input", { type: "text", placeholder: "The app's name", maxlength: 80, required: true, "aria-label": "App name" }),
         author: h("input.input", { type: "text", placeholder: "Who made it", maxlength: 80, "aria-label": "Made by" }),
         description: h("textarea.input.note-input", { placeholder: "What it does, and who it's for", maxlength: 600, "aria-label": "Description" }),
-        owner: h("input.input", { type: "text", placeholder: "Their Riftgate name (optional)", maxlength: 40, "aria-label": "Whose app it is", autocomplete: "off", spellcheck: "false" })
+        owner: h("input.input", { type: "text", placeholder: "Their Riftgate name (optional)", maxlength: 40, "aria-label": "Whose app it is", autocomplete: "off", spellcheck: "false" }),
+        platform: h("select.input", { "aria-label": "What kind of app" }, PLATFORMS.map((p) => h("option", { value: p.id }, p.title)))
     };
     // the cover: a screenshot of the app (without one, GitHub's preview picture is shown)
     let cover = null;
@@ -96,7 +97,7 @@ function publishForm(onDone) {
     return h("form.promote", { onsubmit: async (e) => {
         e.preventDefault();
         go.disabled = true; status.textContent = "";
-        const app = { name: f.name.value.trim(), url: f.url.value.trim(), author: f.author.value.trim(), description: f.description.value.trim(), cover, owner: f.owner.value.trim() };
+        const app = { name: f.name.value.trim(), url: f.url.value.trim(), author: f.author.value.trim(), description: f.description.value.trim(), cover, owner: f.owner.value.trim(), platform: f.platform.value };
         // your login session (no password); the admin password only while the server lacks update 0013
         let r = await call("r2-app-publish", app).catch((e) => ({ success: false, error: e.message }));
         if (r && r.needsPassword) r = await admin.run("add-community-app", app);
@@ -109,11 +110,19 @@ function publishForm(onDone) {
         h("div.promote-head", null, h("h2", null, "Publish an app"), h("p.muted", null, "Admins only: it goes straight into Applications for everyone.")),
         field("Link", f.url),
         h("div.field-row", null, field("Name", f.name), field("Made by", f.author)),
+        field("Kind of app", f.platform),
         field("Description", f.description),
         h("div.field", null, h("span", null, "Cover"), coverBox),
         h("label.field", null, h("span", null, "Whose app it is"), f.owner, h("small.muted", null, "That account can change the app's cover itself. A submission says who sent it.")),
         h("div.promote-actions", null, go, h("button.btn.ghost", { type: "button", onclick: () => onDone(true) }, "Cancel"), status));
 }
+
+// the kinds of app, each with its own section
+const PLATFORMS = [
+    { id: "desktop", title: "For your computer", icon: "app", note: "Apps to install on Windows or Mac." },
+    { id: "android", title: "Android (APK)", icon: "phone", note: "Apps for Android phones and tablets: open the link on your phone to download and install." },
+    { id: "web", title: "On the web", icon: "globe", note: "Apps that open in the browser, on any computer or phone, with nothing to install." }
+];
 
 export default {
     async render(root) {
@@ -167,7 +176,18 @@ export default {
                     h("p", null, "Be the first: promote an app you made.")));
                 return;
             }
-            list.forEach((a) => grid.appendChild(card(a, { wide: true })));
+            // one section per kind of app; on a phone, Android apps come first
+            const phone = /Android/i.test(navigator.userAgent) || matchMedia("(max-width: 760px)").matches;
+            const order = phone ? ["android", "web", "desktop"] : ["desktop", "android", "web"];
+            for (const id of order) {
+                const p = PLATFORMS.find((x) => x.id === id);
+                const mine = list.filter((a) => (a.platform || "desktop") === id);
+                if (!mine.length) continue;
+                grid.appendChild(h("div.apps-section", null,
+                    h("h2", null, icon(p.icon), p.title, h("span.count", null, String(mine.length))),
+                    h("p.muted", null, p.note)));
+                mine.forEach((a) => grid.appendChild(card(a, { wide: true })));
+            }
             if (!list.length) grid.appendChild(h("p.row-empty", null, `No application matches “${query}”.`));
         }
 

@@ -11,6 +11,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.DocumentsContract;
 import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
@@ -277,8 +278,11 @@ public class MainActivity extends ComponentActivity {
             pickCallback = null;
         } else if (code == SAVE) {
             boolean ok = false;
-            if (result == Activity.RESULT_OK && data != null && data.getData() != null && pendingSave != null) {
-                try (OutputStream o = getContentResolver().openOutputStream(data.getData())) { o.write(pendingSave); ok = true; } catch (Exception ignored) { }
+            Uri target = result == Activity.RESULT_OK && data != null ? data.getData() : null;
+            // only a document the system's "Save as" picker just created (never this app's own files)
+            if (target != null && pendingSave != null && "content".equals(target.getScheme())
+                    && DocumentsContract.isDocumentUri(this, target) && !getPackageName().equals(target.getAuthority())) {
+                try (OutputStream o = getContentResolver().openOutputStream(target, "wt")) { if (o != null) { o.write(pendingSave); ok = true; } } catch (Exception ignored) { }
             }
             pendingSave = null;
             answer(saveReply, saveId, ok); saveReply = null;

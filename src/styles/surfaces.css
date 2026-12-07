@@ -462,6 +462,13 @@
 /* ---- Applications ------------------------------------------------------------------- */
 .apps-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .apps-grid .card.wide { width: auto; }
+/* Applications: a heading for each kind of app (for your computer, Android, the web) */
+.apps-section { grid-column: 1 / -1; margin: var(--s6) 0 calc(var(--s2) * -1); }
+.apps-section:first-child { margin-top: 0; }
+.apps-section h2 { display: flex; align-items: center; gap: var(--s2); margin: 0; font-size: var(--t-xl); }
+.apps-section h2 svg { width: 20px; height: 20px; color: var(--amethyst-soft); }
+.apps-section h2 .count { margin-left: var(--s1); padding: 1px 8px; font-size: var(--t-xs); font-weight: 600; color: var(--dust); border: 1px solid var(--line); border-radius: 999px; }
+.apps-section p { margin: var(--s1) 0 0; font-size: var(--t-sm); }
 .promote {
     display: grid; gap: var(--s4); max-width: 860px; margin-bottom: var(--s8);
     padding: var(--s6); background: var(--nebula); border: 1px solid var(--amethyst);
