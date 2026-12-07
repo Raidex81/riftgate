@@ -40,6 +40,29 @@
         pathForFile: () => null
     };
 
+    // Pictures from a server that never answers (some networks block a few image
+    // servers) would hold the browser's connections and stop every other picture
+    // from loading. Any picture still loading 8 s after it came on screen is
+    // stopped, and its server is skipped for the rest of the visit
+    // (src/app/dom.js looks for another cover instead).
+    const slow = globalThis.__RG_SLOW_HOSTS = new Set();
+    const since = new WeakMap();
+    setInterval(() => {
+        const now = Date.now();
+        for (const img of document.images) {
+            const src = img.currentSrc || img.src;
+            if (!src || img.complete || !/^https?:/.test(src)) { since.delete(img); continue; }
+            const r = img.getBoundingClientRect();
+            if (r.bottom < -300 || r.top > innerHeight + 300 || r.width === 0) continue;
+            if (!since.has(img)) { since.set(img, now); continue; }
+            if (now - since.get(img) < 8000) continue;
+            try { const host = new URL(src).host; if (host !== location.host) slow.add(host); } catch (e) { /* not a URL */ }
+            since.delete(img);
+            img.removeAttribute("src");
+            img.dispatchEvent(new Event("error"));
+        }
+    }, 2000);
+
     // the page works offline once loaded, and installs like an app
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 })();

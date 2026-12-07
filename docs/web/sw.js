@@ -2,7 +2,7 @@
 // (covers in /covers/…) come from this browser's own storage, like the desktop
 // app's local server serves them from AppData.
 "use strict";
-const VERSION = "2.0.10-0a468d6ac6";
+const VERSION = "2.0.10-1d7a1e6458";
 const CACHE = "riftgate-web-" + VERSION;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
