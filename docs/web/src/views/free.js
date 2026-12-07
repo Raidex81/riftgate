@@ -25,7 +25,7 @@ const SORTS = {
 
 // The Android games, by where they come from
 const ANDROID_KINDS = [
-    { id: "giveaway", title: "Android · free for a limited time", note: (n) => `${n.toLocaleString()} paid games free on Google Play right now` },
+    { id: "giveaway", title: "Android · free for a limited time", note: (n) => `${n.toLocaleString()} free on Google Play for a limited time` },
     { id: "f2p", title: "Android · free to play", note: (n) => `${n.toLocaleString()} on Google Play and the Epic Games Store` },
     { id: "indie", title: "Android · indie games on itch.io", note: (n) => `${n.toLocaleString()} free, newest and popular` },
     { id: "open", title: "Android · open source on F-Droid", note: (n) => `${n.toLocaleString()} free, no ads` }

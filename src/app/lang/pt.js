@@ -578,7 +578,6 @@ export default {
     "Free Android games on Google Play": "Jogos Android grátis no Google Play",
     "{0} free on Google Play for a limited time": "{0} grátis no Google Play por tempo limitado",
     "Android · free for a limited time": "Android · grátis por tempo limitado",
-    "{0} paid games free on Google Play right now": "{0} jogos pagos grátis no Google Play neste momento",
     "Android · free to play": "Android · gratuitos para jogar",
     "{0} on Google Play and the Epic Games Store": "{0} no Google Play e na Epic Games Store",
     "Android · indie games on itch.io": "Android · jogos indie no itch.io",
