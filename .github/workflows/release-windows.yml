@@ -22,7 +22,7 @@ jobs:
       # until then releases are built and uploaded unsigned, as before.
       SIGNPATH_ON: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 20
