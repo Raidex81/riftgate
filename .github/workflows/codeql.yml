@@ -38,7 +38,13 @@ jobs:
             for (const r of s.runs || []) for (const x of r.results || []) {
               if ((x.suppressions || []).length) continue; n++;
               const l = ((x.locations || [])[0] || {}).physicalLocation || {};
-              out.push("- " + x.ruleId + " " + ((l.artifactLocation || {}).uri || "") + ":" + ((l.region || {}).startLine || "") + " — " + String((x.message || {}).text || "").split("\n")[0]);
+              const at = (pl) => ((pl.artifactLocation || {}).uri || "") + ":" + ((pl.region || {}).startLine || "");
+              // where the data comes from (the "(1)" in the message), so each finding can be judged from the log alone
+              const rel = (x.relatedLocations || []).map((r) => at(r.physicalLocation || {})).filter((s) => s !== ":");
+              const flow = ((((x.codeFlows || [])[0] || {}).threadFlows || [])[0] || {}).locations || [];
+              const src = flow.length ? at((flow[0].location || {}).physicalLocation || {}) : "";
+              const from = [...new Set([src, ...rel].filter(Boolean))].slice(0, 3).join(", ");
+              out.push("- " + x.ruleId + " " + at(l) + " — " + String((x.message || {}).text || "").split("\n")[0] + (from ? " (from " + from + ")" : ""));
             }
           }
           console.log("CODEQL FINDINGS: " + n); console.log(out.join("\n"));

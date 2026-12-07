@@ -7292,7 +7292,7 @@ ipcMain.handle("save-settings", async (event, partialSettings) => {
 const {
     SESSION_TOKEN_MIN_SCHEMA, SERVER_SIDE_EMAIL_MIN_SCHEMA, DEVICE_BOUND_PASSWORD_MIN_SCHEMA,
     getBackendSchemaVersion, readSessionFile, writeSessionFile, deleteSessionFile,
-    createServerSession, revokeServerSession, readDeviceIdSync, hasReservedAdminSuffix
+    createServerSession, revokeServerSession, readDeviceIdSync, hasReservedAdminSuffix, currentSession
 } = require("./engine/core/session"); // shared with engine/account.js and engine/themes.js
 
 ipcMain.handle("save-login-session", async (event, { username, password }) => {
@@ -7523,8 +7523,19 @@ ipcMain.handle("get-account-profile", async (event, username) => {
 // a direct PATCH here silently updated nothing while still reporting a
 // normal success status, which is why a date of birth that was
 // "saved" kept coming back empty (and re-prompted) on every next login.
+// Checked against the login session (r2_set_date_of_birth, migration 0014); a
+// server without 0014 yet gets the older username-only call.
+const rpcMissing = (r) => !r.success && /function|schema|PGRST202|Could not find/i.test(String(r.error || ""));
+async function profileRpc(fn, oldFn, username, params) {
+    const s = currentSession();
+    if (s && s.username === username) {
+        const r = await callAdminRpc(fn, { input_username: s.username, input_token: s.token, ...params });
+        if (!rpcMissing(r)) return r;
+    }
+    return callAdminRpc(oldFn, { input_username: username, ...params });
+}
 ipcMain.handle("set-account-date-of-birth", async (event, { username, dateOfBirth }) => {
-    const r = await callAdminRpc("set_own_date_of_birth", { input_username: username, new_dob: dateOfBirth });
+    const r = await profileRpc("r2_set_date_of_birth", "set_own_date_of_birth", username, { new_dob: dateOfBirth });
     if (!r.success) return r;
     return { success: r.result === true };
 });
@@ -7536,7 +7547,7 @@ ipcMain.handle("set-account-date-of-birth", async (event, { username, dateOfBirt
 // pattern as set-account-date-of-birth above, for the same reason — a
 // direct PATCH here would silently fail against RLS too.
 ipcMain.handle("set-show-mature-content", async (event, { username, show }) => {
-    const r = await callAdminRpc("set_own_mature_content_preference", { input_username: username, new_value: !!show });
+    const r = await profileRpc("r2_set_mature", "set_own_mature_content_preference", username, { new_value: !!show });
     if (!r.success) return r;
     return { success: r.result === true };
 });
