@@ -135,7 +135,9 @@ class ClientRequest extends EventEmitter {
             } else {
                 // everything else travels through the proxy, many requests together (see batch below)
                 const ua = this.headers["User-Agent"] || this.headers["user-agent"];
-                const a = await batch.add({ u: this.url, m: this.method, h: Object.assign({}, headers, ua ? { "user-agent": String(ua) } : {}), b: body ? body.toString("base64") : undefined }, this._ctl.signal);
+                const nat = globalThis.__RG_NATIVE;
+                const a = nat ? await nat.call({ t: "http", u: this.url, m: this.method, h: Object.assign({}, headers, ua ? { "user-agent": String(ua) } : {}), b: body ? body.toString("base64") : undefined })
+                    : await batch.add({ u: this.url, m: this.method, h: Object.assign({}, headers, ua ? { "user-agent": String(ua) } : {}), b: body ? body.toString("base64") : undefined }, this._ctl.signal);
                 if (this._done) return;
                 if (a.r) { this.destroy(Object.assign(new Error("The web version can't reach " + new URL(this.url).host), { code: "ENOTFOUND" })); return; }
                 status = a.s; h = a.h || {}; buf = Buffer.from(a.b || "", "base64");

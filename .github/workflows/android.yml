@@ -1,0 +1,59 @@
+# Builds the Riftgate Android app (android/) and publishes it at
+# https://raidex81.github.io/riftgate/android/Riftgate.apk
+# The app shows Riftgate's web pages (docs/web), which update by themselves, so this rarely needs to run.
+name: Android app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-app
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Signing key (made here, used once, never stored)
+        run: |
+          PW=$(openssl rand -hex 24); echo "::add-mask::$PW"
+          echo "RG_KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
+          echo "RG_KEYSTORE=$RUNNER_TEMP/riftgate.jks" >> "$GITHUB_ENV"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/riftgate.jks" -alias riftgate -keyalg RSA -keysize 4096 -validity 36500 \
+            -storepass "$PW" -keypass "$PW" -dname "CN=Riftgate, O=Raidex81" > /dev/null 2>&1
+      - name: Build
+        env:
+          RG_VERSION_CODE: ${{ github.run_number }}
+          RG_VERSION_NAME: 1.0.${{ github.run_number }}
+        run: gradle -p android assembleRelease --no-daemon --stacktrace
+      - name: Check the signature
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --verbose --print-certs "$APK" > verify.txt   # fails the build if the signature is not valid
+          grep -iE "verified using|certificate (dn|sha-256)" verify.txt || cat verify.txt
+          ls -l "$APK"
+      - name: Publish
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk docs/android/Riftgate.apk
+          SIZE=$(du -k docs/android/Riftgate.apk | cut -f1)
+          printf '{"version":"1.0.%s","size_kb":%s}\n' "${{ github.run_number }}" "$SIZE" > docs/android/version.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/android/Riftgate.apk docs/android/version.json
+          git commit -m "Android app 1.0.${{ github.run_number }}"
+          git pull --rebase origin main && git push origin HEAD:main

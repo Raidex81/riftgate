@@ -9035,7 +9035,7 @@ const dialog = {
 
 // ---- shell ----
 const shell = {
-    openExternal: (url) => { try { const u = new URL(url); if (!/^(https?|mailto|steam|com\.epicgames\.launcher):$/.test(u.protocol)) return Promise.resolve(); window.open(u.href, "_blank", "noopener,noreferrer"); } catch (e) { /* not a URL */ } return Promise.resolve(); },
+    openExternal: (url) => { try { const u = new URL(url); if (!/^(https?|mailto|steam|com\.epicgames\.launcher):$/.test(u.protocol)) return Promise.resolve(); if (globalThis.__RG_NATIVE) globalThis.__RG_NATIVE.send({ t: "open", url: u.href }); else window.open(u.href, "_blank", "noopener,noreferrer"); } catch (e) { /* not a URL */ } return Promise.resolve(); },
     openPath: () => Promise.resolve("Opening files on your computer only works in the Riftgate app."),
     showItemInFolder: noop, trashItem: (p) => { try { fs.rmSync(p, { recursive: true, force: true }); } catch (e) { /* gone */ } return Promise.resolve(); },
     beep: noop, readShortcutLink: () => ({})
@@ -9044,8 +9044,9 @@ const shell = {
 // ---- notifications: the browser's, once allowed ----
 class Notification extends EventEmitter {
     constructor(o = {}) { super(); this.o = o; }
-    static isSupported() { return "Notification" in globalThis; }
+    static isSupported() { return !!globalThis.__RG_NATIVE || "Notification" in globalThis; }
     show() {
+        if (globalThis.__RG_NATIVE) { globalThis.__RG_NATIVE.send({ t: "notify", title: this.o.title || "Riftgate", body: this.o.body || "" }); this.emit("show"); return; }
         if (!Notification.isSupported()) return;
         const go = () => { try { const n = new globalThis.Notification(this.o.title || "Riftgate", { body: this.o.body || "", icon: "web-icons/icon-192.png", silent: !!this.o.silent }); n.onclick = () => { window.focus(); this.emit("click"); }; n.onclose = () => this.emit("close"); this.emit("show"); } catch (e) { /* not allowed here */ } };
         if (globalThis.Notification.permission === "granted") go();
@@ -9211,6 +9212,8 @@ function download(p) {
     download._t = download._t || {};
     download._t[p] = setTimeout(() => {
         const f = files.get(p); if (!f) return;
+        // the Android app: the person picks where to keep it
+        if (globalThis.__RG_NATIVE) { globalThis.__RG_NATIVE.call({ t: "save", name: path.basename(p), mime: "application/octet-stream", b64: Buffer.from(typeof f.d === "string" ? Buffer.from(f.d) : f.d).toString("base64") }); return; }
         const blob = new Blob([typeof f.d === "string" ? f.d : f.d], { type: "application/octet-stream" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob); a.download = path.basename(p);
@@ -9605,7 +9608,9 @@ class ClientRequest extends EventEmitter {
             } else {
                 // everything else travels through the proxy, many requests together (see batch below)
                 const ua = this.headers["User-Agent"] || this.headers["user-agent"];
-                const a = await batch.add({ u: this.url, m: this.method, h: Object.assign({}, headers, ua ? { "user-agent": String(ua) } : {}), b: body ? body.toString("base64") : undefined }, this._ctl.signal);
+                const nat = globalThis.__RG_NATIVE;
+                const a = nat ? await nat.call({ t: "http", u: this.url, m: this.method, h: Object.assign({}, headers, ua ? { "user-agent": String(ua) } : {}), b: body ? body.toString("base64") : undefined })
+                    : await batch.add({ u: this.url, m: this.method, h: Object.assign({}, headers, ua ? { "user-agent": String(ua) } : {}), b: body ? body.toString("base64") : undefined }, this._ctl.signal);
                 if (this._done) return;
                 if (a.r) { this.destroy(Object.assign(new Error("The web version can't reach " + new URL(this.url).host), { code: "ENOTFOUND" })); return; }
                 status = a.s; h = a.h || {}; buf = Buffer.from(a.b || "", "base64");
@@ -10168,7 +10173,7 @@ module.exports = {
     getLaunchImageName: (p) => Promise.resolve(path.basename(String(p || ""))),
     spawnApp: (exePath) => {
         const m = /^steam:\/\/(rungameid|run)\/(\d+)/i.exec(String(exePath || ""));
-        if (m) { window.open(`steam://run/${m[2]}`, "_self"); return { pid: 0, on() {}, once() {}, unref() {} }; }
+        if (m) { if (globalThis.__RG_NATIVE) globalThis.__RG_NATIVE.send({ t: "open", url: `steam://run/${m[2]}` }); else window.open(`steam://run/${m[2]}`, "_self"); return { pid: 0, on() {}, once() {}, unref() {} }; }
         throw NOPE();
     },
     startInstallWatcher: () => ({ close() {}, stop() {} }),

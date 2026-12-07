@@ -37,7 +37,7 @@
       "!*-1.json",
       "!BeatSaberVersion.txt",
       "!strix_runs{,/**/*}",
-      "!docs{,/**/*}","!web{,/**/*}",
+      "!docs{,/**/*}","!web{,/**/*}","!android{,/**/*}",
       "!Claude outputs{,/**/*}",
       "!.gitignore",
       "!README.md",

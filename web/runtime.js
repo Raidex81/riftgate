@@ -56,6 +56,23 @@
             rq.onerror = () => reject(rq.error);
         });
     }
+    // The Android app (android/) gives the page a few native helpers through a
+    // message channel: requests straight to the sources (no proxy, no CORS),
+    // saving files, notifications, opening links. Only for this site's origin.
+    if (globalThis.RiftgateAndroid && typeof RiftgateAndroid.postMessage === "function") {
+        let seq = 0;
+        const waiting = new Map();
+        RiftgateAndroid.onmessage = (e) => {
+            let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+            const w = waiting.get(m.id);
+            if (w) { waiting.delete(m.id); w(m); }
+        };
+        globalThis.__RG_NATIVE = {
+            call(msg) { return new Promise((resolve) => { const id = "n" + (++seq); waiting.set(id, resolve); RiftgateAndroid.postMessage(JSON.stringify(Object.assign({ id }, msg))); }); },
+            send(msg) { RiftgateAndroid.postMessage(JSON.stringify(msg)); }
+        };
+    }
+
     globalThis.__RG_BOOT = async function () {
         const fs = globalThis.__RG_ENGINE.shim("fs");
         globalThis.__RG_NODE.Buffer = globalThis.__RG_ENGINE.shim("buffer").Buffer;

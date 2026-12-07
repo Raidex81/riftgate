@@ -70,7 +70,7 @@ const copy = (rel) => fs.cpSync(path.join(ROOT, rel), path.join(OUT, rel), { rec
 for (const rel of ["src", "icons", "covers", "assets"]) if (fs.existsSync(path.join(ROOT, rel))) copy(rel);
 fs.writeFileSync(path.join(OUT, "engine.js"), bundle);
 fs.cpSync(path.join(ROOT, "web", "icons"), path.join(OUT, "web-icons"), { recursive: true });
-for (const f of ["runtime.js", "bridge.js", "sw.js", "web.css"]) fs.copyFileSync(path.join(ROOT, "web", f), path.join(OUT, f));
+for (const f of ["runtime.js", "bridge.js", "sw.js", "web.css", "mobile.css", "mobile.js"]) fs.copyFileSync(path.join(ROOT, "web", f), path.join(OUT, f));
 fs.writeFileSync(path.join(OUT, "runtime.js"), fs.readFileSync(path.join(OUT, "runtime.js"), "utf8").replace("__VERSION__", pkg.version));
 
 // the page: the app's index.html, with the web runtime loaded first and a CSP
@@ -94,6 +94,9 @@ const head = `<meta http-equiv="Content-Security-Policy" content="${CSP}">
 if (!/<head[^>]*>/i.test(html)) throw new Error("index.html has no <head>");
 
 html = html.replace(/<meta[^>]+Content-Security-Policy[^>]*>\s*/i, "").replace(/<head([^>]*)>/i, (m) => `${m}\n    ${head}`);
+// the phone layout comes after the app's own styles, so it wins where they differ
+if (!/<\/head>/i.test(html)) throw new Error("index.html has no </head>");
+html = html.replace(/<\/head>/i, `    <link rel="stylesheet" href="mobile.css">\n    <script src="mobile.js" defer></script>\n</head>`);
 fs.writeFileSync(path.join(OUT, "index.html"), html);
 fs.writeFileSync(path.join(OUT, "manifest.webmanifest"), JSON.stringify({
     name: "Riftgate", short_name: "Riftgate", start_url: "./", scope: "./", display: "standalone", background_color: "#0b0d14", theme_color: "#0b0d14",
@@ -110,7 +113,7 @@ fs.writeFileSync(path.join(OUT, "manifest.webmanifest"), JSON.stringify({
     fs.writeFileSync(path.join(OUT, "version.json"), JSON.stringify({ version: pkg.version, build: id }));
     // the service worker learns the build from its own file, so a new build replaces the old one
     // every file the app needs to start, saved by the service worker on install
-    const pre = ["index.html", "engine.js", "runtime.js", "bridge.js", "web.css", "manifest.webmanifest", "web-icons/icon-192.png"];
+    const pre = ["index.html", "engine.js", "runtime.js", "bridge.js", "web.css", "mobile.css", "mobile.js", "manifest.webmanifest", "web-icons/icon-192.png"];
     const addDir = (rel) => { for (const n of fs.readdirSync(path.join(OUT, rel))) { const r = rel + "/" + n; if (fs.statSync(path.join(OUT, r)).isDirectory()) addDir(r); else if (/\.(js|css|svg|woff2?)$/.test(n)) pre.push(r); } };
     addDir("src");
     const sw = fs.readFileSync(path.join(OUT, "sw.js"), "utf8").replace("__VERSION__", id).replace("__PRECACHE__", JSON.stringify(pre));

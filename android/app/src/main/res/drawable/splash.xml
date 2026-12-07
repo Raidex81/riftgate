@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What shows for the moment before Riftgate's page appears: the gem on the void. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><gradient android:type="radial" android:gradientRadius="90%p" android:centerY="0.42" android:startColor="#241238" android:endColor="#0B0D14" /></shape></item>
+    <item android:width="112dp" android:height="112dp" android:gravity="center" android:drawable="@drawable/splash_gem" />
+</layer-list>

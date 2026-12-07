@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Riftgate" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:statusBarColor">#0B0D14</item>
+        <item name="android:navigationBarColor">#0B0D14</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

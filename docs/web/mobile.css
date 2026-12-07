@@ -1,0 +1,130 @@
+/* Riftgate on a phone (the Android app, or any window narrower than 760px).
+   Same look as the desktop app, laid out for a thumb: a compact top bar with
+   search, the sections in a bottom bar (web/mobile.js), the full menu in a
+   sheet that slides up from "More", and rows of cards sized for a phone. */
+
+@media (max-width: 760px) {
+    :root {
+        --rail-w: 0px;
+        --titlebar-h: 52px;
+        --gutter: 16px;
+        --card-scale: .74;
+        --tabbar-h: 62px;
+    }
+    html, body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
+
+    /* the frame: top bar, the page, the bottom bar */
+    .app {
+        grid-template-columns: 1fr;
+        grid-template-rows: var(--titlebar-h) 1fr var(--tabbar-h);
+        height: 100dvh;
+    }
+    .stage { grid-column: 1; grid-row: 2; scroll-behavior: auto; -webkit-overflow-scrolling: touch; }
+    .view { padding: var(--s5) var(--gutter) var(--s10); }
+    .facts { display: none !important; }
+
+    /* top bar: the gem, search across the width, then account / notifications */
+    .titlebar { padding: 0 var(--s3); gap: var(--s2); backdrop-filter: none; background: color-mix(in srgb, var(--void) 94%, transparent); }
+    .titlebar::before {
+        content: ""; flex: none; width: 30px; height: 30px;
+        background: url("assets/riftgate-gem-mark.png") center / contain no-repeat;
+        filter: drop-shadow(0 0 8px color-mix(in srgb, var(--amethyst) 60%, transparent));
+    }
+    .search-trigger { margin-left: 0; width: auto; flex: 1; min-width: 0; height: 36px; }
+    .search-trigger kbd, .titlebar .titlebar-spacer { display: none; }
+    .titlebar .account-chip .who, .titlebar .gh-star { display: none; }
+
+    /* the side menu becomes a sheet that slides up from the bottom bar ("More") */
+    .rail {
+        position: fixed; z-index: 60; left: 0; right: 0; bottom: 0;
+        max-height: min(78dvh, 640px);
+        padding: var(--s4) 0 calc(var(--tabbar-h) + var(--s3));
+        border: 0; border-top: 1px solid var(--line-strong);
+        border-radius: 18px 18px 0 0;
+        background: color-mix(in srgb, var(--nebula) 97%, var(--void));
+        box-shadow: 0 -18px 50px rgba(0, 0, 0, .55);
+        overflow-y: auto;
+        transform: translateY(105%);
+        transition: transform .28s cubic-bezier(.2, .8, .2, 1);
+        visibility: hidden;
+    }
+    .app.rg-more-open .rail { transform: none; visibility: visible; }
+    .rail::before { content: ""; display: block; width: 42px; height: 4px; margin: 0 auto var(--s4); border-radius: 2px; background: var(--line-strong); }
+    .rail .brand, .rail .rift-line, .rail .rail-version { display: none; }
+    .rail .nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); padding: 0 var(--s4); }
+    .rail .nav-group-label { grid-column: 1 / -1; padding: var(--s3) var(--s1) 0; display: block !important; }
+    .rail .nav-item {
+        flex-direction: column; justify-content: center; gap: 6px;
+        height: 76px; padding: var(--s2);
+        font-size: 12px; text-align: center;
+        background: color-mix(in srgb, var(--nebula-3) 55%, transparent);
+        border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    }
+    .rail .nav-item span { display: block !important; line-height: 1.15; }
+    .rail .nav-item svg { width: 22px; height: 22px; }
+    .rail .nav-item .count { display: none !important; }
+    .rail .nav-badge { position: absolute; top: 6px; right: 6px; margin: 0; }
+    .rail-foot { padding: var(--s4) var(--s4) 0; }
+    .rg-scrim {
+        position: fixed; inset: 0; z-index: 55; background: rgba(4, 4, 10, .55);
+        opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    .app.rg-more-open .rg-scrim { opacity: 1; pointer-events: auto; }
+
+    /* the bottom bar */
+    .rg-tabbar {
+        grid-column: 1; grid-row: 3; z-index: 70;
+        display: grid; grid-template-columns: repeat(5, 1fr);
+        border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+        background: color-mix(in srgb, var(--void) 96%, var(--nebula));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .rg-tab {
+        position: relative;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+        min-width: 0; color: var(--dust); font-size: 11px; letter-spacing: .02em;
+        background: none; border: 0; padding: 0;
+    }
+    .rg-tab svg { width: 22px; height: 22px; transition: transform .2s; }
+    .rg-tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+    .rg-tab[aria-current="page"] { color: var(--hi); }
+    .rg-tab[aria-current="page"] svg { color: var(--amethyst-soft); filter: drop-shadow(0 0 8px var(--amethyst)); transform: translateY(-1px); }
+    .rg-tab[aria-current="page"]::before {
+        content: ""; position: absolute; top: 0; left: 28%; right: 28%; height: 2px; border-radius: 2px;
+        background: var(--energy, linear-gradient(90deg, var(--amethyst), var(--rift-pink)));
+        box-shadow: 0 0 10px var(--amethyst);
+    }
+    .rg-tab:active svg { transform: scale(.9); }
+    .rg-tab .rg-dot { position: absolute; top: 9px; left: calc(50% + 8px); width: 8px; height: 8px; border-radius: 50%; background: var(--rift-pink); box-shadow: 0 0 8px var(--rift-pink); }
+
+    /* headings and rows sized for a phone */
+    .view-head { gap: var(--s3); margin-bottom: var(--s5); }
+    .view-head h1 { font-size: 26px; }
+    .view-head p { font-size: var(--t-sm); }
+    .view-head .actions { margin-left: 0; width: 100%; }
+    .row { margin-bottom: var(--s7, 28px); --room: 14px; }
+    .row-head { flex-wrap: wrap; gap: var(--s2) var(--s3); }
+    .row-head h2 { font-size: 18px; }
+    .row-arrow, .row-grip, .row-hide { display: none !important; }
+    .row-track { gap: var(--s3); scroll-snap-type: x proximity; }
+
+    /* "sources not answering": a slim strip under the top bar */
+    .app > .source-banner {
+        left: 8px; right: 8px; top: calc(var(--titlebar-h) + 6px); width: auto; max-width: none; margin: 0;
+        padding: 6px 6px 6px 10px; gap: 8px; font-size: 12px; line-height: 1.3;
+    }
+    .source-banner span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .source-banner-retry { padding: 4px 8px; white-space: nowrap; }
+
+    /* dialogs fill the phone */
+    dialog, .modal, .modal-box, .addlib-box, .backup-box { max-width: calc(100vw - 20px) !important; }
+    .studio { grid-template-columns: 1fr; }
+
+    /* lighter on a phone's battery: no blur behind panels; the season stays (smaller sleigh) */
+    .titlebar, .facts, .source-banner { backdrop-filter: none !important; }
+    .sleigh-fly { --w: 120px !important; }
+}
+
+/* The Android app: the page sits between Android's own bars (the app adds the
+   space), so nothing else to do; the status bar matches the top bar. */
+html.rg-android { background: var(--void, #07070d); }

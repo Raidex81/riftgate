@@ -53,6 +53,8 @@ function download(p) {
     download._t = download._t || {};
     download._t[p] = setTimeout(() => {
         const f = files.get(p); if (!f) return;
+        // the Android app: the person picks where to keep it
+        if (globalThis.__RG_NATIVE) { globalThis.__RG_NATIVE.call({ t: "save", name: path.basename(p), mime: "application/octet-stream", b64: Buffer.from(typeof f.d === "string" ? Buffer.from(f.d) : f.d).toString("base64") }); return; }
         const blob = new Blob([typeof f.d === "string" ? f.d : f.d], { type: "application/octet-stream" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob); a.download = path.basename(p);

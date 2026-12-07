@@ -155,7 +155,7 @@ const dialog = {
 
 // ---- shell ----
 const shell = {
-    openExternal: (url) => { try { const u = new URL(url); if (!/^(https?|mailto|steam|com\.epicgames\.launcher):$/.test(u.protocol)) return Promise.resolve(); window.open(u.href, "_blank", "noopener,noreferrer"); } catch (e) { /* not a URL */ } return Promise.resolve(); },
+    openExternal: (url) => { try { const u = new URL(url); if (!/^(https?|mailto|steam|com\.epicgames\.launcher):$/.test(u.protocol)) return Promise.resolve(); if (globalThis.__RG_NATIVE) globalThis.__RG_NATIVE.send({ t: "open", url: u.href }); else window.open(u.href, "_blank", "noopener,noreferrer"); } catch (e) { /* not a URL */ } return Promise.resolve(); },
     openPath: () => Promise.resolve("Opening files on your computer only works in the Riftgate app."),
     showItemInFolder: noop, trashItem: (p) => { try { fs.rmSync(p, { recursive: true, force: true }); } catch (e) { /* gone */ } return Promise.resolve(); },
     beep: noop, readShortcutLink: () => ({})
@@ -164,8 +164,9 @@ const shell = {
 // ---- notifications: the browser's, once allowed ----
 class Notification extends EventEmitter {
     constructor(o = {}) { super(); this.o = o; }
-    static isSupported() { return "Notification" in globalThis; }
+    static isSupported() { return !!globalThis.__RG_NATIVE || "Notification" in globalThis; }
     show() {
+        if (globalThis.__RG_NATIVE) { globalThis.__RG_NATIVE.send({ t: "notify", title: this.o.title || "Riftgate", body: this.o.body || "" }); this.emit("show"); return; }
         if (!Notification.isSupported()) return;
         const go = () => { try { const n = new globalThis.Notification(this.o.title || "Riftgate", { body: this.o.body || "", icon: "web-icons/icon-192.png", silent: !!this.o.silent }); n.onclick = () => { window.focus(); this.emit("click"); }; n.onclose = () => this.emit("close"); this.emit("show"); } catch (e) { /* not allowed here */ } };
         if (globalThis.Notification.permission === "granted") go();

@@ -17,7 +17,7 @@ module.exports = {
     getLaunchImageName: (p) => Promise.resolve(path.basename(String(p || ""))),
     spawnApp: (exePath) => {
         const m = /^steam:\/\/(rungameid|run)\/(\d+)/i.exec(String(exePath || ""));
-        if (m) { window.open(`steam://run/${m[2]}`, "_self"); return { pid: 0, on() {}, once() {}, unref() {} }; }
+        if (m) { if (globalThis.__RG_NATIVE) globalThis.__RG_NATIVE.send({ t: "open", url: `steam://run/${m[2]}` }); else window.open(`steam://run/${m[2]}`, "_self"); return { pid: 0, on() {}, once() {}, unref() {} }; }
         throw NOPE();
     },
     startInstallWatcher: () => ({ close() {}, stop() {} }),
