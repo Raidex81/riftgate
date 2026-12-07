@@ -41,6 +41,56 @@ class IncomingMessage extends EventEmitter {
     }
 }
 
+// Requests to outside sources are gathered for a few milliseconds and sent to
+// the proxy together (up to 40 per call); its answer streams back one line per
+// request as each one finishes. Behind a network proxy that allows the browser
+// only a few connections at a time, 50 requests then cost one wait, not fifty.
+const batch = (() => {
+    let queue = [], timer = null;
+    const MAX = 40, WAIT = 12;
+    function add(item, signal) {
+        return new Promise((resolve, reject) => {
+            const entry = { item, resolve, reject };
+            if (signal) signal.addEventListener("abort", () => { entry.done = true; reject(Object.assign(new Error("aborted"), { name: "AbortError" })); }, { once: true });
+            queue.push(entry);
+            if (queue.length >= MAX) flush();
+            else if (!timer) timer = setTimeout(flush, WAIT);
+        });
+    }
+    function flush() {
+        clearTimeout(timer); timer = null;
+        const list = queue.splice(0, MAX).filter((e) => !e.done);
+        if (queue.length) timer = setTimeout(flush, 0);
+        if (list.length) send(list);
+    }
+    async function send(list) {
+        const left = new Set(list.map((_, i) => i));
+        try {
+            const r = await fetch(cfg().proxy + "?batch=1", {
+                method: "POST",
+                headers: { "content-type": "application/json", apikey: cfg().anon, Authorization: "Bearer " + cfg().anon },
+                body: JSON.stringify({ reqs: list.map((e) => e.item) })
+            });
+            if (!r.ok || !r.body) throw new Error("proxy " + r.status);
+            const reader = r.body.getReader(), dec = new TextDecoder();
+            let rest = "";
+            for (;;) {
+                const { value, done } = await reader.read();
+                if (value) rest += dec.decode(value, { stream: true });
+                let nl;
+                while ((nl = rest.indexOf("\n")) >= 0) {
+                    const line = rest.slice(0, nl); rest = rest.slice(nl + 1);
+                    if (!line.trim()) continue;
+                    try { const a = JSON.parse(line); const e = list[a.i]; if (e && left.delete(a.i)) e.resolve(a); } catch (x) { /* a broken line: that request fails below */ }
+                }
+                if (done) break;
+            }
+        } catch (e) { /* whatever didn't come back fails below */ }
+        for (const i of left) list[i].resolve({ s: 504, h: {}, b: "" });
+    }
+    return { add };
+})();
+
 class ClientRequest extends EventEmitter {
     constructor(url, opts, cb) {
         super();
@@ -74,23 +124,22 @@ class ClientRequest extends EventEmitter {
         const headers = {};
         for (const [k, v] of Object.entries(this.headers)) if (v != null && !FORBIDDEN.test(k)) headers[k] = Array.isArray(v) ? v.join(", ") : String(v);
         const body = this._chunks.length && !/^(GET|HEAD)$/.test(this.method) ? Buffer.concat(this._chunks) : undefined;
-        let target = this.url, init = { method: this.method, headers, body, signal: this._ctl.signal, redirect: "follow" };
-        if (!SUPA.test(this.url)) {
-            // through the proxy: the real URL and its headers travel with the request
-            const ua = this.headers["User-Agent"] || this.headers["user-agent"];
-            target = cfg().proxy + "?u=" + encodeURIComponent(this.url);
-            init.headers = { "x-rg-headers": JSON.stringify(Object.assign({}, headers, ua ? { "user-agent": String(ua) } : {})), apikey: cfg().anon, Authorization: "Bearer " + cfg().anon };
-        }
         try {
-            const r = await fetch(target, init);
-            if (this._done) return;
-            let h = {};
-            r.headers.forEach((v, k) => { h[k] = v; });
-            const passed = r.headers.get("x-rg-headers");
-            if (passed) { try { h = Object.assign(h, JSON.parse(passed)); } catch (e) { /* keep what fetch gave */ } }
-            const status = +(r.headers.get("x-rg-status") || r.status);
-            if (r.headers.get("x-rg-refused")) { const e = Object.assign(new Error("The web version can't reach " + new URL(this.url).host), { code: "ENOTFOUND" }); this.destroy(e); return; }
-            const buf = Buffer.from(await r.arrayBuffer());
+            let status, h, buf;
+            if (SUPA.test(this.url)) {
+                // Riftgate's own Supabase answers the browser directly
+                const r = await fetch(this.url, { method: this.method, headers, body, signal: this._ctl.signal, redirect: "follow" });
+                if (this._done) return;
+                h = {}; r.headers.forEach((v, k) => { h[k] = v; });
+                status = r.status; buf = Buffer.from(await r.arrayBuffer());
+            } else {
+                // everything else travels through the proxy, many requests together (see batch below)
+                const ua = this.headers["User-Agent"] || this.headers["user-agent"];
+                const a = await batch.add({ u: this.url, m: this.method, h: Object.assign({}, headers, ua ? { "user-agent": String(ua) } : {}), b: body ? body.toString("base64") : undefined }, this._ctl.signal);
+                if (this._done) return;
+                if (a.r) { this.destroy(Object.assign(new Error("The web version can't reach " + new URL(this.url).host), { code: "ENOTFOUND" })); return; }
+                status = a.s; h = a.h || {}; buf = Buffer.from(a.b || "", "base64");
+            }
             if (this._done) return;
             this._done = true; clearTimeout(this._timer);
             const res = new IncomingMessage(status, h, buf, this.url);

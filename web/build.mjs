@@ -77,6 +77,9 @@ fs.writeFileSync(path.join(OUT, "runtime.js"), fs.readFileSync(path.join(OUT, "r
 // for a page that is served by GitHub Pages instead of the app's own server
 const SUPA = "https://hblndwtdksnxlzlhiqir.supabase.co";
 const CSP = `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' ${SUPA}; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';`;
+// every interface module, asked for at once (instead of one import after another)
+const mods = [];
+(function walk(rel) { for (const n of fs.readdirSync(path.join(ROOT, rel)).sort()) { const r = rel + "/" + n; if (fs.statSync(path.join(ROOT, r)).isDirectory()) walk(r); else if (n.endsWith(".js") && !/[\\/]lang[\\/]/.test(r)) mods.push(r); } })("src");
 let html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const head = `<meta http-equiv="Content-Security-Policy" content="${CSP}">
     <meta name="theme-color" content="#0b0d14">
@@ -86,8 +89,10 @@ const head = `<meta http-equiv="Content-Security-Policy" content="${CSP}">
     <link rel="stylesheet" href="web.css">
     <script src="runtime.js"></script>
     <script src="engine.js"></script>
-    <script src="bridge.js"></script>`;
+    <script src="bridge.js"></script>
+    ${mods.map((m) => `<link rel="modulepreload" href="${m}">`).join("\n    ")}`;
 if (!/<head[^>]*>/i.test(html)) throw new Error("index.html has no <head>");
+
 html = html.replace(/<meta[^>]+Content-Security-Policy[^>]*>\s*/i, "").replace(/<head([^>]*)>/i, (m) => `${m}\n    ${head}`);
 fs.writeFileSync(path.join(OUT, "index.html"), html);
 fs.writeFileSync(path.join(OUT, "manifest.webmanifest"), JSON.stringify({
@@ -104,7 +109,11 @@ fs.writeFileSync(path.join(OUT, "manifest.webmanifest"), JSON.stringify({
     const id = pkg.version + "-" + hash.digest("hex").slice(0, 10);
     fs.writeFileSync(path.join(OUT, "version.json"), JSON.stringify({ version: pkg.version, build: id }));
     // the service worker learns the build from its own file, so a new build replaces the old one
-    const sw = fs.readFileSync(path.join(OUT, "sw.js"), "utf8").replace("__VERSION__", id);
+    // every file the app needs to start, saved by the service worker on install
+    const pre = ["index.html", "engine.js", "runtime.js", "bridge.js", "web.css", "manifest.webmanifest", "web-icons/icon-192.png"];
+    const addDir = (rel) => { for (const n of fs.readdirSync(path.join(OUT, rel))) { const r = rel + "/" + n; if (fs.statSync(path.join(OUT, r)).isDirectory()) addDir(r); else if (/\.(js|css|svg|woff2?)$/.test(n)) pre.push(r); } };
+    addDir("src");
+    const sw = fs.readFileSync(path.join(OUT, "sw.js"), "utf8").replace("__VERSION__", id).replace("__PRECACHE__", JSON.stringify(pre));
     fs.writeFileSync(path.join(OUT, "sw.js"), sw);
 }
 console.log(`docs/web: ${modules.size} engine modules, engine.js ${(bundle.length / 1024).toFixed(0)} KB, v${pkg.version}`);

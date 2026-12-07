@@ -64,5 +64,17 @@
     }, 2000);
 
     // the page works offline once loaded, and installs like an app
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    // Riftgate opens from this browser's saved copy; a new version is fetched in the
+    // background. If it arrives while the page is still starting, switch to it at
+    // once; otherwise it is used from the next visit (never in the middle of one).
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        const started = Date.now();
+        let switching = false;
+        const useNow = (sw) => { if (!sw || switching || Date.now() - started > 15000 || !navigator.serviceWorker.controller) return; switching = true; sw.postMessage("riftgate-skip-waiting"); };
+        navigator.serviceWorker.addEventListener("controllerchange", () => { if (switching) location.reload(); });
+        navigator.serviceWorker.register("sw.js").then((reg) => {
+            if (reg.waiting) useNow(reg.waiting);
+            reg.addEventListener("updatefound", () => { const nw = reg.installing; if (nw) nw.addEventListener("statechange", () => { if (nw.state === "installed") useNow(nw); }); });
+        }).catch(() => {});
+    }
 })();

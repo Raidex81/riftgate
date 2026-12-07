@@ -1,12 +1,21 @@
-// Riftgate web: works offline once opened, and pictures Riftgate saved for you
-// (covers in /covers/…) come from this browser's own storage, like the desktop
-// app's local server serves them from AppData.
+// Riftgate web: opens from this browser's own copy (fast, and works offline);
+// a new version is fetched in the background and used from the next visit
+// (web/bridge.js switches at once if the new version arrives while the page is
+// still starting). Pictures Riftgate saved for you (covers/…) come from this
+// browser's storage, like the desktop app's local server serves them from AppData.
 "use strict";
 const VERSION = "__VERSION__";
 const CACHE = "riftgate-web-" + VERSION;
-self.addEventListener("install", () => self.skipWaiting());
+const PRECACHE = __PRECACHE__.map((u) => new URL(u, self.location).href);
+
+self.addEventListener("install", (e) => e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    // in small groups: some networks allow only a few connections at a time
+    for (let i = 0; i < PRECACHE.length; i += 12) await c.addAll(PRECACHE.slice(i, i + 12).map((u) => new Request(u, { cache: "reload" })));
+})()));
+self.addEventListener("message", (e) => { if (e.data === "riftgate-skip-waiting") self.skipWaiting(); });
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k.startsWith("riftgate-web-") && k !== CACHE) await caches.delete(k);
     await self.clients.claim();
 })()));
 
@@ -25,35 +34,35 @@ function fromStore(key) {
         };
     });
 }
+async function cached(request, key) {
+    const c = await caches.open(CACHE);
+    const hit = await c.match(key || request, { ignoreSearch: !key });
+    if (hit) return hit;
+    const r = await fetch(request);
+    if (r.ok && r.type === "basic") c.put(key || request, r.clone());
+    return r;
+}
 
 self.addEventListener("fetch", (e) => {
     const url = new URL(e.request.url);
     if (e.request.method !== "GET" || url.origin !== location.origin) return;
     const scope = new URL(self.registration.scope).pathname;
-    const rel = url.pathname.startsWith(scope) ? url.pathname.slice(scope.length) : null;
-    if (rel === null) return;
+    if (!url.pathname.startsWith(scope)) return;
+    const rel = url.pathname.slice(scope.length);
+    if (rel === "version.json") return; // always from the network
     if (rel.startsWith("covers/")) {
         e.respondWith((async () => {
             const name = decodeURIComponent(rel.slice(7));
             const f = !name.includes("..") ? await fromStore("/userData/covers/" + name) : null;
             if (f && f.d) {
                 const ext = (name.match(/\.[a-z0-9]+$/i) || [""])[0].toLowerCase();
-                return new Response(typeof f.d === "string" ? f.d : f.d, { headers: { "Content-Type": MIME[ext] || "application/octet-stream" } });
+                return new Response(f.d, { headers: { "Content-Type": MIME[ext] || "application/octet-stream" } });
             }
-            return fetch(e.request).catch(() => caches.match(e.request));
+            return cached(e.request);
         })());
         return;
     }
-    // the app itself: newest from the network, the saved copy when offline
-    e.respondWith((async () => {
-        try {
-            const r = await fetch(e.request, { cache: "no-cache" });
-            if (r.ok) { const c = await caches.open(CACHE); c.put(e.request, r.clone()); }
-            return r;
-        } catch (err) {
-            const hit = await caches.match(e.request);
-            if (hit) return hit;
-            throw err;
-        }
-    })());
+    // the page itself, and every file of this version: from the saved copy
+    if (e.request.mode === "navigate") { e.respondWith(cached(e.request, scope + "index.html").catch(() => fetch(e.request))); return; }
+    e.respondWith(cached(e.request).catch(() => fetch(e.request)));
 });
