@@ -1,4 +1,4 @@
-/* Riftgate engine for the web — built by web/build.mjs from main.js, engine/ and services/ (v2.0.10). */
+/* Riftgate engine for the web — built by web/build.mjs from main.js, engine/ and services/ (v2.0.11). */
 (function () {
 const __defs = [], __cache = [], __builtins = {"electron":1,"electron-updater":6,"adm-zip":10,"fs":4,"fs/promises":4,"path":3,"https":7,"http":8,"crypto":9,"os":40,"child_process":46,"zlib":41,"net":26,"dns":27,"async_hooks":14,"events":2,"buffer":5};
 function __req(id) { if (__cache[id]) return __cache[id].exports; const d = __defs[id]; const module = { exports: {} }; __cache[id] = module; const N = globalThis.__RG_NODE; d.fn.call(module.exports, (s) => { if (!(s in d.deps)) { if (s === "process") return N.process; if (s in __builtins) return __req(__builtins[s]); throw new Error("web: can't load " + s + " from " + d.file); } return __req(d.deps[s]); }, module, module.exports, d.file, d.file.replace(/\/[^/]*$/, ""), N.process, N.Buffer, N.global, N.setTimeout, N.setInterval, N.clearTimeout, N.clearInterval, N.setImmediate, N.clearImmediate); return module.exports; }
@@ -7298,7 +7298,7 @@ ipcMain.handle("save-settings", async (event, partialSettings) => {
 const {
     SESSION_TOKEN_MIN_SCHEMA, SERVER_SIDE_EMAIL_MIN_SCHEMA, DEVICE_BOUND_PASSWORD_MIN_SCHEMA,
     getBackendSchemaVersion, readSessionFile, writeSessionFile, deleteSessionFile,
-    createServerSession, revokeServerSession, readDeviceIdSync, hasReservedAdminSuffix
+    createServerSession, revokeServerSession, readDeviceIdSync, hasReservedAdminSuffix, currentSession
 } = require("./engine/core/session"); // shared with engine/account.js and engine/themes.js
 
 ipcMain.handle("save-login-session", async (event, { username, password }) => {
@@ -7529,8 +7529,19 @@ ipcMain.handle("get-account-profile", async (event, username) => {
 // a direct PATCH here silently updated nothing while still reporting a
 // normal success status, which is why a date of birth that was
 // "saved" kept coming back empty (and re-prompted) on every next login.
+// Checked against the login session (r2_set_date_of_birth, migration 0014); a
+// server without 0014 yet gets the older username-only call.
+const rpcMissing = (r) => !r.success && /function|schema|PGRST202|Could not find/i.test(String(r.error || ""));
+async function profileRpc(fn, oldFn, username, params) {
+    const s = currentSession();
+    if (s && s.username === username) {
+        const r = await callAdminRpc(fn, { input_username: s.username, input_token: s.token, ...params });
+        if (!rpcMissing(r)) return r;
+    }
+    return callAdminRpc(oldFn, { input_username: username, ...params });
+}
 ipcMain.handle("set-account-date-of-birth", async (event, { username, dateOfBirth }) => {
-    const r = await callAdminRpc("set_own_date_of_birth", { input_username: username, new_dob: dateOfBirth });
+    const r = await profileRpc("r2_set_date_of_birth", "set_own_date_of_birth", username, { new_dob: dateOfBirth });
     if (!r.success) return r;
     return { success: r.result === true };
 });
@@ -7542,7 +7553,7 @@ ipcMain.handle("set-account-date-of-birth", async (event, { username, dateOfBirt
 // pattern as set-account-date-of-birth above, for the same reason — a
 // direct PATCH here would silently fail against RLS too.
 ipcMain.handle("set-show-mature-content", async (event, { username, show }) => {
-    const r = await callAdminRpc("set_own_mature_content_preference", { input_username: username, new_value: !!show });
+    const r = await profileRpc("r2_set_mature", "set_own_mature_content_preference", username, { new_value: !!show });
     if (!r.success) return r;
     return { success: r.result === true };
 });

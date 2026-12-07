@@ -3,6 +3,10 @@
 import { HISTORY } from "./changelog-history.js";
 
 export const CURRENT_NOTES = {
+    "2.0.11": [
+        "Security: Riftgate now runs on Electron 45.6.1, with every security fix in it",
+        "Security: your date of birth and the mature-content setting can now only be changed from your own signed-in Riftgate"
+    ],
     "2.0.10": [
         "New: in Theatre › My shows (and in Manage), every show you follow now shows the season and episode of its latest episode already out, with the date it came out, like \"Latest: S02E07 · 25 May 2025\""
     ],
