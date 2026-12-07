@@ -57,6 +57,14 @@ export function playIntro({ enabled = true, sound: withSound = true } = {}) {
     const finish = () => { if (el) el.remove(); document.documentElement.classList.remove("intro-on"); resolveQuiet(); riftOpening(); resolveDone(); };
     let played = false;
     try { played = sessionStorage.getItem("r2-intro") === "1"; sessionStorage.setItem("r2-intro", "1"); } catch (e) { /* no storage */ }
+    // On a phone (the Android app starts a new session almost every time it opens) the opening
+    // plays at most once a day, so opening Riftgate is instant the rest of the time.
+    try {
+        if (window.riftgate && window.riftgate.web && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) {
+            const today = new Date().toISOString().slice(0, 10);
+            if (localStorage.getItem("r2-intro-day") === today) played = true; else localStorage.setItem("r2-intro-day", today);
+        }
+    } catch (e) { /* no storage */ }
     if (!el || !enabled || played || matchMedia("(prefers-reduced-motion: reduce)").matches) { finish(); return done; }
 
     const canvas = el.querySelector("canvas");

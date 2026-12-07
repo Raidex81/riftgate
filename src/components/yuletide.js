@@ -17,6 +17,10 @@ import { candle } from "./hallowed.js";
 import { humbugVisit, setHumbug } from "./humbug.js";
 import { sleighSVG, treeSVG, presentSVG, fireplaceSVG, elfSVG, snowmanSVG, hatSVG, hollySVG } from "./yule-art.js";
 
+// On a phone (the Android app, or Riftgate on the web in a phone's browser) the effects run
+// lighter: fewer frames and pixels, so taps and scrolling never wait behind them.
+const LITE = typeof window !== "undefined" && !!(window.riftgate && window.riftgate.web) && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+
 const XMAS = () => season.is("christmas");
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Snow can be turned off on its own (Settings → Seasonal events)
@@ -60,16 +64,16 @@ function snowfall() {
             vy: (big ? 38 : 14) + Math.random() * (big ? 30 : 30), sw: .4 + Math.random() * .9, amp: 6 + Math.random() * 16, ph: Math.random() * 6.28 };
     };
     const size = () => {
-        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        dpr = LITE ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
         W = window.innerWidth; H = window.innerHeight;
         c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
-        const n = Math.round(Math.min(160, W * H / 9500));
+        const n = Math.round(Math.min(LITE ? 45 : 160, W * H / (LITE ? 14000 : 9500)));
         while (flakes.length < n) flakes.push(make());
         flakes.length = n;
     };
     const draw = (now) => {
         raf = requestAnimationFrame(draw);
-        if (now - last < 33) return;
+        if (now - last < (LITE ? 40 : 33)) return;
         const dt = Math.min(.1, (now - last) / 1000); last = now;
         if (document.hidden) return;
         const t = now / 1000, wind = Math.sin(t * .13) * 10;
@@ -84,7 +88,7 @@ function snowfall() {
             else if (f.y < -10) f.y = H + 6;
             if (f.x < -10) f.x += W + 20; else if (f.x > W + 10) f.x -= W + 20;
             const x = f.x + Math.sin(t * f.sw + f.ph) * f.amp;
-            if (f.big) {
+            if (f.big && !LITE) {
                 const g = ctx.createRadialGradient(x, f.y, 0, x, f.y, f.r * 2.2);
                 g.addColorStop(0, `rgba(${ink},.55)`); g.addColorStop(1, `rgba(${ink},0)`);
                 ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, f.y, f.r * 2.2, 0, 6.283); ctx.fill();

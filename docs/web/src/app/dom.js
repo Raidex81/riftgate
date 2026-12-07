@@ -80,12 +80,17 @@ export function debounce(fn, ms) {
 // true in the web version (https://raidex81.github.io/riftgate/web/), where
 // the engine runs in the browser tab and nothing on the computer is reachable
 export const WEB = !!(typeof window !== "undefined" && window.riftgate && window.riftgate.web);
+// the web version on a phone (the Android app, or a phone's browser)
+const PHONE = WEB && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 
 export function coverSrc(url) {
     if (!url) return null;
     // the web version has no covercache: the browser caches pictures itself
     if (/^https?:\/\//i.test(url)) {
         if (!WEB) return `covercache://cover?u=${encodeURIComponent(url)}`;
+        // a phone: TMDB posters at the size a phone card needs (a third of the bytes to download and decode)
+        // (posters only: the wide pictures behind banners keep their size)
+        if (PHONE && /^https:\/\/image\.tmdb\.org\/t\/p\/w500\//.test(url)) url = url.replace("/t/p/w500/", "/t/p/w342/");
         // a picture server that doesn't answer on this network: don't ask it again this visit
         return window.__RG_SLOW_HOSTS && window.__RG_SLOW_HOSTS.has(new URL(url).host) ? "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" : url;
     }

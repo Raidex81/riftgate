@@ -6,6 +6,9 @@
 // reduced motion it paints one still frame.
 
 const TAU = Math.PI * 2;
+// On a phone (the Android app, or Riftgate on the web in a phone's browser) the effects run
+// lighter: fewer frames and pixels, so taps and scrolling never wait behind them.
+const LITE = typeof window !== "undefined" && !!(window.riftgate && window.riftgate.web) && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 
 // Theme colours as #rrggbb, whatever form the theme wrote them in
 // (hex, rgb(), or a color-mix() like custom themes use)
@@ -99,7 +102,7 @@ export class Rift {
         this.ctx = canvas.getContext("2d");
         this.o = { cx: .74, cy: .5, scale: 1, intensity: 1, ...opts };
         this.bolts = [];
-        this.shards = Array.from({ length: 26 }, () => this.newShard(true));
+        this.shards = Array.from({ length: LITE ? 12 : 26 }, () => this.newShard(true));
         this.t = 0;
         this.running = false;
         this.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -121,7 +124,7 @@ export class Rift {
     }
 
     resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const dpr = LITE ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
         const r = this.c.getBoundingClientRect();
         this.w = Math.max(1, r.width); this.hgt = Math.max(1, r.height);
         this.c.width = Math.round(this.w * dpr); this.c.height = Math.round(this.hgt * dpr);
@@ -167,6 +170,8 @@ export class Rift {
 
     frame(now) {
         if (!this.running) return;
+        // a phone: 20 frames a second is plenty for a glow and drifting shards
+        if (LITE && now - this.last < 48) { requestAnimationFrame(this.frame); return; }
         if (now - (this._colAt || 0) > 1000) { this._colAt = now; this.readColours(); }
         const dt = Math.min(50, now - this.last); this.last = now;
         this.t += dt / 1000;
@@ -181,7 +186,7 @@ export class Rift {
     ringSprites(R, a, soft) {
         const key = `${Math.round(R)}|${a}|${soft}`;
         if (this._ring && this._ring.key === key) return this._ring;
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const dpr = LITE ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
         const rim = Math.max(Math.min(3, R * .07), R * .034);
         const L = { inner: R * 1.12, mid: R * 1.3, outer: R * 1.53 };
         const canvasOf = (half) => {
@@ -239,7 +244,7 @@ export class Rift {
         const h = gr * 2.05, w = h * logo.naturalWidth / logo.naturalHeight;
         const key = `${Math.round(h)}|${f}`;
         if (this._logo && this._logo.key === key) return this._logo;
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const dpr = LITE ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
         const c = document.createElement("canvas"); c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr);
         const x = c.getContext("2d"); x.filter = f; x.drawImage(logo, 0, 0, c.width, c.height);
         this._logo = { key, c, w, h };
@@ -350,7 +355,7 @@ export class Rift {
         const n = this.relics.length;
         const key = `${n}|${Math.round(R)}|${this.relics.map((r) => r.type[0]).join("")}`;
         if (this._relicSprite && this._relicSprite.key === key) return this._relicSprite;
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const dpr = LITE ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
         const rad = R * 1.7, half = Math.ceil(rad + R * .2);
         const c = document.createElement("canvas"); c.width = c.height = Math.ceil(half * 2 * dpr);
         const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, half * dpr, half * dpr);
