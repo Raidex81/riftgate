@@ -23,6 +23,14 @@ const SORTS = {
     za: { label: "Name Z–A", fn: (a, b) => b.title.localeCompare(a.title) }
 };
 
+// The Android games, by where they come from
+const ANDROID_KINDS = [
+    { id: "giveaway", title: "Android · free for a limited time", note: (n) => `${n.toLocaleString()} paid games free on Google Play right now` },
+    { id: "f2p", title: "Android · free to play", note: (n) => `${n.toLocaleString()} on Google Play and the Epic Games Store` },
+    { id: "indie", title: "Android · indie games on itch.io", note: (n) => `${n.toLocaleString()} free, newest and popular` },
+    { id: "open", title: "Android · open source on F-Droid", note: (n) => `${n.toLocaleString()} free, no ads` }
+];
+
 export default {
     async render(root) {
         let platform = "all", query = "", genre = "all", sort = "popular";
@@ -85,15 +93,19 @@ export default {
 
             const rows = [];
             // on a phone, the Android games lead (PC giveaways follow and can still be claimed from here)
-            const androidRow = (l) => row({ title: "Android", icon: "phone", quietSource: true, items: l.slice().sort(SORTS.newest.fn),
-                note: `${l.length.toLocaleString()} free on Google Play for a limited time`, seeAllTitle: "Free Android games on Google Play" });
-            if (droidFirst) rows.push(androidRow(by.get("Android")));
+            const androidRows = (l) => ANDROID_KINDS.forEach((k) => {
+                const items = l.filter((g) => g.androidKind === k.id);
+                if (!items.length) return;
+                rows.push(row({ title: k.title, icon: "phone", quietSource: true, items: items.slice().sort(k.id === "giveaway" ? SORTS.newest.fn : SORTS.popular.fn),
+                    note: k.note(items.length), seeAllTitle: k.title }));
+            });
+            if (droidFirst) androidRows(by.get("Android"));
             const fresh = list.filter(isNew).sort(SORTS.newest.fn);
             if (fresh.length) rows.push(row({ title: "Newly added", icon: "sparkles", items: fresh, quietSource: true, seeAllTitle: "Free games added this week" }));
             if (vr.length) rows.push(row({ title: "VR", icon: "vr", quietSource: true, note: `${vr.length.toLocaleString()} from every store`,
                 items: vr.slice().sort((a, b) => (a.vr === "native" ? 0 : 1) - (b.vr === "native" ? 0 : 1) || SORTS.popular.fn(a, b)), seeAllTitle: "Every free VR game" }));
             platforms.forEach(([src, l]) => {
-                if (src === "Android") { if (!droidFirst) rows.push(androidRow(l)); return; }
+                if (src === "Android") { if (!droidFirst) androidRows(l); return; }
                 // itch.io has far more free games than any list can hold: its See all pages through all of them
                 const itch = /^itch/i.test(src) && !q;
                 rows.push(row({ title: src, icon: "gift", quietSource: true, items: l.slice().sort(SORTS.popular.fn), note: `${l.length.toLocaleString()} free`,
@@ -120,6 +132,15 @@ export default {
             body.appendChild(h("div.free-one-head", null,
                 h("h2", null, platform === "VR" ? "VR" : platform, h("span.muted", null, ` · ${plural(shown.length, "game")}`)),
                 h("div.actions", null, genreSel, sortSel)));
+            if (platform === "Android") {
+                // one section per kind: free for a while, free to play, indie (itch.io), open source (F-Droid)
+                ANDROID_KINDS.forEach((k) => {
+                    const l = shown.filter((g) => g.androidKind === k.id);
+                    if (l.length) body.append(h("h3.free-sub", null, `${k.title} · ${l.length.toLocaleString()}`), pagedGrid(l, {}, body));
+                });
+                if (!shown.length) body.appendChild(h("p.row-empty", null, "Nothing matches."));
+                return;
+            }
             if (platform === "VR") {
                 // made for VR (headset needed) and ordinary games you can also play in VR
                 const native = shown.filter((g) => g.vr === "native"), adapted = shown.filter((g) => g.vr === "adapted");

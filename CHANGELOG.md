@@ -4,6 +4,43 @@ Every Riftgate version, newest first. This file is made from the same notes as *
 
 Downloads for every version are on the [releases page](https://github.com/Raidex81/riftgate/releases).
 
+## 2.0.14
+
+**New**
+
+- Many more free Android games, from four sources, each in its own row: paid Google Play games free for a limited time, the big free-to-play games (Google Play and the Epic Games Store), indie games on itch.io and open-source games on F-Droid. Pick Android in Free games to see them all, in those four sections.
+
+## 2.0.13
+
+Security: the Android app saves backups only where you choose, and the web version's updates only take orders from Riftgate's own pages.
+
+**New**
+
+- Applications has a section for each kind of app: for your computer, Android (APK) and on the web, with Riftgate and Yliop for Android and on the web.
+
+## 2.0.12
+
+Riftgate on the web and on Android now update like the desktop app: in the background, one tap (or by themselves when you come back).
+
+**New**
+
+- Signed in, your Journal, your Seals and the seals on your cards (watched films and episodes, read books) are the same on every device: this PC, Riftgate on the web and the Android app.
+- Free Android games (paid Google Play games free for a limited time) in Free games.
+
+## 2.0.11
+
+Security: Riftgate now runs on Electron 45.6.1, with every security fix in it. Security: your date of birth and the mature-content setting can now only be changed from your own signed-in Riftgate.
+
+## 2.0.10
+
+**New**
+
+- In Theatre › My shows (and in Manage), every show you follow now shows the season and episode of its latest episode already out, with the date it came out, like "Latest: S02E07 · 25 May 2025".
+
+## 2.0.9
+
+Security: Riftgate now runs on Electron 45.5.0, the newest version of the engine under it, with every security fix in it. Security: from now on Riftgate is checked every week: when a newer engine or a security fix comes out, it's tested (the app has to open and pass its checks) and arrives as a normal update.
+
 ## 2.0.8
 
 **New**

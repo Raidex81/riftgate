@@ -45,6 +45,8 @@ jobs:
         run: node tests/backup.test.js
       - name: Journal, seals and marks sync between devices
         run: node tests/sync.test.js
+      - name: Android free games (Google Play, Epic, itch.io, F-Droid)
+        run: node tests/free-android.test.js
       - name: Import from Letterboxd, Goodreads, IMDb, MyAnimeList and Steam
         run: node tests/imports.test.js
       - name: Buy now or wait, will it run on this PC

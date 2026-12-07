@@ -1,4 +1,4 @@
-/* Riftgate engine for the web — built by web/build.mjs from main.js, engine/ and services/ (v2.0.13). */
+/* Riftgate engine for the web — built by web/build.mjs from main.js, engine/ and services/ (v2.0.14). */
 (function () {
 const __defs = [], __cache = [], __builtins = {"electron":1,"electron-updater":6,"adm-zip":10,"fs":4,"fs/promises":4,"path":3,"https":7,"http":8,"crypto":9,"os":40,"child_process":46,"zlib":41,"net":26,"dns":27,"async_hooks":14,"events":2,"buffer":5};
 function __req(id) { if (__cache[id]) return __cache[id].exports; const d = __defs[id]; const module = { exports: {} }; __cache[id] = module; const N = globalThis.__RG_NODE; d.fn.call(module.exports, (s) => { if (!(s in d.deps)) { if (s === "process") return N.process; if (s in __builtins) return __req(__builtins[s]); throw new Error("web: can't load " + s + " from " + d.file); } return __req(d.deps[s]); }, module, module.exports, d.file, d.file.replace(/\/[^/]*$/, ""), N.process, N.Buffer, N.global, N.setTimeout, N.setInterval, N.clearTimeout, N.clearInterval, N.setImmediate, N.clearImmediate); return module.exports; }
@@ -11491,8 +11491,12 @@ async function fetchGamerPowerFreeGames() {
         // PC (and VR) giveaways, plus Android ones: paid Google Play games that are free for a
         // while (claimed on the phone, from the Android app or Google Play's own link)
         const [data, android] = await Promise.all([
-            httpsGetJsonPlain("https://www.gamerpower.com/api/giveaways?type=game&sort-by=date", 10000),
-            fetchGamerPowerAndroid()
+            // the PC list failing must not take the Android games down with it
+            httpsGetJsonPlain("https://www.gamerpower.com/api/giveaways?type=game&sort-by=date", 10000).catch((err) => {
+                console.error("[free-games] GamerPower fetch failed:", err.message || err);
+                return [];
+            }),
+            fetchAndroidLiveFreeGames()
         ]);
 
         const list = Array.isArray(data) ? data : (data && Array.isArray(data.giveaways) ? data.giveaways : []);
@@ -11554,6 +11558,8 @@ async function fetchGamerPowerAndroid() {
                 image: g.image || g.thumbnail || null,
                 url: g.open_giveaway_url || g.gamerpower_url || "https://www.gamerpower.com",
                 source: "Android",
+                store: "Google Play",
+                androidKind: "giveaway",
                 android: true,
                 worth: g.worth && g.worth !== "N/A" ? g.worth : null,
                 endDate: g.end_date && g.end_date !== "N/A" ? g.end_date : null,
@@ -11564,6 +11570,15 @@ async function fetchGamerPowerAndroid() {
         console.error("[free-games] GamerPower Android fetch failed:", err.message || err);
         return [];
     }
+}
+
+// Every live Android source, fetched together: GamerPower's Google Play giveaways (paid games
+// free for a while) and itch.io's free games that have an Android download. Both show under the
+// "Android" platform, each in its own row (see androidKind); the always-free Android games come
+// from the curated list (curatedAndroidGames).
+async function fetchAndroidLiveFreeGames() {
+    const [play, itch] = await Promise.all([fetchGamerPowerAndroid(), fetchItchAndroidFreeGames()]);
+    return [...play, ...itch];
 }
 
 // itch.io has no public discovery API — its "new & popular, free" browse
@@ -11670,6 +11685,89 @@ async function fetchItchVrFreeGames() {
     const games = await fetchItchFreeGamesFromPage("https://itch.io/games/free/tag-virtual-reality", "native");
     console.log(`[free-games] itch.io VR: found ${games.length} free VR game(s).`);
     return games;
+}
+
+// itch.io's free games that run on Android (its own "Android" platform filter, newest and
+// popular first). The claim link opens the game's itch.io page, where the APK is downloaded.
+async function fetchItchAndroidFreeGames() {
+    const games = await fetchItchFreeGamesFromPage("https://itch.io/games/new-and-popular/free/platform-android", null);
+    console.log(`[free-games] itch.io Android: found ${games.length} free game(s).`);
+    return games.map((g) => ({
+        ...g,
+        id: g.id.replace(/^itch-/, "itch-android-"),
+        source: "Android",
+        store: "itch.io",
+        androidKind: "indie",
+        android: true
+    }));
+}
+
+// Android games that are free for good, by name: the big free-to-play games on Google Play
+// (and Epic's own mobile store), and well-loved open-source games on F-Droid. Like the rest of the
+// curated list, hand-checked; covers are found by name (SteamGridDB) when the card is shown.
+function curatedAndroidGames() {
+    const play = (pkg) => `https://play.google.com/store/apps/details?id=${pkg}`;
+    const fdroid = (pkg) => `https://f-droid.org/packages/${pkg}/`;
+    const EPIC_MOBILE = "https://store.epicgames.com/mobile/android";
+    const f2p = (slug, name, pkg, genre, description) => ({ id: `curated-android-${slug}`, name, description, image: null, url: play(pkg),
+        source: "Android", store: "Google Play", androidKind: "f2p", android: true, releaseDate: null, tags: [genre] });
+    const epic = (slug, name, genre, description) => ({ id: `curated-android-${slug}`, name, description, image: null, url: EPIC_MOBILE,
+        source: "Android", store: "Epic Games Store", androidKind: "f2p", android: true, releaseDate: null, tags: [genre] });
+    const open = (slug, name, pkg, genre, description) => ({ id: `curated-android-${slug}`, name, description, image: null, url: fdroid(pkg),
+        source: "Android", store: "F-Droid", androidKind: "open", android: true, releaseDate: null, tags: [genre] });
+    return [
+        f2p("genshin-impact", "Genshin Impact", "com.miHoYo.GenshinImpact", "RPG", "An open-world action RPG across the land of Teyvat, with elemental combat and a large cast of characters."),
+        f2p("honkai-star-rail", "Honkai: Star Rail", "com.HoYoverse.hkrpgoversea", "RPG", "A turn-based space-fantasy RPG, travelling between worlds aboard the Astral Express."),
+        f2p("call-of-duty-mobile", "Call of Duty: Mobile", "com.activision.callofduty.shooter", "Shooter", "Classic Call of Duty multiplayer maps and modes plus a battle royale, made for touch screens."),
+        f2p("pubg-mobile", "PUBG Mobile", "com.tencent.ig", "Battle Royale", "The mobile version of the battle royale that started the genre: 100 players, one survivor."),
+        f2p("free-fire", "Free Fire", "com.dts.freefireth", "Battle Royale", "A fast ten-minute battle royale for 50 players, built to run well on modest phones."),
+        f2p("mobile-legends", "Mobile Legends: Bang Bang", "com.mobile.legends", "MOBA", "Five-against-five MOBA matches of around ten minutes."),
+        f2p("wild-rift", "League of Legends: Wild Rift", "com.riotgames.league.wildrift", "MOBA", "Riot's own mobile version of League of Legends, with shorter matches and twin-stick controls."),
+        f2p("teamfight-tactics", "Teamfight Tactics", "com.riotgames.league.teamfighttactics", "Strategy", "Riot's auto-battler: draft champions, build your board and outlast seven other players."),
+        f2p("legends-of-runeterra", "Legends of Runeterra", "com.riotgames.legendsofruneterra", "Card Game", "Riot's collectible card game set in the League of Legends universe."),
+        f2p("hearthstone", "Hearthstone", "com.blizzard.wtcg.hearthstone", "Card Game", "Blizzard's collectible card game of Warcraft heroes, with cross-play against PC."),
+        f2p("diablo-immortal", "Diablo Immortal", "com.blizzard.diablo.immortal", "RPG", "Blizzard's action RPG made for phones, set between Diablo II and Diablo III."),
+        f2p("marvel-snap", "Marvel Snap", "com.nvsgames.snap", "Card Game", "A quick collectible card game of Marvel heroes: three-minute matches over three locations."),
+        f2p("clash-royale", "Clash Royale", "com.supercell.clashroyale", "Strategy", "Supercell's real-time card duels: knock down the other player's towers in three minutes."),
+        f2p("clash-of-clans", "Clash of Clans", "com.supercell.clashofclans", "Strategy", "Build a village, train troops and raid other players, alone or with your clan."),
+        f2p("brawl-stars", "Brawl Stars", "com.supercell.brawlstars", "Action", "Supercell's three-against-three arena brawler with many quick game modes."),
+        f2p("pokemon-go", "Pokémon GO", "com.nianticlabs.pokemongo", "Adventure", "Catch Pokémon out in the real world, with raids and trading with friends."),
+        f2p("pokemon-unite", "Pokémon UNITE", "jp.pokemon.pokemonunite", "MOBA", "Five-against-five Pokémon team battles, with cross-play against Nintendo Switch."),
+        f2p("pokemon-tcg-pocket", "Pokémon TCG Pocket", "jp.pokemon.pokemontcgp", "Card Game", "Open daily packs, collect Pokémon cards and play quick battles."),
+        f2p("among-us", "Among Us", "com.innersloth.spacemafia", "Party", "Find the impostors on board before they sabotage the ship — free on phones."),
+        f2p("roblox", "Roblox", "com.roblox.client", "Social", "Millions of games made by players, all free to join."),
+        f2p("stumble-guys", "Stumble Guys", "com.kitkagames.fallbuddies", "Party", "A knockout party game for up to 32 players across obstacle-course rounds."),
+        f2p("brawlhalla", "Brawlhalla", "air.com.ubisoft.brawl.halla.platform.fighting.action.pvp", "Fighting", "Ubisoft's platform fighter with cross-play against PC and consoles."),
+        f2p("asphalt-legends", "Asphalt Legends", "com.gameloft.android.ANMP.GloftA9HM", "Racing", "Gameloft's arcade racer with licensed hypercars and online races."),
+        f2p("real-racing-3", "Real Racing 3", "com.ea.games.r3_row", "Racing", "EA's realistic racing game with real cars and real tracks."),
+        f2p("ea-fc-mobile", "EA SPORTS FC Mobile", "com.ea.gp.fifamobile", "Sports", "Football with licensed clubs and players; build a team and play quick matches."),
+        f2p("plants-vs-zombies-2", "Plants vs. Zombies 2", "com.ea.game.pvz2_row", "Strategy", "The tower-defence classic: plant your garden's defences against waves of zombies through time."),
+        f2p("sky-children-of-the-light", "Sky: Children of the Light", "com.tgc.sky.android", "Adventure", "A peaceful social adventure from the makers of Journey, explored with other players."),
+        f2p("vampire-survivors", "Vampire Survivors", "com.poncle.vampiresurvivors", "Action", "The bullet-heaven hit: survive half an hour of monsters as your weapons fire by themselves."),
+        f2p("subway-surfers", "Subway Surfers", "com.kiloo.subwaysurf", "Arcade", "The endless runner: dodge trains and collect coins along the tracks."),
+        f2p("geometry-dash-lite", "Geometry Dash Lite", "com.robtopx.geometryjumplite", "Arcade", "Rhythm-based jumping through spikes and obstacles, timed to the music."),
+        f2p("hill-climb-racing", "Hill Climb Racing", "com.fingersoft.hillclimb", "Racing", "Physics-based driving up hills without flipping over or running out of fuel."),
+        f2p("8-ball-pool", "8 Ball Pool", "com.miniclip.eightballpool", "Sports", "Online pool against players around the world."),
+        f2p("chess-com", "Chess", "com.chess", "Board Game", "Chess.com's app: play online or against the computer, with puzzles and lessons."),
+        f2p("archero", "Archero", "com.habby.archero", "Action", "A one-thumb roguelike: move to dodge, stop to shoot, pick a new skill each level."),
+        f2p("candy-crush-saga", "Candy Crush Saga", "com.king.candycrushsaga", "Puzzle", "The match-three puzzle classic with thousands of levels."),
+        f2p("royal-match", "Royal Match", "com.dreamgames.royalmatch", "Puzzle", "Match-three levels to rebuild the king's castle, room by room."),
+        epic("fortnite", "Fortnite", "Battle Royale", "Epic's battle royale, with building, zero-build and creative modes — installed from the Epic Games Store app for Android."),
+        epic("fall-guys", "Fall Guys", "Party", "Epic's colourful knockout party game for up to 60 players — from the Epic Games Store app for Android."),
+        epic("rocket-league-sideswipe", "Rocket League Sideswipe", "Sports", "Rocket League's car football for phones, in short two-minute matches — from the Epic Games Store app for Android."),
+        open("shattered-pixel-dungeon", "Shattered Pixel Dungeon", "com.shatteredpixel.shatteredpixeldungeon", "RPG", "A deep, open-source roguelike dungeon crawler with no ads or purchases."),
+        open("pixel-dungeon", "Pixel Dungeon", "com.watabou.pixeldungeon", "RPG", "The original open-source pixel-art roguelike that inspired many others."),
+        open("mindustry", "Mindustry", "io.anuke.mindustry", "Strategy", "An open-source factory-building tower-defence game — free on F-Droid."),
+        open("unciv", "Unciv", "com.unciv.app", "Strategy", "An open-source remake of Civilization V's turn-based empire building."),
+        open("supertuxkart", "SuperTuxKart", "org.supertuxkart.stk", "Racing", "The open-source kart racer with Tux and friends, with online races."),
+        open("luanti", "Luanti (Minetest)", "net.minetest.minetest", "Sandbox", "An open-source voxel sandbox: build, explore and play the games made for it."),
+        open("pixel-wheels", "Pixel Wheels", "com.agateau.tinywheels.android", "Racing", "A retro top-down racing game, open source."),
+        open("simon-tatham-puzzles", "Simon Tatham's Puzzles", "name.boyle.chris.sgtpuzzles", "Puzzle", "Forty classic logic puzzles (Sudoku-like, Minesweeper and more) in one open-source app."),
+        open("antimine", "Antimine", "dev.lucanlm.antimine", "Puzzle", "An open-source minesweeper with a fair, guess-free mode."),
+        open("2048", "2048", "com.uberspot.a2048", "Puzzle", "The sliding-number puzzle, open source and without ads."),
+        open("droidfish", "DroidFish", "org.petero.droidfish", "Board Game", "An open-source chess app with the Stockfish engine for play and analysis."),
+        open("frozen-bubble", "Frozen Bubble", "org.jfedor.frozenbubble", "Puzzle", "The classic bubble-shooting puzzle, open source.")
+    ];
 }
 
 // Battle.net (Blizzard), EA/EA App, Riot Games, and Ubisoft Connect all
@@ -12974,13 +13072,13 @@ function getCuratedAlwaysFreeGames() {
             tags: ["Action & Arcade Games"],
             vr: "native"
         }
-    ].map((entry) => ({
+    ].concat(curatedAndroidGames()).map((entry) => ({
         ...entry,
         // Meta Quest's curated list is mostly small free experiences
         // (museums, demos, tools), not the household-name titles the flat
         // score above describes — so they sit in the middle instead of
         // outranking genuinely popular VR games in a popularity sort.
-        popularity: entry.source === "Meta Quest" ? 40 : CURATED_ALWAYS_FREE_POPULARITY,
+        popularity: entry.source === "Meta Quest" || entry.androidKind === "open" ? 40 : CURATED_ALWAYS_FREE_POPULARITY,
         // These titles are permanently free, not a rotating promo — they
         // never "age out" of being free the way a limited-time Epic/Steam
         // giveaway does, so treating them as newly-discovered content for
@@ -13027,7 +13125,7 @@ function normalizeGameName(name) {
 // curated title gives way to the curated entry, so it shows once, in its
 // publisher's row — see liveWithoutCuratedDuplicates below.)
 const CURATED_ONLY_PLATFORMS = new Set([
-    "Battle.net", "Riot Games", "Wargaming.net", "Gaijin.net", "Grinding Gear Games", "Meta Quest"
+    "Battle.net", "Riot Games", "Wargaming.net", "Gaijin.net", "Grinding Gear Games", "Meta Quest", "Android"
 ]);
 
 function dedupeCuratedAgainstLive(curatedGames, liveGames) {
@@ -13044,11 +13142,14 @@ function dedupeCuratedAgainstLive(curatedGames, liveGames) {
 // War Thunder sat under Steam and the publisher's own row was missing or
 // repeated them. Meta Quest is left out: a Quest title and the PC VR game
 // of the same name on Steam are different versions, both worth showing.
+// Android is left out the same way (Brawlhalla on Steam and on a phone are two games to
+// claim) -- a curated Android game only replaces a live Android listing of the same name.
 function liveWithoutCuratedDuplicates(liveGames, curatedGames) {
     const curatedNames = new Set(curatedGames
-        .filter((g) => g.source !== "Meta Quest")
+        .filter((g) => g.source !== "Meta Quest" && g.source !== "Android")
         .map((g) => normalizeGameName(g.name)));
-    return liveGames.filter((g) => !curatedNames.has(normalizeGameName(g.name)));
+    const androidNames = new Set(curatedGames.filter((g) => g.source === "Android").map((g) => normalizeGameName(g.name)));
+    return liveGames.filter((g) => g.source === "Android" ? !androidNames.has(normalizeGameName(g.name)) : !curatedNames.has(normalizeGameName(g.name)));
 }
 
 module.exports = {
@@ -13060,6 +13161,8 @@ module.exports = {
     fetchItchFreeGamesFromPage,
     fetchItchFreeGames,
     fetchItchVrFreeGames,
+    fetchItchAndroidFreeGames,
+    fetchAndroidLiveFreeGames,
     getCuratedAlwaysFreeGames,
     fetchCuratedAlwaysFreeGames,
     normalizeGameName,

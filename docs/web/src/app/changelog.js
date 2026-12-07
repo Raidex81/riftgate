@@ -3,6 +3,9 @@
 import { HISTORY } from "./changelog-history.js";
 
 export const CURRENT_NOTES = {
+    "2.0.14": [
+        "New: many more free Android games, from four sources, each in its own row: paid Google Play games free for a limited time, the big free-to-play games (Google Play and the Epic Games Store), indie games on itch.io and open-source games on F-Droid. Pick Android in Free games to see them all, in those four sections"
+    ],
     "2.0.13": [
         "New: Applications has a section for each kind of app: for your computer, Android (APK) and on the web, with Riftgate and Yliop for Android and on the web",
         "Security: the Android app saves backups only where you choose, and the web version's updates only take orders from Riftgate's own pages"
