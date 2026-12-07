@@ -2,25 +2,21 @@
 
 **All your worlds. One gateway.**
 
-Riftgate is a free entertainment hub for Windows and Mac. Your games,
-films, series, anime, books, apps, free games and deals live together in
-one desktop app. Instead of jumping between launchers, store pages,
-streaming sites and release calendars, you open one window and everything
-is there, up to date and in your region.
-
-**Riftgate 2.0 is rebuilt from the ground up.** It has a new look, a home
-page that shows what matters right now and a Journal for everything you
-play, watch and read. You can make your own themes, and Surprise me picks
-the one thing worth your evening. It installs over your current Riftgate
-and keeps your library, shows, books and settings.
+Riftgate is a free entertainment hub for Windows and Mac, in your browser
+and on Android. Your games, films, series, anime, books, apps, free games
+and deals live together in one place. Instead of jumping between
+launchers, store pages, streaming sites and release calendars, you open
+one window and everything is there, up to date and in your region.
 
 ![Nexus, Riftgate's home: what's free, in cinemas, new episodes and what you were in the middle of](screenshots/nexus.jpg)
 
-**New:** Riftgate tells you the moment a game goes free and reminds you
-before it ends, watches your wishlist for price drops, shows what changed
-while you were away, and grows with you: everything you finish becomes a
-relic orbiting your rift, Seals mark what you achieve, and every December
-Rift Rewind looks back on your year. ([Watch the opening](docs/riftgate-opening.mp4))
+Riftgate tells you the moment a game goes free and reminds you before it
+ends, watches your wishlist for price drops, shows what changed while you
+were away, and grows with you: everything you finish becomes a relic
+orbiting your rift, Seals mark what you achieve, and every December Rift
+Rewind looks back on your year. Signed in, your Journal and your Seals are
+the same on your PC, in the browser and on your phone.
+([Watch the opening](docs/riftgate-opening.mp4))
 
 ---
 
@@ -62,7 +58,8 @@ the notes (or under **Assets**). The other files there (`.zip`,
 > library and settings are kept.
 
 You don't need an account: everything works the moment it opens. Signing
-in is only for extras like sharing themes and sending suggestions.
+in adds the extras: your Journal and Seals on every device, friends,
+sharing themes and sending suggestions.
 
 What changed in each version: [CHANGELOG.md](CHANGELOG.md) (the same notes
 as **What's new** inside Riftgate).
@@ -75,21 +72,40 @@ certificate by [SignPath Foundation](https://signpath.org) (applied for;
 until it's accepted, the installer isn't signed yet). What Riftgate keeps
 and sends: [Privacy](https://raidex81.github.io/riftgate/privacy.html).
 
+### In your browser
+
+**👉 [raidex81.github.io/riftgate/web](https://raidex81.github.io/riftgate/web/)**: the same Riftgate,
+with nothing to install, on any computer or phone: Nexus, Watch, free games, deals, the Theatre, the
+Reading room, your Journal, friends and themes. On a phone it takes a phone's shape: a tab bar at the
+bottom (Nexus, Watch, Deals, Theatre, More) and cards sized for your thumb.
+
+### On Android
+
+**👉 [raidex81.github.io/riftgate/android](https://raidex81.github.io/riftgate/android/)**: open the
+page on your phone and tap **Download**, then open `Riftgate.apk` and allow the install (Android asks
+once, because the app doesn't come from Google Play). It's the web version in an app of its own: it
+opens faster, has its own icon, and fetches what it shows straight from the phone.
+
+On the phone, **Free games** starts with the Android games: paid games free on Google Play for a
+limited time, the big free-to-play games, indie games from itch.io and open-source games from F-Droid.
+The PC giveaways follow, and you can still claim them from the phone for your account.
+
+<p align="center"><img src="screenshots/phone-nexus.jpg" alt="Riftgate on an Android phone" width="300"></p>
+
+### Your things on every device
+
+Sign in with the same Riftgate account and your Journal, your Seals and the seals on your cards
+(watched films and episodes, read books) follow you between the PC, the browser and the phone, by
+themselves. Your Library stays on the PC, where games are found and started; to see it on the web
+too, make a backup in the app (Settings › Back up and restore) and restore it there.
+
+### Updates, by themselves
+
+The desktop app on Windows downloads each new version in the background and offers it. The web
+version and the Android app fetch the new version in the background and switch to it the next time
+you open them (or at once with one tap on **Update**). You never reinstall the Android app to update it.
+
 ---
-
-## Riftgate in your browser
-
-**https://raidex81.github.io/riftgate/web/** — the same Riftgate, with nothing to install: Nexus, Watch,
-free games, deals, Theatre, the Reading room, your Journal, friends and themes. It's the same interface
-and the same engine as the desktop app (`web/build.mjs` packs `main.js`, `engine/` and `services/` for
-the browser, with small stand-ins for Node and Electron in `web/shims/`), rebuilt into `docs/web/` on
-every change by `.github/workflows/web.yml`. Outside sources are reached through the `web-proxy` Edge
-Function, which only talks to the sources the app already uses.
-
-Your data stays in that browser (IndexedDB). To bring your Library, Journal and shows from the desktop
-app, make a backup there (Settings › Back up and restore) and restore it in the web version; a backup
-made on the web opens in the app too. Finding and starting games installed on a PC only works in the
-desktop app.
 
 ## What's inside
 
@@ -137,6 +153,14 @@ everything new this week.
 
 ![Free games](screenshots/free-games.jpg)
 
+**Android games** have a place of their own, from four sources: paid games
+that are free on Google Play for a limited time, the big free-to-play games
+(on Google Play and the Epic Games Store), indie games from itch.io and
+open-source games from F-Droid. Pick **Android** to see them in those four
+sections; on a phone they come first.
+
+![Free Android games, by source](screenshots/free-android.jpg)
+
 **🏷️ Deals** shows the biggest current discounts on PC games from Steam
 and dozens of other stores, with review scores and trailers. Prices
 follow your region's currency. Put a game on your **wishlist** and
@@ -144,13 +168,22 @@ Riftgate tells you when its price drops.
 
 ![Deals](screenshots/deals.jpg)
 
+**▶️ Watch** plays the most watched videos of the week, two weeks or month
+from game, free-to-play, film, TV and book channels on YouTube, a row for
+each, on a big screen inside Riftgate; videos about your own games and shows
+come first. **Trending now** shows the videos taking off in the last few
+days. It plays the next one by itself, has Watch later and a wide screen,
+and reads the channels' public feeds: free, with no quota.
+
+![Watch](screenshots/watch.jpg)
+
 **🎬 Theatre** covers what's in cinemas near you (pick your cinema for
 sessions and tickets) and what's coming soon. It shows what's popular on
 each streaming service in your country, plus new series and anime with
 where they stream, and this season's anime with when new episodes air in
-your own time. Your own shows get a countdown to the next episode; add any
-series with Add a show, and Manage removes the ones you've stopped
-watching.
+your own time. **My shows** says which episode came out last (season and
+episode, and when) and counts down to the next; add any series with Add a
+show, and Manage removes the ones you've stopped watching.
 
 ![Theatre](screenshots/theatre.jpg)
 
@@ -169,6 +202,7 @@ becomes a relic orbiting your rift** on Nexus, **Seals** mark what you
 achieve across every world (a few are secret), the **Trophy room**
 gathers your Steam achievements from every game, and **Rift Rewind** looks
 back on your year every December, with a card of your rift to share.
+Signed in, the Journal and Seals are the same on every device you use.
 
 ![Journal](screenshots/journal.jpg)
 
@@ -181,7 +215,13 @@ with everyone or try the ones other people made.
 ![Themes](screenshots/themes.jpg)
 
 **🧩 Applications** lists apps built by the community, each with a credit
-for its creator. Made one yourself? Put it forward from inside the app.
+for its creator, in three sections: **for your computer** (Windows or Mac),
+**Android (APK)** (open the link on the phone to download and install) and
+**on the web** (nothing to install). Riftgate and Yliop are there for
+Android and on the web too. Made one yourself? Put it forward from inside
+the app.
+
+![Applications](screenshots/applications.jpg)
 
 **And also:**
 
@@ -220,10 +260,6 @@ for its creator. Made one yourself? Put it forward from inside the app.
   database for Dune: Awakening or the game's own wiki, with a list of all the
   others: wikis and databases, its mods on Nexus Mods, Steam Workshop, mod.io
   or Thunderstore, and Steam's community guides.
-- **Watch**: the most watched videos of the week, two weeks or month from
-  game, free-to-play, film, TV and book channels on YouTube, a row for each,
-  played on a big screen inside Riftgate; videos about your own games and shows
-  come first. Read from the channels' public feeds: free, with no quota.
 - **Dune: Awakening companion**: its own app now, the
   [Dune Companion](https://github.com/Raidex81/dune-companion) (builds, weapons and armour
   with every Mk level and augment, where each piece drops, dungeons and boss fights, the
@@ -232,7 +268,7 @@ for its creator. Made one yourself? Put it forward from inside the app.
 - **Friends**: add friends by their Riftgate name and see what they're playing, watching and
   reading, their favourites and what they finished; a Nexus row shows what they're into now.
   Sharing is off until you turn it on, only friends see it, and mature titles are never shared.
-- **Trending on YouTube**: on Nexus and in Watch, the videos taking off in the last few days
+- **Trending on YouTube**: on Nexus, the videos taking off in the last few days
   about games, films, series, anime and books, from news, review and fan channels too.
 - **Votes**: vote for the suggestions you want most; Suggestions sorts by Most wanted.
 - **Buy now or wait?** A game's details show its best price across stores,
@@ -253,13 +289,16 @@ for its creator. Made one yourself? Put it forward from inside the app.
 - **Back up and restore**: everything that is yours in one file, put
   back on this PC or a new one, and if you like a fresh copy kept every
   day in OneDrive, Dropbox or any folder you choose.
-- **Private by design**: your library, Journal and everything you do stay
-  on your PC, and Ask the Rift runs there too. The only thing Riftgate can
+- **Private by design**: your library and everything you do stay on your
+  PC, and Ask the Rift runs there too. Your Journal and Seals go to your
+  account only when you sign in, so they can follow you to your other
+  devices, and only you can read them. The only other thing Riftgate can
   send is an anonymous weekly "this PC used Riftgate", and only if you say
   yes to it.
 - **Mature titles** show only to adults who turn them on, based on the
   date of birth on their Riftgate account.
-- **Updates itself** on Windows, and always asks first.
+- **Updates itself** on Windows (it always asks first), and in the browser
+  and on Android with nothing to do at all.
 
 ---
 

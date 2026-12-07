@@ -6,7 +6,9 @@ anyone evaluating the codebase, picking the project back up after time
 away, or curious what's underneath an entertainment hub for games, films,
 series, anime, books, apps, free games and deals.
 
-Riftgate is an [Electron](https://www.electronjs.org/) desktop app with
+Riftgate is an [Electron](https://www.electronjs.org/) desktop app (also
+packed for the browser and wrapped as an Android app: see
+[The web version and the Android app](#the-web-version-and-the-android-app)) with
 three parts:
 
 - a Node.js main process (the "engine"),
@@ -520,6 +522,62 @@ the Library, the rail's Dune: Awakening entry opens `views/companion.js`:
 or the page links to its latest release. On its first start the Companion
 brings over the builds made in Riftgate (`dune:*` in `r2-data.json`).
 
+## The web version and the Android app
+
+**The web version** (`https://raidex81.github.io/riftgate/web/`) is the
+same interface and the same engine as the desktop app, not a rewrite.
+`web/build.mjs` packs `main.js`, `engine/` and `services/` (CommonJS) into
+`docs/web/engine.js` with small stand-ins for Node and Electron in
+`web/shims/`: `fs` is an in-memory file system saved to IndexedDB (the
+data folder of the web version), `https` sends requests through the
+`web-proxy` Edge Function, `electron` keeps the `ipcMain` handlers and
+turns dialogs into the browser's file picker and downloads. The interface
+(`src/`) is copied as it is; `web/bridge.js` gives it the same
+`window.riftgate` the preload script gives the desktop app, and
+`web/mobile.css` / `web/mobile.js` give it a phone's shape on a narrow
+screen (a tab bar at the bottom, a More sheet, cards sized for a thumb).
+`.github/workflows/web.yml` rebuilds `docs/web/` on every change to main,
+and GitHub Pages serves it. Things only a PC can do (finding and starting
+installed games, game saves, the tray) are hidden on the web.
+
+**The proxy.** A browser can't read most outside sources directly, so
+`supabase/functions/web-proxy` fetches them: only the hosts the engine
+already uses (any other host only for a picture of at most 8 MB), https
+only, no private addresses, every redirect checked, CORS only for
+`raidex81.github.io` and `localhost`. Requests made at the same moment go
+together (`?batch=1`, up to 40, the answers streamed back as they arrive),
+which keeps the number of connections low on slow and corporate networks.
+
+**Updates.** `web/sw.js` is a service worker that keeps every file of the
+current build (the build's hash is its version) and serves them from the
+cache, so the web version opens offline and fast. A new build is fetched
+in the background; `web/bridge.js` offers **Update**, and applies it by
+itself when the page comes back after a while.
+
+**The Android app** (`android/`, package `app.riftgate.android`) is a small
+WebView shell around the web version, built by `.github/workflows/android.yml`
+and published at `docs/android/` (`Riftgate.apk` and `version.json`). It
+only loads `https://raidex81.github.io` (everything else opens outside),
+answers the page's messages (`RiftgateAndroid`) only from that origin and
+the main frame, and does the web requests natively (`Net.java`, with the
+same host rules as the proxy), so they don't travel through Supabase.
+It saves backups only to a file the person picked, shows notifications,
+and plays videos full screen. The app's content is the web version, so it
+updates with it, silently; the shell itself rarely changes. Each build is
+signed with a key made for that build (no signing key is stored anywhere),
+so installing a new shell means uninstalling the old one first.
+
+**Account sync** (`engine/sync.js`). Signed in, the Journal, preferences
+that make sense on every device, the Seals and the seals on cards (watched
+films and episodes, read books) are kept in one copy per account on the
+server (`private.r2_user_sync`, reached only through the session-checked
+functions `r2_sync_get` / `r2_sync_put`). Each device merges: the newest
+change of each entry wins, deletions are kept as tombstones for 120 days,
+Seals are joined (the earliest date stays). Writes are versioned, so two
+devices saving at once never overwrite each other. It runs on sign-in, a
+few seconds after start and after a change, and every four minutes;
+per-device preferences (the tour, layouts, sizes) stay on each device.
+
 ## Friends and votes
 
 Both live on Riftgate's server (supabase migration 0011), every change checked
@@ -673,7 +731,10 @@ arguments; `--check` is what CI runs).
 - the encrypted session token,
 - the snapshots used to notice installs and uninstalls.
 
-Riftgate doesn't sync any of this. **Settings → Open data folder** shows
+Signed in, the Journal and the Seals are also kept with the account so
+they follow you to the web version and the Android app (see
+[Account sync](#the-web-version-and-the-android-app)); the rest stays on
+this computer. **Settings → Open data folder** shows
 where it is.
 
 **Back up and restore** (`engine/backup.js`, Settings → Back up and
