@@ -1,4 +1,4 @@
-# Keeps the GitHub Actions used by the build up to date (the app's own packages are
+# Keeps the GitHub Actions used by the build, and the Android app's libraries, up to date (the app's own packages are
 # kept up to date by the weekly Security upkeep workflow, which also tests them).
 version: 2
 updates:
@@ -6,3 +6,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  # the Android app (android/): AndroidX libraries and the Android build plugin, together once a month
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: monthly
+    groups:
+      android:
+        patterns: ["*"]

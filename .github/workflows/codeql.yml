@@ -17,19 +17,37 @@ permissions:
 jobs:
   analyze:
     runs-on: ubuntu-latest
+    # the desktop app, the web version and the interface (JavaScript), and the Android app (Java)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: javascript-typescript
+            artifact: codeql-sarif
+          - language: java-kotlin
+            artifact: codeql-sarif-android
     steps:
       - uses: actions/checkout@v7
       - uses: github/codeql-action/init@v4
         with:
-          languages: javascript-typescript
+          languages: ${{ matrix.language }}
+          build-mode: none
           queries: security-extended
+          # docs/web is a built copy of the interface: scanned once, as its source
+          config: |
+            paths-ignore:
+              - docs/web
+              - node_modules
       - uses: github/codeql-action/analyze@v4
         with:
           output: sarif-results
+          category: /language:${{ matrix.language }}
       # The findings, also in the run's log and summary (readable without code-scanning access).
       - name: List the findings
         if: always()
         shell: bash
+        env:
+          LANG_NAME: ${{ matrix.language }}
         run: |
           node -e '
           const fs = require("fs"), p = require("path"); let n = 0; const out = [];
@@ -47,11 +65,11 @@ jobs:
               out.push("- " + x.ruleId + " " + at(l) + " — " + String((x.message || {}).text || "").split("\n")[0] + (from ? " (from " + from + ")" : ""));
             }
           }
-          console.log("CODEQL FINDINGS: " + n); console.log(out.join("\n"));
-          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### CodeQL: " + n + " findings\n" + out.join("\n") + "\n");'
+          console.log("CODEQL FINDINGS (" + process.env.LANG_NAME + "): " + n); console.log(out.join("\n"));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### CodeQL (" + process.env.LANG_NAME + "): " + n + " findings\n" + out.join("\n") + "\n");'
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: codeql-sarif
+          name: ${{ matrix.artifact }}
           path: sarif-results
           retention-days: 30

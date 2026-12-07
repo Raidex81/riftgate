@@ -8,6 +8,9 @@ on:
   push:
     branches: [main]
     paths: ["android/**", ".github/workflows/android.yml"]
+  # library updates (Dependabot) are built here first; they're published once merged
+  pull_request:
+    paths: ["android/**"]
 
 permissions:
   contents: write
@@ -48,6 +51,7 @@ jobs:
           grep -iE "verified using|certificate (dn|sha-256)" verify.txt || cat verify.txt
           ls -l "$APK"
       - name: Publish
+        if: github.event_name != 'pull_request'
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk docs/android/Riftgate.apk
           SIZE=$(du -k docs/android/Riftgate.apk | cut -f1)
