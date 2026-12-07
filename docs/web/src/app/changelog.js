@@ -5,7 +5,8 @@ import { HISTORY } from "./changelog-history.js";
 export const CURRENT_NOTES = {
     "2.0.15": [
         "Fixed: the Android indie games from itch.io now arrive in Free games, and Google Play giveaways no longer end in \"(Mobile)\"",
-        "Fixed: in Themes, your own themes' buttons no longer run into the next card"
+        "Fixed: in Themes, your own themes' buttons no longer run into the next card",
+        "Fixed: on the web and in the Android app, Free games no longer offers to keep watching from a tray they don't have"
     ],
     "2.0.14": [
         "New: many more free Android games, from four sources, each in its own row: paid Google Play games free for a limited time, the big free-to-play games (Google Play and the Epic Games Store), indie games on itch.io and open-source games on F-Droid. Pick Android in Free games to see them all, in those four sections"

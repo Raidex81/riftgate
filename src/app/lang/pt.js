@@ -645,6 +645,7 @@ export default {
     "Open its details": "Abrir os detalhes",
     "Free for now": "Grátis por agora",
     "Free-game alerts are on, even with Riftgate's window closed. It waits in the tray.": "Os alertas de jogos grátis estão ligados, mesmo com a janela do Riftgate fechada. Fica à espera na área de notificação.",
+    "Free-game alerts are on.": "Os alertas de jogos grátis estão ligados.",
     "Keep watching in the tray": "Continuar a vigiar na área de notificação",
     "Turn on alerts": "Ligar os alertas",
     "Riftgate tells you when a game goes free and reminds you on its last day. To hear about it with Riftgate's window closed, let it keep watching from the tray.": "O Riftgate avisa-te quando um jogo fica grátis e lembra-te no último dia. Para saberes com a janela do Riftgate fechada, deixa-o continuar a vigiar a partir da área de notificação.",

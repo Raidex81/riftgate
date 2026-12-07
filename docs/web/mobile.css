@@ -205,6 +205,12 @@
     .sleigh-fly { --w: 120px !important; }
 }
 
+/* phone: the alerts nudge under the giveaways stacks its text above its button */
+@media (max-width: 760px) {
+    .gw-nudge-box { flex-wrap: wrap; }
+    .gw-nudge-box p { flex: 1 1 calc(100% - 40px); }
+}
+
 /* The Android app: the page sits between Android's own bars (the app adds the
    space), so nothing else to do; the status bar matches the top bar. */
 html.rg-android { background: var(--void, #07070d); }

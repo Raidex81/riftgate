@@ -3,7 +3,7 @@
 // store page and remembers you claimed it, so its last-day reminder never
 // comes). Under it, the switch that keeps the alerts coming.
 
-import { h, icon, clear, coverSrc } from "../app/dom.js";
+import { h, icon, clear, coverSrc, WEB } from "../app/dom.js";
 import { openExternal } from "../app/api.js";
 import * as A from "../app/alerts.js";
 import { toast } from "./toast.js";
@@ -46,12 +46,13 @@ export function giveawayStrip({ onOpen } = {}) {
     async function paintNudge() {
         const s = await A.alertSettings();
         clear(nudge);
-        if (s.free && s.background) return;
+        // the web version and the Android app have no tray: with alerts on, there's nothing more to offer
+        if (s.free && (s.background || WEB)) return;
         const turnOn = h("button.btn.primary", { type: "button", onclick: async () => {
             const { saveSettings } = await import("../app/api.js");
             await saveSettings({ freeGameAlerts: true });
-            await A.keepWatching(true);
-            toast("Free-game alerts are on, even with Riftgate's window closed. It waits in the tray.");
+            if (!WEB) await A.keepWatching(true);
+            toast(WEB ? "Free-game alerts are on." : "Free-game alerts are on, even with Riftgate's window closed. It waits in the tray.");
             paintNudge();
         } }, icon("bell"), s.free ? "Keep watching in the tray" : "Turn on alerts");
         nudge.append(h("div.gw-nudge-box", null, icon("bell"),

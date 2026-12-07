@@ -10,6 +10,7 @@ Downloads for every version are on the [releases page](https://github.com/Raidex
 
 - The Android indie games from itch.io now arrive in Free games, and Google Play giveaways no longer end in "(Mobile)".
 - In Themes, your own themes' buttons no longer run into the next card.
+- On the web and in the Android app, Free games no longer offers to keep watching from a tray they don't have.
 
 ## 2.0.14
 
