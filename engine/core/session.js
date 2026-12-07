@@ -55,8 +55,13 @@ function readSessionFile() {
     }
 }
 
+// told when someone signs in (the Journal sync starts at once)
+const signedInListeners = new Set();
+function onSignedIn(fn) { signedInListeners.add(fn); return () => signedInListeners.delete(fn); }
+
 function writeSessionFile(payload) {
     fs.writeFileSync(sessionFile(), safeStorage.encryptString(JSON.stringify(payload)));
+    for (const fn of signedInListeners) setTimeout(() => { try { fn(payload.username); } catch (e) { /* keep going */ } }, 300);
 }
 
 function deleteSessionFile() {
@@ -115,5 +120,5 @@ module.exports = {
     SESSION_TOKEN_MIN_SCHEMA, SERVER_SIDE_EMAIL_MIN_SCHEMA, DEVICE_BOUND_PASSWORD_MIN_SCHEMA,
     getBackendSchemaVersion, readSessionFile, writeSessionFile, deleteSessionFile,
     createServerSession, revokeServerSession, readDeviceIdSync, ensureDeviceId,
-    hasReservedAdminSuffix, currentSession
+    hasReservedAdminSuffix, currentSession, onSignedIn
 };

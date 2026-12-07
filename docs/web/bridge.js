@@ -64,17 +64,52 @@
     }, 2000);
 
     // the page works offline once loaded, and installs like an app
-    // Riftgate opens from this browser's saved copy; a new version is fetched in the
-    // background. If it arrives while the page is still starting, switch to it at
-    // once; otherwise it is used from the next visit (never in the middle of one).
+    // Updates, like Yliop: Riftgate opens from this browser's saved copy and fetches a new version
+    // in the background (every 30 minutes, and whenever you come back to it). When one is ready:
+    //  - still starting up: it switches at once;
+    //  - in use: a small notice offers "Update" (one tap, a second, nothing else changes);
+    //  - you leave Riftgate and come back: it updates by itself, silently.
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
         const started = Date.now();
-        let switching = false;
-        const useNow = (sw) => { if (!sw || switching || Date.now() - started > 15000 || !navigator.serviceWorker.controller) return; switching = true; sw.postMessage("riftgate-skip-waiting"); };
+        let switching = false, ready = null, hiddenAt = 0, lastCheck = Date.now(), notice = null;
+        const pt = () => (document.documentElement.lang || "").startsWith("pt");
+        const apply = () => { if (!ready || switching) return; switching = true; ready.postMessage("riftgate-skip-waiting"); setTimeout(() => location.reload(), 4000); };
+        function offer() {
+            if (notice || !document.body) return;
+            notice = document.createElement("div");
+            notice.className = "rg-update";
+            notice.setAttribute("role", "status");
+            const text = document.createElement("span");
+            text.textContent = pt() ? "Há uma versão nova do Riftgate." : "A new version of Riftgate is ready.";
+            const go = document.createElement("button");
+            go.type = "button"; go.className = "rg-update-go";
+            go.textContent = pt() ? "Atualizar" : "Update";
+            go.addEventListener("click", apply);
+            const later = document.createElement("button");
+            later.type = "button"; later.className = "rg-update-later"; later.setAttribute("aria-label", pt() ? "Mais tarde" : "Later");
+            later.textContent = "×";
+            later.addEventListener("click", () => { notice.remove(); });
+            notice.append(text, go, later);
+            document.body.appendChild(notice);
+        }
+        function arrived(sw) {
+            if (!sw || !navigator.serviceWorker.controller) return;
+            ready = sw;
+            if (Date.now() - started < 15000) apply(); else offer();
+        }
         navigator.serviceWorker.addEventListener("controllerchange", () => { if (switching) location.reload(); });
         navigator.serviceWorker.register("sw.js").then((reg) => {
-            if (reg.waiting) useNow(reg.waiting);
-            reg.addEventListener("updatefound", () => { const nw = reg.installing; if (nw) nw.addEventListener("statechange", () => { if (nw.state === "installed") useNow(nw); }); });
+            const watch = (w) => { if (!w) return; const check = () => { if (w.state === "installed") arrived(w); }; check(); w.addEventListener("statechange", check); };
+            watch(reg.waiting);
+            reg.addEventListener("updatefound", () => watch(reg.installing));
+            const checkNow = () => { lastCheck = Date.now(); reg.update().catch(() => {}); };
+            setInterval(checkNow, 30 * 60 * 1000);
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden) { hiddenAt = Date.now(); return; }
+                // back after a while: a waiting update is applied now (nothing was in progress)
+                if (ready && hiddenAt && Date.now() - hiddenAt > 20000) { apply(); return; }
+                if (Date.now() - lastCheck > 5 * 60 * 1000) checkNow();
+            });
         }).catch(() => {});
     }
 })();

@@ -1,8 +1,8 @@
-/* Riftgate engine for the web — built by web/build.mjs from main.js, engine/ and services/ (v2.0.11). */
+/* Riftgate engine for the web — built by web/build.mjs from main.js, engine/ and services/ (v2.0.12). */
 (function () {
 const __defs = [], __cache = [], __builtins = {"electron":1,"electron-updater":6,"adm-zip":10,"fs":4,"fs/promises":4,"path":3,"https":7,"http":8,"crypto":9,"os":40,"child_process":46,"zlib":41,"net":26,"dns":27,"async_hooks":14,"events":2,"buffer":5};
 function __req(id) { if (__cache[id]) return __cache[id].exports; const d = __defs[id]; const module = { exports: {} }; __cache[id] = module; const N = globalThis.__RG_NODE; d.fn.call(module.exports, (s) => { if (!(s in d.deps)) { if (s === "process") return N.process; if (s in __builtins) return __req(__builtins[s]); throw new Error("web: can't load " + s + " from " + d.file); } return __req(d.deps[s]); }, module, module.exports, d.file, d.file.replace(/\/[^/]*$/, ""), N.process, N.Buffer, N.global, N.setTimeout, N.setInterval, N.clearTimeout, N.clearInterval, N.setImmediate, N.clearImmediate); return module.exports; }
-__defs[0] = { file: "/app/main.js", deps: {"electron":1,"electron-updater":6,"fs":4,"path":3,"https":7,"http":8,"crypto":9,"adm-zip":10,"./services/supabase":11,"./services/platform":12,"./engine/providers":13,"./engine/core/window":15,"./services/http":16,"./services/tvmaze":17,"./services/github":18,"./services/books":19,"./services/content-filters":20,"./services/steam":21,"./services/free-games":22,"./services/tmdb":23,"./engine/core/settings":24,"net":26,"dns":27,"./engine/cinemas":28,"./engine/install-watch":30,"./engine/alerts":31,"./engine/pictures":33,"./engine/social":34,"./engine/usage":36,"./engine/achievements":37,"./engine/content":38,"./engine/game-saves":39,"./engine/backup":43,"./engine/prices":44,"./engine/pc-check":45,"./engine/game-guides":48,"./engine/videos":50,"./engine/companions":52,"./engine/suggestions":53,"./engine/imports":54,"./engine/core/session":35,"./engine/apps":55,"./engine/account":56,"./engine/themes":57,"./services/r2-store":58}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[0] = { file: "/app/main.js", deps: {"electron":1,"electron-updater":6,"fs":4,"path":3,"https":7,"http":8,"crypto":9,"adm-zip":10,"./services/supabase":11,"./services/platform":12,"./engine/providers":13,"./engine/core/window":15,"./services/http":16,"./services/tvmaze":17,"./services/github":18,"./services/books":19,"./services/content-filters":20,"./services/steam":21,"./services/free-games":22,"./services/tmdb":23,"./engine/core/settings":24,"net":26,"dns":27,"./engine/cinemas":28,"./engine/install-watch":30,"./engine/alerts":31,"./engine/pictures":33,"./engine/social":34,"./engine/usage":36,"./engine/achievements":37,"./engine/content":38,"./engine/game-saves":39,"./engine/backup":43,"./engine/prices":44,"./engine/pc-check":45,"./engine/game-guides":48,"./engine/videos":50,"./engine/companions":52,"./engine/suggestions":53,"./engine/imports":54,"./engine/core/session":35,"./engine/apps":55,"./engine/account":56,"./engine/themes":57,"./services/r2-store":58,"./engine/sync":59}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 const { app, BrowserWindow, ipcMain, dialog, shell, Tray, Menu, nativeImage, safeStorage, protocol, session } = require("electron");
 const { autoUpdater } = require("electron-updater");
@@ -8883,7 +8883,12 @@ ipcMain.handle("r2-detect-category", async (event, { path: itemPath, name } = {}
 ipcMain.handle("r2-provider-status", () => providers.status());
 ipcMain.handle("r2-provider-retry", (event, id) => { providers.retry(typeof id === "string" ? id : undefined); return providers.status(); });
 
-require("./services/r2-store").register(ipcMain, app);
+{
+    // the Journal and preferences, and their sync to your account (engine/sync.js)
+    const r2store = require("./services/r2-store").register(ipcMain, app);
+    const sync = require("./engine/sync").register(ipcMain, r2store);
+    require("./engine/core/session").onSignedIn(() => sync.soon(500));
+}
 
 }
 } };
@@ -14489,8 +14494,13 @@ function readSessionFile() {
     }
 }
 
+// told when someone signs in (the Journal sync starts at once)
+const signedInListeners = new Set();
+function onSignedIn(fn) { signedInListeners.add(fn); return () => signedInListeners.delete(fn); }
+
 function writeSessionFile(payload) {
     fs.writeFileSync(sessionFile(), safeStorage.encryptString(JSON.stringify(payload)));
+    for (const fn of signedInListeners) setTimeout(() => { try { fn(payload.username); } catch (e) { /* keep going */ } }, 300);
 }
 
 function deleteSessionFile() {
@@ -14549,7 +14559,7 @@ module.exports = {
     SESSION_TOKEN_MIN_SCHEMA, SERVER_SIDE_EMAIL_MIN_SCHEMA, DEVICE_BOUND_PASSWORD_MIN_SCHEMA,
     getBackendSchemaVersion, readSessionFile, writeSessionFile, deleteSessionFile,
     createServerSession, revokeServerSession, readDeviceIdSync, ensureDeviceId,
-    hasReservedAdminSuffix, currentSession
+    hasReservedAdminSuffix, currentSession, onSignedIn
 };
 
 }
@@ -17639,12 +17649,17 @@ function register(ipcMain, app) {
         try {
             const raw = fs.readFileSync(dataFile(), "utf8");
             const data = JSON.parse(raw);
-            return { journal: data.journal || {}, prefs: data.prefs || {} };
+            return { journal: data.journal || {}, prefs: data.prefs || {}, tombs: data.tombs || {} };
         } catch (err) {
-            return { journal: {}, prefs: {} };
+            return { journal: {}, prefs: {}, tombs: {} };
         }
     };
+    // told after every change (the account sync, engine/sync.js, sends it to your other devices)
+    const changeListeners = new Set();
+    const changed = (section, key) => { for (const fn of changeListeners) { try { fn(section, key); } catch (e) { /* keep going */ } } };
     const write = (data) => {
+        // keep the sync's own notes (engine/sync.js) when the Journal is saved
+        try { const old = JSON.parse(fs.readFileSync(dataFile(), "utf8")); if (old && old.sync && !data.sync) data = { ...data, sync: old.sync }; } catch (e) { /* first save */ }
         const json = JSON.stringify(data);
         if (Buffer.byteLength(json) > MAX_FILE_BYTES) throw new Error("Your Journal data is too large to save");
         const tmp = dataFile() + ".tmp";
@@ -17652,7 +17667,7 @@ function register(ipcMain, app) {
         fs.renameSync(tmp, dataFile());
     };
 
-    ipcMain.handle("r2-store-get", () => read());
+    ipcMain.handle("r2-store-get", () => { const d = read(); return { journal: d.journal, prefs: d.prefs }; });
 
     // set: { section: "journal"|"prefs", key, value } — value null deletes.
     ipcMain.handle("r2-store-set", (event, args) => {
@@ -17661,9 +17676,10 @@ function register(ipcMain, app) {
         if (value !== null && (typeof value !== "object" || Array.isArray(value))) return { ok: false, error: "Invalid value" };
         if (value && JSON.stringify(value).length > 20000) return { ok: false, error: "Entry too large" };
         const data = read();
-        if (value === null) delete data[section][key];
-        else data[section][key] = { ...value, updatedAt: Date.now() };
-        try { write(data); return { ok: true }; } catch (err) { return { ok: false, error: err.message }; }
+        // a deletion leaves a dated note, so your other devices delete it too instead of bringing it back
+        if (value === null) { delete data[section][key]; data.tombs[section + "|" + key] = Date.now(); }
+        else { data[section][key] = { ...value, updatedAt: Date.now() }; delete data.tombs[section + "|" + key]; }
+        try { write(data); changed(section, key); return { ok: true }; } catch (err) { return { ok: false, error: err.message }; }
     });
 
     // merge: { section: "journal", entries: { key: value } } — many at once
@@ -17679,9 +17695,10 @@ function register(ipcMain, app) {
             const value = entries[key];
             if (!KEY_RE.test(key) || !value || typeof value !== "object" || Array.isArray(value) || JSON.stringify(value).length > 20000) continue;
             data.journal[key] = { ...value, updatedAt: Number.isFinite(value.updatedAt) && value.updatedAt > 0 ? value.updatedAt : Date.now() };
+            delete data.tombs["journal|" + key];
             n++;
         }
-        try { write(data); return { ok: true, saved: n }; } catch (err) { return { ok: false, error: err.message }; }
+        try { write(data); if (n) changed("journal", "*"); return { ok: true, saved: n }; } catch (err) { return { ok: false, error: err.message }; }
     });
 
     const originalDataDirs = () => {
@@ -17755,9 +17772,192 @@ function register(ipcMain, app) {
             return { ok: false, error: err.message, copied };
         }
     });
+    // for the account sync (engine/sync.js): everything, and writing back what came from elsewhere
+    return {
+        readAll: read,
+        // small notes the sync keeps for itself in the same file
+        getExtra: (name) => { try { return (JSON.parse(fs.readFileSync(dataFile(), "utf8")).sync || {})[name]; } catch (e) { return undefined; } },
+        setExtra(name, value) { const raw = (() => { try { return JSON.parse(fs.readFileSync(dataFile(), "utf8")); } catch (e) { return {}; } })(); raw.sync = { ...(raw.sync || {}), [name]: value }; const tmp = dataFile() + ".tmp"; fs.writeFileSync(tmp, JSON.stringify(raw)); fs.renameSync(tmp, dataFile()); },
+        // a preference written by the sync itself (no "changed" signal back to the sync)
+        setPrefQuiet(key, value) { const data = read(); data.prefs[key] = value; write(data); },
+        onChange: (fn) => { changeListeners.add(fn); return () => changeListeners.delete(fn); },
+        // merged = { journal, prefs, tombs } for the keys that sync; keys that don't sync are left as they are
+        applySynced(merged, syncable) {
+            const data = read();
+            const before = JSON.stringify(data);
+            for (const section of ["journal", "prefs"]) {
+                for (const key of Object.keys(data[section])) if (syncable(section, key) && !(key in merged[section])) delete data[section][key];
+                for (const [key, v] of Object.entries(merged[section])) data[section][key] = v;
+            }
+            for (const k of Object.keys(data.tombs)) if (syncable(k.split("|")[0], k.slice(k.indexOf("|") + 1)) && !(k in merged.tombs)) delete data.tombs[k];
+            Object.assign(data.tombs, merged.tombs);
+            if (JSON.stringify(data) === before) return false;
+            write(data);
+            return true;
+        }
+    };
 }
 
 module.exports = { register };
+
+}
+} };
+__defs[59] = { file: "/app/engine/sync.js", deps: {"../services/supabase":11,"./core/session":35,"./core/settings":24,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+{
+// Your Journal, your Seals and your preferences on every device you sign in on (the PC app,
+// the web version, the Android app). Signed in, Riftgate keeps one copy on the server
+// (private.r2_user_sync, reached only through r2_sync_get / r2_sync_put, which check the session)
+// and merges it with this device's:
+//   - each Journal entry and each preference: the most recently changed one wins;
+//   - something deleted stays deleted (a dated "tomb" travels with the data);
+//   - Seals: every seal earned anywhere is kept, with the earliest date it was earned.
+//   - the seals on the cards (watched films and episodes, read books): each mark on its own,
+//     so marking on the phone and unmarking on the PC both carry over;
+// Things that belong to one screen stay on it (card size, menu order, the tour, ...).
+// Runs when you sign in, when Riftgate starts signed in, a few seconds after a change, and every
+// few minutes. The server keeps a version number, so two devices saving at once never lose
+// each other's changes (the second one merges again and retries).
+"use strict";
+const { callAdminRpc } = require("../services/supabase");
+const { currentSession } = require("./core/session");
+const settingsFile = require("./core/settings");
+const windowRef = require("./core/window");
+
+// preferences that belong to one device's screen
+// (read books travel as marks, below, not as one preference)
+const LOCAL_PREF = /^pref:(tour:|ui:|order:|watch:wide|library:|missing:|seen:version|lastSeenAt|import-dismissed|nexus:|today:recent|read:books$)/;
+const syncable = (section, key) => section === "journal" || (section === "prefs" && !LOCAL_PREF.test(key));
+const TOMB_DAYS = 120;
+const stamp = (v) => (v && Number.isFinite(v.updatedAt) ? v.updatedAt : 0);
+
+function pick(local, remote) {
+    const out = { journal: {}, prefs: {}, tombs: {} };
+    for (const section of ["journal", "prefs"]) {
+        const keys = new Set([...Object.keys(local[section] || {}), ...Object.keys(remote[section] || {})]);
+        for (const k of Object.keys(local.tombs || {})) if (k.startsWith(section + "|")) keys.add(k.slice(section.length + 1));
+        for (const k of Object.keys(remote.tombs || {})) if (k.startsWith(section + "|")) keys.add(k.slice(section.length + 1));
+        for (const key of keys) {
+            if (!syncable(section, key)) continue;
+            const a = (local[section] || {})[key], b = (remote[section] || {})[key];
+            const ta = (local.tombs || {})[section + "|" + key] || 0, tb = (remote.tombs || {})[section + "|" + key] || 0;
+            let value = stamp(a) >= stamp(b) ? (a || b) : b;
+            // Seals: keep every seal from both, at the earliest date
+            if (section === "prefs" && key === "pref:seals" && a && b) {
+                const sa = (a.value && typeof a.value === "object") ? a.value : {}, sb = (b.value && typeof b.value === "object") ? b.value : {};
+                const all = { ...sb };
+                for (const [id, t] of Object.entries(sa)) all[id] = all[id] ? Math.min(all[id], t) : t;
+                value = { value: all, updatedAt: Math.max(stamp(a), stamp(b)) };
+            }
+            const tomb = Math.max(ta, tb);
+            if (tomb && tomb >= stamp(value)) { out.tombs[section + "|" + key] = tomb; continue; }
+            if (value) out[section][key] = value;
+        }
+    }
+    // old tombs are forgotten (every device has long since seen them)
+    const cut = Date.now() - TOMB_DAYS * 864e5;
+    for (const [k, t] of Object.entries(out.tombs)) if (t < cut) delete out.tombs[k];
+    return out;
+}
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// ---- the seals on the cards: "ep|show|season|number", "film|tmdbId", "book|journalKey" ----
+function marksHere(store) {
+    const s = settingsFile.read();
+    const books = ((store.readAll().prefs["pref:read:books"] || {}).value) || {};
+    const out = new Map();
+    for (const k of Object.keys(s.seenEpisodes || {})) out.set("ep|" + k, true);
+    for (const k of Object.keys(s.seenMovies || {})) out.set("film|" + k, true);
+    for (const [k, t] of Object.entries(books)) out.set("book|" + k, t);
+    return out;
+}
+// What changed here since the last sync is dated now; what didn't is dated 0 (anything newer wins)
+function mergeMarks(here, lastSynced, remote) {
+    const now = Date.now(), out = {};
+    const was = new Set(lastSynced || []);
+    const mine = {};
+    for (const k of here.keys()) mine[k] = { on: true, t: lastSynced && was.has(k) ? 0 : now };
+    for (const k of was) if (!here.has(k)) mine[k] = { on: false, t: now };
+    for (const k of new Set([...Object.keys(mine), ...Object.keys(remote || {})])) {
+        const a = mine[k], b = (remote || {})[k];
+        const win = !b ? a : !a ? b : (a.t > b.t ? a : b);
+        out[k] = { on: !!win.on, t: win.t || 1 };
+    }
+    const cut = now - TOMB_DAYS * 864e5;
+    for (const [k, v] of Object.entries(out)) if (!v.on && v.t < cut) delete out[k];
+    return out;
+}
+function applyMarks(store, ledger, here) {
+    const on = Object.keys(ledger).filter((k) => ledger[k].on);
+    const want = new Set(on);
+    if (want.size === here.size && on.every((k) => here.has(k))) return false;
+    const eps = {}, films = {}, books = {};
+    for (const k of on) {
+        const i = k.indexOf("|"), kind = k.slice(0, i), key = k.slice(i + 1);
+        if (kind === "ep") eps[key] = true;
+        else if (kind === "film") films[key] = true;
+        else if (kind === "book") books[key] = here.get(k) && here.get(k) !== true ? here.get(k) : (ledger[k].t > 1 ? ledger[k].t : Date.now());
+    }
+    settingsFile.update({ seenEpisodes: eps, seenMovies: films });
+    store.setPrefQuiet("pref:read:books", { value: books, updatedAt: Date.now() });
+    return true;
+}
+const sorted = (o) => { const r = { journal: {}, prefs: {}, tombs: {} }; for (const s of Object.keys(r)) for (const k of Object.keys((o && o[s]) || {}).sort()) r[s][k] = o[s][k]; return r; };
+
+function create(store) {
+    let busy = null, again = false, timer = null, lastOk = 0, lastError = null;
+
+    async function run() {
+        const s = currentSession();
+        if (!s || !s.username || !s.token) return { ok: false, signedIn: false };
+        const auth = { input_username: s.username, input_token: s.token };
+        const got = await callAdminRpc("r2_sync_get", auth);
+        if (!got.success || !got.result || got.result.success === false) { lastError = (got.result && got.result.error) || got.error || "sync failed"; return { ok: false, error: lastError }; }
+        let remote = got.result.data || {}, version = got.result.version || 0;
+        for (let attempt = 0; attempt < 3; attempt++) {
+            const local = store.readAll();
+            const merged = sorted(pick(local, remote));
+            // the seals on the cards, mark by mark
+            const here = marksHere(store);
+            merged.marks = mergeMarks(here, store.getExtra("marksSynced"), remote.marks);
+            const marksChanged = applyMarks(store, merged.marks, here);
+            store.setExtra("marksSynced", Object.keys(merged.marks).filter((k) => merged.marks[k].on));
+            // this device first: what came from elsewhere is written here
+            const mine = sorted(pick(local, { journal: {}, prefs: {}, tombs: {} }));
+            let changedHere = marksChanged;
+            const { marks, ...rest } = merged;
+            if (!same(rest, mine)) { changedHere = store.applySynced(rest, syncable) || changedHere; }
+            if (changedHere) windowRef.send("r2-store-synced", { at: Date.now() });
+            if (same(rest, sorted(remote)) && same(marks, remote.marks || {})) { lastOk = Date.now(); lastError = null; return { ok: true, changedHere }; }
+            const put = await callAdminRpc("r2_sync_put", { ...auth, p_data: merged, p_base: version });
+            if (put.success && put.result && put.result.success) { lastOk = Date.now(); lastError = null; return { ok: true, changedHere }; }
+            if (put.success && put.result && put.result.conflict) { remote = put.result.data || {}; version = put.result.version || 0; continue; }
+            lastError = (put.result && put.result.error) || put.error || "sync failed";
+            return { ok: false, error: lastError };
+        }
+        return { ok: false, error: "busy" };
+    }
+    function now() {
+        if (busy) { again = true; return busy; }
+        busy = run().catch((e) => ({ ok: false, error: e.message })).finally(() => { busy = null; if (again) { again = false; soon(1500); } });
+        return busy;
+    }
+    function soon(ms = 6000) { clearTimeout(timer); timer = setTimeout(now, ms); if (timer.unref) timer.unref(); }
+    const every = setInterval(() => now(), 4 * 60 * 1000);
+    if (every.unref) every.unref();
+    return { now, soon, status: () => ({ lastOk, lastError }) };
+}
+
+function register(ipcMain, store) {
+    const sync = create(store);
+    store.onChange((section, key) => { if (syncable(section, key)) sync.soon(); });
+    ipcMain.handle("r2-sync-now", () => sync.now());
+    ipcMain.handle("r2-sync-status", () => sync.status());
+    // started signed in: a first sync shortly after start
+    setTimeout(() => sync.now(), 4000);
+    return sync;
+}
+
+module.exports = { register, _pick: pick };
 
 }
 } };

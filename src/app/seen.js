@@ -12,8 +12,16 @@ let eps = {}, films = {}, books = {}, loaded = null;
 const listeners = new Set();
 export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
-export function load() {
-    if (!loaded) loaded = Promise.all([settings(), journal.load()]).then(([s]) => {
+// marks made on another device arrive with the account sync (engine/sync.js): read them again
+if (typeof window !== "undefined" && window.riftgate && window.riftgate.on) {
+    window.riftgate.on("r2-store-synced", () => {
+        loaded = null;
+        setTimeout(() => load(true).then(() => listeners.forEach((fn) => { try { fn(null); } catch (e) { console.error(e); } })), 50);
+    });
+}
+
+export function load(fresh = false) {
+    if (!loaded) loaded = Promise.all([settings({ fresh }), journal.load()]).then(([s]) => {
         eps = { ...(s.seenEpisodes || {}) }; films = { ...(s.seenMovies || {}) }; books = { ...(journal.pref("read:books", {}) || {}) };
     });
     return loaded;

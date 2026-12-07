@@ -8877,4 +8877,9 @@ ipcMain.handle("r2-detect-category", async (event, { path: itemPath, name } = {}
 ipcMain.handle("r2-provider-status", () => providers.status());
 ipcMain.handle("r2-provider-retry", (event, id) => { providers.retry(typeof id === "string" ? id : undefined); return providers.status(); });
 
-require("./services/r2-store").register(ipcMain, app);
+{
+    // the Journal and preferences, and their sync to your account (engine/sync.js)
+    const r2store = require("./services/r2-store").register(ipcMain, app);
+    const sync = require("./engine/sync").register(ipcMain, r2store);
+    require("./engine/core/session").onSignedIn(() => sync.soon(500));
+}

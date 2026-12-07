@@ -3,6 +3,11 @@
 import { HISTORY } from "./changelog-history.js";
 
 export const CURRENT_NOTES = {
+    "2.0.12": [
+        "New: signed in, your Journal, your Seals and the seals on your cards (watched films and episodes, read books) are the same on every device: this PC, Riftgate on the web and the Android app",
+        "New: free Android games (paid Google Play games free for a limited time) in Free games",
+        "Riftgate on the web and on Android now update like the desktop app: in the background, one tap (or by themselves when you come back)"
+    ],
     "2.0.11": [
         "Security: Riftgate now runs on Electron 45.6.1, with every security fix in it",
         "Security: your date of birth and the mature-content setting can now only be changed from your own signed-in Riftgate"

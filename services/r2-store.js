@@ -28,12 +28,17 @@ function register(ipcMain, app) {
         try {
             const raw = fs.readFileSync(dataFile(), "utf8");
             const data = JSON.parse(raw);
-            return { journal: data.journal || {}, prefs: data.prefs || {} };
+            return { journal: data.journal || {}, prefs: data.prefs || {}, tombs: data.tombs || {} };
         } catch (err) {
-            return { journal: {}, prefs: {} };
+            return { journal: {}, prefs: {}, tombs: {} };
         }
     };
+    // told after every change (the account sync, engine/sync.js, sends it to your other devices)
+    const changeListeners = new Set();
+    const changed = (section, key) => { for (const fn of changeListeners) { try { fn(section, key); } catch (e) { /* keep going */ } } };
     const write = (data) => {
+        // keep the sync's own notes (engine/sync.js) when the Journal is saved
+        try { const old = JSON.parse(fs.readFileSync(dataFile(), "utf8")); if (old && old.sync && !data.sync) data = { ...data, sync: old.sync }; } catch (e) { /* first save */ }
         const json = JSON.stringify(data);
         if (Buffer.byteLength(json) > MAX_FILE_BYTES) throw new Error("Your Journal data is too large to save");
         const tmp = dataFile() + ".tmp";
@@ -41,7 +46,7 @@ function register(ipcMain, app) {
         fs.renameSync(tmp, dataFile());
     };
 
-    ipcMain.handle("r2-store-get", () => read());
+    ipcMain.handle("r2-store-get", () => { const d = read(); return { journal: d.journal, prefs: d.prefs }; });
 
     // set: { section: "journal"|"prefs", key, value } — value null deletes.
     ipcMain.handle("r2-store-set", (event, args) => {
@@ -50,9 +55,10 @@ function register(ipcMain, app) {
         if (value !== null && (typeof value !== "object" || Array.isArray(value))) return { ok: false, error: "Invalid value" };
         if (value && JSON.stringify(value).length > 20000) return { ok: false, error: "Entry too large" };
         const data = read();
-        if (value === null) delete data[section][key];
-        else data[section][key] = { ...value, updatedAt: Date.now() };
-        try { write(data); return { ok: true }; } catch (err) { return { ok: false, error: err.message }; }
+        // a deletion leaves a dated note, so your other devices delete it too instead of bringing it back
+        if (value === null) { delete data[section][key]; data.tombs[section + "|" + key] = Date.now(); }
+        else { data[section][key] = { ...value, updatedAt: Date.now() }; delete data.tombs[section + "|" + key]; }
+        try { write(data); changed(section, key); return { ok: true }; } catch (err) { return { ok: false, error: err.message }; }
     });
 
     // merge: { section: "journal", entries: { key: value } } — many at once
@@ -68,9 +74,10 @@ function register(ipcMain, app) {
             const value = entries[key];
             if (!KEY_RE.test(key) || !value || typeof value !== "object" || Array.isArray(value) || JSON.stringify(value).length > 20000) continue;
             data.journal[key] = { ...value, updatedAt: Number.isFinite(value.updatedAt) && value.updatedAt > 0 ? value.updatedAt : Date.now() };
+            delete data.tombs["journal|" + key];
             n++;
         }
-        try { write(data); return { ok: true, saved: n }; } catch (err) { return { ok: false, error: err.message }; }
+        try { write(data); if (n) changed("journal", "*"); return { ok: true, saved: n }; } catch (err) { return { ok: false, error: err.message }; }
     });
 
     const originalDataDirs = () => {
@@ -144,6 +151,30 @@ function register(ipcMain, app) {
             return { ok: false, error: err.message, copied };
         }
     });
+    // for the account sync (engine/sync.js): everything, and writing back what came from elsewhere
+    return {
+        readAll: read,
+        // small notes the sync keeps for itself in the same file
+        getExtra: (name) => { try { return (JSON.parse(fs.readFileSync(dataFile(), "utf8")).sync || {})[name]; } catch (e) { return undefined; } },
+        setExtra(name, value) { const raw = (() => { try { return JSON.parse(fs.readFileSync(dataFile(), "utf8")); } catch (e) { return {}; } })(); raw.sync = { ...(raw.sync || {}), [name]: value }; const tmp = dataFile() + ".tmp"; fs.writeFileSync(tmp, JSON.stringify(raw)); fs.renameSync(tmp, dataFile()); },
+        // a preference written by the sync itself (no "changed" signal back to the sync)
+        setPrefQuiet(key, value) { const data = read(); data.prefs[key] = value; write(data); },
+        onChange: (fn) => { changeListeners.add(fn); return () => changeListeners.delete(fn); },
+        // merged = { journal, prefs, tombs } for the keys that sync; keys that don't sync are left as they are
+        applySynced(merged, syncable) {
+            const data = read();
+            const before = JSON.stringify(data);
+            for (const section of ["journal", "prefs"]) {
+                for (const key of Object.keys(data[section])) if (syncable(section, key) && !(key in merged[section])) delete data[section][key];
+                for (const [key, v] of Object.entries(merged[section])) data[section][key] = v;
+            }
+            for (const k of Object.keys(data.tombs)) if (syncable(k.split("|")[0], k.slice(k.indexOf("|") + 1)) && !(k in merged.tombs)) delete data.tombs[k];
+            Object.assign(data.tombs, merged.tombs);
+            if (JSON.stringify(data) === before) return false;
+            write(data);
+            return true;
+        }
+    };
 }
 
 module.exports = { register };

@@ -25,7 +25,7 @@ export function chosen() { return !!journal.pref("interests", null); }
 export function level(...ids) { if (!ids.length) return 3; /* not tied to an interest: always leads */ const a = all(); return Math.max(...ids.map((id) => (id in a ? a[id] : 1))); }
 export const wants = (...ids) => !ids.length || level(...ids) > 0;
 export function set(id, v) { return journal.setPref("interests", { ...all(), [id]: v }); }
-export function onChange(fn) { return journal.subscribe((k) => { if (k === "pref:interests") fn(); }); }
+export function onChange(fn) { return journal.subscribe((k) => { if (k === "pref:interests" || k === "sync") fn(); }); }
 
 // Stable sort: things you love first, the rest keep their order.
 export function byInterest(list, idsOf) {

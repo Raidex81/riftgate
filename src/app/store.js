@@ -36,6 +36,15 @@ export function load() {
 }
 
 export function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+
+// Your Journal, Seals and preferences came in from another device (engine/sync.js): read them
+// again and tell every view, so what's on screen shows them at once.
+if (typeof window !== "undefined" && window.riftgate && window.riftgate.on) {
+    window.riftgate.on("r2-store-synced", () => {
+        loaded = null;
+        load().then(() => emit("sync")).catch(() => {});
+    });
+}
 function emit(key) { listeners.forEach((fn) => { try { fn(key); } catch (e) { console.error(e); } }); }
 
 export function entry(key) { return state.journal[key] || null; }
