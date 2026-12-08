@@ -64,7 +64,7 @@
     .rail .nav-group-label { grid-column: 1 / -1; padding: var(--s3) var(--s1) 0; display: block !important; }
     .rail .nav-item {
         flex-direction: column; justify-content: center; gap: 6px;
-        height: 66px; padding: var(--s2);
+        height: 58px; padding: var(--s2);
         font-size: 11px; text-align: center;
         background: color-mix(in srgb, var(--nebula-3) 55%, transparent);
         border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
@@ -73,7 +73,11 @@
     .rail .nav-item svg { width: 19px; height: 19px; }
     .rail .nav-item .count { display: none !important; }
     .rail .nav-badge { position: absolute; top: 6px; right: 6px; margin: 0; }
-    .rail-foot { padding: var(--s4) var(--s4) 0; }
+    /* Surprise me and Settings side by side, your account under them: the whole menu fits on one screen */
+    .rail-foot { padding: var(--s3) var(--s4) 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); align-items: stretch; }
+    .rail-foot > :not(.today-btn):not(.nav-item) { grid-column: 1 / -1; }
+    .rail-foot .today-btn { height: auto; min-height: 50px; }
+    .rail-foot .nav-item { height: auto; min-height: 50px; flex-direction: row; gap: 8px; }
     .rg-scrim {
         display: block;
         position: fixed; inset: 0; z-index: 55; background: rgba(4, 4, 10, .55);
@@ -203,6 +207,60 @@
     /* lighter on a phone's battery: no blur behind panels; the season stays (smaller sleigh) */
     .titlebar, .facts, .source-banner { backdrop-filter: none !important; }
     .sleigh-fly { --w: 120px !important; }
+}
+
+/* phone: Surprise me. The moods as compact tiles (icon beside the words), so the
+   moods, the options and Ask the Rift all fit on the screen; the reel of the random
+   rift uses the phone's width, with cards a phone can show whole */
+@media (max-width: 760px) {
+    .today-stack { width: 100%; padding: 60px 14px 28px; gap: 14px; }
+    .today-close { top: 10px; right: 10px; }
+    .today-title { font-size: 28px; }
+    .today .moods { grid-template-columns: 1fr 1fr !important; gap: 10px; }
+    .today .moods .mood { min-height: 74px; padding: 12px 10px 12px 58px; align-content: center; gap: 2px; }
+    .today .moods .mood-gem { width: 36px; height: 36px; top: 50%; left: 12px; translate: 0 -50%; }
+    .today .moods .mood-gem svg { width: 20px; height: 20px; }
+    .today .moods .mood-label { font-size: 16px; }
+    .today .moods .mood-hint { font-size: 11px; line-height: 1.3; }
+    .today .moods .mood:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .today .moods .mood:hover, .today .moods .mood:focus-visible { transform: none; }
+    .today-options { gap: 8px; }
+    .chip.lg { height: 40px; padding: 0 14px; font-size: 13px; }
+    .btn.xl { height: 50px; padding: 0 22px; font-size: 15px; }
+
+    .rift-roll { overflow-y: auto; }
+    .rift-roll .stack { width: 100%; padding: 24px 12px; gap: 14px; }
+    .rift-roll h2 { font-size: 20px; max-width: 92vw; }
+    .rift-roll .reel { height: auto; }
+    .rift-roll .reel.is-slot { width: 100vw; height: 330px; }
+    .rift-roll .reel .card { width: 170px; }
+    .reel-strip { gap: 12px; }
+    .reel-gate { width: 194px; }
+    .roll-actions { gap: 8px; padding: 0 8px; }
+    .roll-actions .btn.lg { height: 42px; padding: 0 14px; font-size: 13px; }
+}
+
+/* phone: a "See all" list fills the screen; its filter takes a line of its own and the sort
+   and layout buttons share the next one */
+@media (max-width: 760px) {
+    .browser { inset: 0 !important; width: 100vw !important; max-width: none !important; height: 100dvh !important; max-height: none !important; }
+    .browser-head { padding: 14px 14px 12px; gap: 8px 12px; }
+    .browser-head .tools { margin-left: 0; width: 100%; flex-wrap: wrap; }
+    .browser-head .tools > .input:first-child { flex: 1 1 100%; }
+    .browser-head .tools select.input { flex: 1 1 auto; min-width: 0; }
+    .browser-body { padding: 14px 12px calc(14px + env(safe-area-inset-bottom)); }
+}
+
+/* phone: no keyboard here, so search drops its keyboard hints; small rows that ran out of room stack */
+@media (max-width: 760px) {
+    .palette-hint, .palette-input kbd { display: none; }
+    .sg-who { flex-wrap: wrap; }
+}
+
+/* phone: Settings › the sources Riftgate reads, as two lines each (name and state, then what for) */
+@media (max-width: 760px) {
+    .source-row { grid-template-columns: 10px 1fr auto; row-gap: 2px; }
+    .source-row .muted { grid-column: 2 / -1; grid-row: 2; font-size: 11px; }
 }
 
 /* phone: the alerts nudge under the giveaways stacks its text above its button */

@@ -6,7 +6,7 @@
 (function () {
     const SUPABASE = "https://hblndwtdksnxlzlhiqir.supabase.co";
     globalThis.__RG_WEB = {
-        version: "2.0.15",
+        version: "2.0.16",
         supabase: SUPABASE,
         proxy: SUPABASE + "/functions/v1/web-proxy",
         anon: "sb_publishable_y8RbQHAV0rlHmkOLXz5iUw_5OdyUnpT"

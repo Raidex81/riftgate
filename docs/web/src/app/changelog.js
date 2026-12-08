@@ -3,6 +3,11 @@
 import { HISTORY } from "./changelog-history.js";
 
 export const CURRENT_NOTES = {
+    "2.0.16": [
+        "Changed: on a phone, Surprise me fits the screen: the moods are compact tiles, and the random rift's cards and buttons stay on the screen",
+        "Changed: on a phone, \"See all\" lists fill the screen, the More menu fits without scrolling, and search drops its keyboard hints",
+        "Fixed: Android giveaways from Epic's own store say Epic Games Store, not Google Play"
+    ],
     "2.0.15": [
         "Fixed: the Android indie games from itch.io now arrive in Free games, and Google Play giveaways no longer end in \"(Mobile)\"",
         "Fixed: in Themes, your own themes' buttons no longer run into the next card",

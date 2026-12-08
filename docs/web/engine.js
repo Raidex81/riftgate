@@ -1,4 +1,4 @@
-/* Riftgate engine for the web — built by web/build.mjs from main.js, engine/ and services/ (v2.0.15). */
+/* Riftgate engine for the web — built by web/build.mjs from main.js, engine/ and services/ (v2.0.16). */
 (function () {
 const __defs = [], __cache = [], __builtins = {"electron":1,"electron-updater":6,"adm-zip":10,"fs":4,"fs/promises":4,"path":3,"https":7,"http":8,"crypto":9,"os":40,"child_process":46,"zlib":41,"net":26,"dns":27,"async_hooks":14,"events":2,"buffer":5};
 function __req(id) { if (__cache[id]) return __cache[id].exports; const d = __defs[id]; const module = { exports: {} }; __cache[id] = module; const N = globalThis.__RG_NODE; d.fn.call(module.exports, (s) => { if (!(s in d.deps)) { if (s === "process") return N.process; if (s in __builtins) return __req(__builtins[s]); throw new Error("web: can't load " + s + " from " + d.file); } return __req(d.deps[s]); }, module, module.exports, d.file, d.file.replace(/\/[^/]*$/, ""), N.process, N.Buffer, N.global, N.setTimeout, N.setInterval, N.clearTimeout, N.clearInterval, N.setImmediate, N.clearImmediate); return module.exports; }
@@ -11558,7 +11558,8 @@ async function fetchGamerPowerAndroid() {
                 image: g.image || g.thumbnail || null,
                 url: g.open_giveaway_url || g.gamerpower_url || "https://www.gamerpower.com",
                 source: "Android",
-                store: "Google Play",
+                // most are on Google Play; Epic also gives mobile games away in its own Android store
+                store: /epic games/i.test(`${g.platforms || ""} ${g.description || ""}`) ? "Epic Games Store" : "Google Play",
                 androidKind: "giveaway",
                 android: true,
                 worth: g.worth && g.worth !== "N/A" ? g.worth : null,

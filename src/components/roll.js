@@ -20,7 +20,7 @@ export function openRoll(items, title = "Open a random rift", opts = {}) {
     const canvas = h("canvas", { "aria-hidden": "true" });
     const reel = h("div.reel");
     const heading = h("h2", null, title);
-    const result = h("div", { style: { display: "flex", gap: "12px", minHeight: "46px" } });
+    const result = h("div.roll-actions");
     const wrap = h("div.rift-roll", { role: "dialog", "aria-modal": "true", "aria-label": title, onclick: (e) => { if (e.target === wrap) close(); } },
         canvas, h("div.stack", null, heading, reel, result));
     const rift = new Rift(canvas, { cx: .5, cy: .55, scale: 1.05, intensity: 1.5 });

@@ -234,6 +234,8 @@
 .rift-roll.landed .reel.is-slot .card.win { transform: scale(1.1); }
 .rift-roll.landed .reel-gate { opacity: 0; transition: opacity .4s; }
 .rift-roll h2 { font-size: var(--t-3xl); max-width: 22ch; text-wrap: balance; }
+/* what to do with the winner: on a narrow window the buttons go onto a second line */
+.roll-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; min-height: 46px; }
 
 /* ---- Stats (Journal) ---------------------------------------------------------- */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--s4); margin-bottom: var(--s10); }

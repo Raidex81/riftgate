@@ -11,7 +11,8 @@
 import { settings } from "./api.js";
 
 export const LANGUAGES = [
-    { id: "auto", label: "Same as Windows" },
+    // the web version and the Android app follow the browser's or the phone's language
+    { id: "auto", label: (typeof window !== "undefined" && window.riftgate && window.riftgate.web) ? "Same as this device" : "Same as Windows" },
     { id: "en", label: "English" },
     { id: "pt", label: "Português" }
 ];

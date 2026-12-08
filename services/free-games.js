@@ -247,7 +247,8 @@ async function fetchGamerPowerAndroid() {
                 image: g.image || g.thumbnail || null,
                 url: g.open_giveaway_url || g.gamerpower_url || "https://www.gamerpower.com",
                 source: "Android",
-                store: "Google Play",
+                // most are on Google Play; Epic also gives mobile games away in its own Android store
+                store: /epic games/i.test(`${g.platforms || ""} ${g.description || ""}`) ? "Epic Games Store" : "Google Play",
                 androidKind: "giveaway",
                 android: true,
                 worth: g.worth && g.worth !== "N/A" ? g.worth : null,

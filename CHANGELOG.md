@@ -4,6 +4,17 @@ Every Riftgate version, newest first. This file is made from the same notes as *
 
 Downloads for every version are on the [releases page](https://github.com/Raidex81/riftgate/releases).
 
+## 2.0.16
+
+**Changed**
+
+- On a phone, Surprise me fits the screen: the moods are compact tiles, and the random rift's cards and buttons stay on the screen.
+- On a phone, "See all" lists fill the screen, the More menu fits without scrolling, and search drops its keyboard hints.
+
+**Fixed**
+
+- Android giveaways from Epic's own store say Epic Games Store, not Google Play.
+
 ## 2.0.15
 
 **Fixed**
