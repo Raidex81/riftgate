@@ -4,6 +4,12 @@ Every Riftgate version, newest first. This file is made from the same notes as *
 
 Downloads for every version are on the [releases page](https://github.com/Raidex81/riftgate/releases).
 
+## 2.0.18
+
+**Changed**
+
+- In Applications, each app shows a line on what it's for, and the apps for your computer have covers with their own logo.
+
 ## 2.0.17
 
 Security: Riftgate now runs on Electron 45.7.0, with the newest Chromium security fixes (Electron's security release of 9 December). Security: accounts are better protected: nobody can see another account's birth date or device any more, and signing up happens entirely on the server. Security: on the web and in the Android app, an out-of-date browser or Android System WebView (with security holes attackers already use) gets a notice with a link to update it.

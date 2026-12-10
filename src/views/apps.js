@@ -186,7 +186,7 @@ export default {
                 grid.appendChild(h("div.apps-section", null,
                     h("h2", null, icon(p.icon), p.title, h("span.count", null, String(mine.length))),
                     h("p.muted", null, p.note)));
-                mine.forEach((a) => grid.appendChild(card(a, { wide: true })));
+                mine.forEach((a) => grid.appendChild(card(a, { wide: true, blurb: true })));
             }
             if (!list.length) grid.appendChild(h("p.row-empty", null, `No application matches “${query}”.`));
         }

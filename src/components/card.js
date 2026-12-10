@@ -113,7 +113,9 @@ export function card(item, opts) {
 
     const info = h("div.card-info", null,
         h("div.card-title", { translate: "no" }, item.title),
-        item.sub ? h("div.card-sub", null, item.sub) : null
+        item.sub ? h("div.card-sub", null, item.sub) : null,
+        // Applications: what the app is for, in a line or two, without opening it
+        opts.blurb && item.desc ? h("div.card-blurb", { title: item.desc }, blurb(item.desc)) : null
     );
 
     const foot = footFor(item, opts);
@@ -198,4 +200,12 @@ seen.onChange(() => document.querySelectorAll(".card").forEach((el) => { if (el.
 export function skeletonCard() {
     return h("div.card.skeleton", null, h("div.card-frame", null, h("div.card-body", null,
         h("div.card-art.skel"), h("div.card-info", null, h("div.card-title.skel"), h("div.card-sub.skel")))));
+}
+
+// The first sentence of a description (or its first ~140 characters), for a card
+function blurb(text) {
+    const t = String(text).replace(/\s+/g, " ").trim();
+    const first = t.match(/^.{20,160}?[.!?](\s|$)/);
+    const s = first ? first[0].trim() : t;
+    return s.length > 150 ? s.slice(0, 147).replace(/\s+\S*$/, "") + "…" : s;
 }
