@@ -14,14 +14,18 @@ on:
         required: false
   workflow_call:
 
+# read-only by default; a job that publishes asks for more itself
+permissions:
+  contents: read
+
 jobs:
   notes:
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 20
       - name: Write the release notes

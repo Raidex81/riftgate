@@ -1,4 +1,4 @@
-/* Riftgate engine for the web — built by web/build.mjs from main.js, engine/ and services/ (v2.0.16). */
+/* Riftgate engine for the web — built by web/build.mjs from main.js, engine/ and services/ (v2.0.17). */
 (function () {
 const __defs = [], __cache = [], __builtins = {"electron":1,"electron-updater":6,"adm-zip":10,"fs":4,"fs/promises":4,"path":3,"https":7,"http":8,"crypto":9,"os":40,"child_process":46,"zlib":41,"net":26,"dns":27,"async_hooks":14,"events":2,"buffer":5};
 function __req(id) { if (__cache[id]) return __cache[id].exports; const d = __defs[id]; const module = { exports: {} }; __cache[id] = module; const N = globalThis.__RG_NODE; d.fn.call(module.exports, (s) => { if (!(s in d.deps)) { if (s === "process") return N.process; if (s in __builtins) return __req(__builtins[s]); throw new Error("web: can't load " + s + " from " + d.file); } return __req(d.deps[s]); }, module, module.exports, d.file, d.file.replace(/\/[^/]*$/, ""), N.process, N.Buffer, N.global, N.setTimeout, N.setInterval, N.clearTimeout, N.clearInterval, N.setImmediate, N.clearImmediate); return module.exports; }
@@ -7445,35 +7445,10 @@ ipcMain.handle("check-username-available", async (event, username) => {
     }
 });
 
-ipcMain.handle("register-username", async (event, { username, deviceId, dateOfBirth }) => {
-    if (hasReservedAdminSuffix(username)) {
-        return { success: false, error: "Usernames can't end in \"_Adm\", \"_Root\", or similar — those are reserved to prevent impersonating an admin." };
-    }
+// The old sign-up (a username row written straight into the table) is gone: the table takes no
+// writes from the apps any more. Signing up is r2-account-sign-up (engine/account.js).
+ipcMain.handle("register-username", async () => ({ success: false, error: "Update Riftgate to create an account." }));
 
-    try {
-        const result = await supabaseRequest("usernames", "POST", {
-            username,
-            device_id: deviceId,
-            date_of_birth: dateOfBirth || null
-        });
-
-        if (result.statusCode === 201) {
-            return { success: true };
-        }
-
-        // The unique constraint is the real source of truth — if someone
-        // else grabs the name in the split second between our check and
-        // this insert, the database itself will reject it here.
-        if (result.statusCode === 409) {
-            return { success: false, error: "That username was just taken — try another." };
-        }
-
-        return { success: false, error: "Something went wrong — try again." };
-    } catch (err) {
-        console.error("[username] registration failed:", err.message || err);
-        return { success: false, error: "Couldn't reach the server — check your connection and try again." };
-    }
-});
 
 // The account's own date of birth (used to compute minor/adult) and its
 // mature-content display preference — read together since both gate the
@@ -7499,21 +7474,19 @@ ipcMain.handle("get-country-by-ip", async () => {
     }
 });
 
+// Your own birth date and mature-content choice: only with your login session (r2_my_profile);
+// nobody can read another account's birth date any more
 ipcMain.handle("get-account-profile", async (event, username) => {
     try {
-        const result = await supabaseRequest(
-            `usernames?username=eq.${encodeURIComponent(username)}&select=date_of_birth,show_mature_content`,
-            "GET"
-        );
-
-        if (result.statusCode !== 200 || !Array.isArray(result.body) || result.body.length === 0) {
-            return { success: false };
-        }
-
+        const s = currentSession();
+        if (!s || s.username !== username) return { success: false };
+        const r = await callAdminRpc("r2_my_profile", { input_username: s.username, input_token: s.token });
+        const p = r.success ? r.result : null;
+        if (!p || p.success !== true) return { success: false };
         return {
             success: true,
-            dateOfBirth: result.body[0].date_of_birth || null,
-            showMatureContent: !!result.body[0].show_mature_content
+            dateOfBirth: p.dateOfBirth || null,
+            showMatureContent: !!p.showMatureContent
         };
     } catch (err) {
         console.error("[account] profile fetch failed:", err.message || err);
@@ -17597,14 +17570,13 @@ function register(ipcMain) {
         if (typeof password !== "string" || password.length < 8) return { ok: false, error: "Use at least 8 characters for your password." };
         if (dateOfBirth && !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) return { ok: false, error: "That date of birth doesn't look right." };
         try {
-            const taken = await supabaseRequest(`usernames?username=eq.${encodeURIComponent(username)}&select=id`, "GET");
-            if (taken.statusCode === 200 && Array.isArray(taken.body) && taken.body.length) return { ok: false, error: "That username is taken. Try another." };
+            // one server call that checks everything and keeps the password only as a bcrypt hash;
+            // the usernames table itself takes no writes from the apps (migration 20261210001800)
             const deviceId = await ensureDeviceId();
-            const reg = await supabaseRequest("usernames", "POST", { username, device_id: deviceId, date_of_birth: dateOfBirth || null });
-            if (reg.statusCode === 409) return { ok: false, error: "That username was just taken. Try another." };
-            if (reg.statusCode !== 201) return { ok: false, error: "Couldn't create the account. Try again in a moment." };
-            const pw = await callAdminRpc("set_own_login_password", { input_username: username, new_password: password, input_device_id: deviceId });
-            if (!pw.success || pw.result !== true) return { ok: false, error: "Your username is saved, but the password wasn't. Sign in to set it." };
+            const reg = await callAdminRpc("r2_register", { input_username: username, input_password: password, input_device_id: deviceId, input_date_of_birth: dateOfBirth || null });
+            if (!reg.success) return { ok: false, error: "Couldn't create the account. Try again in a moment." };
+            const res = reg.result || {};
+            if (res.success !== true) return { ok: false, error: res.error || "Couldn't create the account. Try again in a moment." };
             return r2StartSession(username, password);
         } catch (err) {
             console.error("[account] sign-up failed:", err.message || err);

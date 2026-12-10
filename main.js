@@ -7439,35 +7439,10 @@ ipcMain.handle("check-username-available", async (event, username) => {
     }
 });
 
-ipcMain.handle("register-username", async (event, { username, deviceId, dateOfBirth }) => {
-    if (hasReservedAdminSuffix(username)) {
-        return { success: false, error: "Usernames can't end in \"_Adm\", \"_Root\", or similar — those are reserved to prevent impersonating an admin." };
-    }
+// The old sign-up (a username row written straight into the table) is gone: the table takes no
+// writes from the apps any more. Signing up is r2-account-sign-up (engine/account.js).
+ipcMain.handle("register-username", async () => ({ success: false, error: "Update Riftgate to create an account." }));
 
-    try {
-        const result = await supabaseRequest("usernames", "POST", {
-            username,
-            device_id: deviceId,
-            date_of_birth: dateOfBirth || null
-        });
-
-        if (result.statusCode === 201) {
-            return { success: true };
-        }
-
-        // The unique constraint is the real source of truth — if someone
-        // else grabs the name in the split second between our check and
-        // this insert, the database itself will reject it here.
-        if (result.statusCode === 409) {
-            return { success: false, error: "That username was just taken — try another." };
-        }
-
-        return { success: false, error: "Something went wrong — try again." };
-    } catch (err) {
-        console.error("[username] registration failed:", err.message || err);
-        return { success: false, error: "Couldn't reach the server — check your connection and try again." };
-    }
-});
 
 // The account's own date of birth (used to compute minor/adult) and its
 // mature-content display preference — read together since both gate the
@@ -7493,21 +7468,19 @@ ipcMain.handle("get-country-by-ip", async () => {
     }
 });
 
+// Your own birth date and mature-content choice: only with your login session (r2_my_profile);
+// nobody can read another account's birth date any more
 ipcMain.handle("get-account-profile", async (event, username) => {
     try {
-        const result = await supabaseRequest(
-            `usernames?username=eq.${encodeURIComponent(username)}&select=date_of_birth,show_mature_content`,
-            "GET"
-        );
-
-        if (result.statusCode !== 200 || !Array.isArray(result.body) || result.body.length === 0) {
-            return { success: false };
-        }
-
+        const s = currentSession();
+        if (!s || s.username !== username) return { success: false };
+        const r = await callAdminRpc("r2_my_profile", { input_username: s.username, input_token: s.token });
+        const p = r.success ? r.result : null;
+        if (!p || p.success !== true) return { success: false };
         return {
             success: true,
-            dateOfBirth: result.body[0].date_of_birth || null,
-            showMatureContent: !!result.body[0].show_mature_content
+            dateOfBirth: p.dateOfBirth || null,
+            showMatureContent: !!p.showMatureContent
         };
     } catch (err) {
         console.error("[account] profile fetch failed:", err.message || err);

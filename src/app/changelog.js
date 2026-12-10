@@ -3,6 +3,11 @@
 import { HISTORY } from "./changelog-history.js";
 
 export const CURRENT_NOTES = {
+    "2.0.17": [
+        "Security: Riftgate now runs on Electron 45.7.0, with the newest Chromium security fixes (Electron's security release of 9 December)",
+        "Security: accounts are better protected: nobody can see another account's birth date or device any more, and signing up happens entirely on the server",
+        "Security: on the web and in the Android app, an out-of-date browser or Android System WebView (with security holes attackers already use) gets a notice with a link to update it"
+    ],
     "2.0.16": [
         "Changed: on a phone, Surprise me fits the screen: the moods are compact tiles, and the random rift's cards and buttons stay on the screen",
         "Changed: on a phone, \"See all\" lists fill the screen, the More menu fits without scrolling, and search drops its keyboard hints",

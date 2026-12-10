@@ -27,8 +27,8 @@ jobs:
           - language: java-kotlin
             artifact: codeql-sarif-android
     steps:
-      - uses: actions/checkout@v7
-      - uses: github/codeql-action/init@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         with:
           languages: ${{ matrix.language }}
           build-mode: none
@@ -38,7 +38,7 @@ jobs:
             paths-ignore:
               - docs/web
               - node_modules
-      - uses: github/codeql-action/analyze@v4
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         with:
           output: sarif-results
           category: /language:${{ matrix.language }}
@@ -67,7 +67,7 @@ jobs:
           }
           console.log("CODEQL FINDINGS (" + process.env.LANG_NAME + "): " + n); console.log(out.join("\n"));
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### CodeQL (" + process.env.LANG_NAME + "): " + n + " findings\n" + out.join("\n") + "\n");'
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: ${{ matrix.artifact }}

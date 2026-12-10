@@ -113,3 +113,53 @@
         }).catch(() => {});
     }
 })();
+
+// An out-of-date browser engine is the door attackers use most: Chrome fixed its 8th exploited
+// zero-day of 2026 in 157.0.8103.50 (CVE-2026-125350), and Android's WebView a critical bug in
+// 159.0.8154.58 (CVE-2026-147875). The Android app runs inside the phone's WebView, which Android
+// updates separately (Google Play). Below these versions, a notice asks for the update (once a day).
+// The security task raises these numbers when new exploited bugs are fixed.
+(function () {
+    "use strict";
+    const MIN_BROWSER = "157.0.8103.50";
+    const MIN_WEBVIEW = "159.0.8154.58";
+    const ua = navigator.userAgent;
+    const m = ua.match(/Chrome\/(\d+)\.(\d+)\.(\d+)\.(\d+)/);
+    if (!m || /Edg\/|OPR\//.test(ua) && !/; wv\)/.test(ua)) return;   // not Chromium (or Edge/Opera, which number their own way)
+    const webview = /; wv\)|RiftgateAndroid\//.test(ua);
+    const have = m.slice(1).map(Number), need = (webview ? MIN_WEBVIEW : MIN_BROWSER).split(".").map(Number);
+    let old = false;
+    for (let i = 0; i < 4; i++) { if (have[i] !== need[i]) { old = have[i] < need[i]; break; } }
+    if (!old) return;
+    const today = new Date().toISOString().slice(0, 10);
+    try { if (localStorage.getItem("r2-engine-nag") === today) return; } catch (e) { /* no storage */ }
+    const pt = () => /^pt\b/i.test(document.documentElement.lang || navigator.language || "");
+    const url = webview ? "https://play.google.com/store/apps/details?id=com.google.android.webview" : null;
+    const show = () => {
+        const box = document.createElement("div");
+        box.className = "rg-update rg-engine";
+        box.setAttribute("role", "status");
+        const text = document.createElement("span");
+        text.textContent = webview
+            ? (pt() ? "O Android System WebView deste telemóvel está desatualizado e tem falhas de segurança conhecidas. Atualize-o no Google Play." : "This phone's Android System WebView is out of date and has known security holes. Update it on Google Play.")
+            : (pt() ? "Este navegador está desatualizado e tem falhas de segurança que já estão a ser usadas. Atualize-o." : "This browser is out of date, with security holes attackers already use. Please update it.");
+        box.appendChild(text);
+        if (url) {
+            const go = document.createElement("button");
+            go.type = "button"; go.className = "rg-update-go";
+            go.textContent = pt() ? "Atualizar" : "Update";
+            go.addEventListener("click", () => {
+                const n = globalThis.__RG_NATIVE;
+                if (n && n.send) n.send({ t: "open", url }); else window.open(url, "_blank", "noopener");
+            });
+            box.appendChild(go);
+        }
+        const later = document.createElement("button");
+        later.type = "button"; later.className = "rg-update-later"; later.setAttribute("aria-label", pt() ? "Mais tarde" : "Later");
+        later.textContent = "×";
+        later.addEventListener("click", () => { box.remove(); try { localStorage.setItem("r2-engine-nag", today); } catch (e) { /* no storage */ } });
+        box.appendChild(later);
+        document.body.appendChild(box);
+    };
+    if (document.body) setTimeout(show, 4000); else addEventListener("DOMContentLoaded", () => setTimeout(show, 4000));
+})();

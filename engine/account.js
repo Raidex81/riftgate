@@ -49,14 +49,13 @@ function register(ipcMain) {
         if (typeof password !== "string" || password.length < 8) return { ok: false, error: "Use at least 8 characters for your password." };
         if (dateOfBirth && !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) return { ok: false, error: "That date of birth doesn't look right." };
         try {
-            const taken = await supabaseRequest(`usernames?username=eq.${encodeURIComponent(username)}&select=id`, "GET");
-            if (taken.statusCode === 200 && Array.isArray(taken.body) && taken.body.length) return { ok: false, error: "That username is taken. Try another." };
+            // one server call that checks everything and keeps the password only as a bcrypt hash;
+            // the usernames table itself takes no writes from the apps (migration 20261210001800)
             const deviceId = await ensureDeviceId();
-            const reg = await supabaseRequest("usernames", "POST", { username, device_id: deviceId, date_of_birth: dateOfBirth || null });
-            if (reg.statusCode === 409) return { ok: false, error: "That username was just taken. Try another." };
-            if (reg.statusCode !== 201) return { ok: false, error: "Couldn't create the account. Try again in a moment." };
-            const pw = await callAdminRpc("set_own_login_password", { input_username: username, new_password: password, input_device_id: deviceId });
-            if (!pw.success || pw.result !== true) return { ok: false, error: "Your username is saved, but the password wasn't. Sign in to set it." };
+            const reg = await callAdminRpc("r2_register", { input_username: username, input_password: password, input_device_id: deviceId, input_date_of_birth: dateOfBirth || null });
+            if (!reg.success) return { ok: false, error: "Couldn't create the account. Try again in a moment." };
+            const res = reg.result || {};
+            if (res.success !== true) return { ok: false, error: res.error || "Couldn't create the account. Try again in a moment." };
             return r2StartSession(username, password);
         } catch (err) {
             console.error("[account] sign-up failed:", err.message || err);
