@@ -281,12 +281,20 @@ public class MainActivity extends ComponentActivity {
             Uri target = result == Activity.RESULT_OK && data != null ? data.getData() : null;
             // only a document the system's "Save as" picker just created (never this app's own files)
             if (target != null && pendingSave != null && "content".equals(target.getScheme())
-                    && DocumentsContract.isDocumentUri(this, target) && !getPackageName().equals(target.getAuthority())) {
+                    && DocumentsContract.isDocumentUri(this, target) && !isOwnAuthority(target.getAuthority())) {
                 try (OutputStream o = getContentResolver().openOutputStream(target, "wt")) { if (o != null) { o.write(pendingSave); ok = true; } } catch (Exception ignored) { }
             }
             pendingSave = null;
             answer(saveReply, saveId, ok); saveReply = null;
         }
+    }
+
+    // any provider of this app (androidx adds some: <package>.androidx-startup, …) is never a place to save to
+    private boolean isOwnAuthority(String authority) {
+        if (authority == null) return true;
+        String pkg = getPackageName();
+        for (String a : authority.split(";")) if (a.equals(pkg) || a.startsWith(pkg + ".")) return true;
+        return false;
     }
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
