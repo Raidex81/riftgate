@@ -3,6 +3,9 @@
 import { HISTORY } from "./changelog-history.js";
 
 export const CURRENT_NOTES = {
+    "2.0.20": [
+        "Security: Riftgate now runs on Electron 45.8.2, with every security fix in it (Chromium security releases of 15 to 18 December)"
+    ],
     "2.0.18": [
         "Changed: in Applications, each app shows a line on what it's for, and the apps for your computer have covers with their own logo"
     ],
