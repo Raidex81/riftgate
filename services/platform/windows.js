@@ -468,6 +468,25 @@ function startInstallWatcher(getGamesFilePath, onDetected, onFoldersChanged) {
     return { checkNow: run };
 }
 
+// Launchers that moved to a new folder when their maker replaced them. Epic's
+// rebuilt launcher (December 2026) uninstalls the old one from Program Files
+// and installs itself per user, in %LOCALAPPDATA%\Epic Games\Launcher; anyone
+// who goes back to the old launcher moves it the other way. Matched by the
+// executable's name only, and only ever to a file that exists.
+function knownLauncherHomes(exeName) {
+    const local = process.env.LOCALAPPDATA || path.join(require("os").homedir(), "AppData", "Local");
+    const pf = process.env.ProgramFiles || "C:\\Program Files";
+    const pf86 = process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)";
+    const legacy = (root) => [
+        path.join(root, "Epic Games", "Launcher", "Portal", "Binaries", "Win64", "EpicGamesLauncher.exe"),
+        path.join(root, "Epic Games", "Launcher", "Portal", "Binaries", "Win32", "EpicGamesLauncher.exe")
+    ];
+    const homes = {
+        "epicgameslauncher.exe": [path.join(local, "Epic Games", "Launcher", "EpicGamesLauncher.exe"), ...legacy(pf), ...legacy(pf86)]
+    };
+    return homes[String(exeName).toLowerCase()] || [];
+}
+
 // Many Electron-based apps (Discord, Slack, VS Code, and others) use a
 // versioned-folder auto-update scheme: <parent>\app-X.Y.Z\<AppName>.exe.
 // When the app updates itself, it creates a new version folder and the
@@ -477,6 +496,10 @@ function startInstallWatcher(getGamesFilePath, onDetected, onFoldersChanged) {
 // giving up, so an update doesn't get mistaken for an uninstall.
 function findRelocatedApp(originalPath) {
     try {
+        const moved = knownLauncherHomes(path.win32.basename(originalPath))
+            .find((p) => p.toLowerCase() !== String(originalPath).toLowerCase() && fs.existsSync(p));
+        if (moved) return moved;
+
         const dir = path.dirname(originalPath);
         const exeName = path.basename(originalPath);
         const dirName = path.basename(dir);

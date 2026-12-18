@@ -3,6 +3,9 @@
 import { HISTORY } from "./changelog-history.js";
 
 export const CURRENT_NOTES = {
+    "2.0.21": [
+        "Fixed: after Epic's new launcher replaced the old one, Riftgate said the Epic Games Launcher can't be found. It now finds the new launcher by itself (and the old one, if you go back to it)"
+    ],
     "2.0.20": [
         "Security: Riftgate now runs on Electron 45.8.2, with every security fix in it (Chromium security releases of 15 to 18 December)"
     ],
