@@ -219,7 +219,7 @@ const LISTENABLE_CHANNELS = new Set([
     "dropzone-file-detected",
     "fullscreen-changed",
     "maximize-changed",
-    "new-install-detected", "r2-missing-detected", "r2-farewell", "r2-alerts-changed", "r2-alert-open", "r2-friends-changed", "r2-import-progress", "r2-suggestions-new",
+    "new-install-detected", "r2-missing-detected", "r2-farewell", "r2-close-ask", "r2-alerts-changed", "r2-alert-open", "r2-friends-changed", "r2-import-progress", "r2-suggestions-new",
     "update-available",
     "update-download-progress",
     "update-downloaded",
@@ -229,7 +229,7 @@ const LISTENABLE_CHANNELS = new Set([
 
 // Renderer -> main, fire-and-forget.
 const SENDABLE_CHANNELS = new Set([
-    "renderer-ready-for-updates", "r2-farewell-done"
+    "renderer-ready-for-updates", "r2-farewell-done", "r2-close-choice"
 ]);
 
 // When a source failed during a call, or the answer is a saved copy, the

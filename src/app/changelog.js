@@ -3,6 +3,9 @@
 import { HISTORY } from "./changelog-history.js";
 
 export const CURRENT_NOTES = {
+    "2.0.23": [
+        "Changed: closing the window with \"Run in the background\" on asks in Riftgate's own style, without the Windows dialog and its sound: keep Riftgate in the background (Enter) or close it completely, or Esc to stay"
+    ],
     "2.0.22": [
         "Security: the updater no longer uses a version of a helper library with a known flaw, and the web and Android versions only talk to the exact map servers Riftgate uses"
     ],

@@ -32,6 +32,8 @@ export const ICONS = {
     seen: '<path d="M12 2.5 20 8l-3 11.5H7L4 8z"/><path d="m8.3 11.3 2.6 2.6 4.8-5"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     external: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+    power: '<path d="M12 3v8.5"/><path d="M7.3 6.3a7.6 7.6 0 1 0 9.4 0"/>',
+    tray: '<path d="M3.5 13.5 6.2 5h11.6l2.7 8.5V19.5h-17z"/><path d="M3.5 13.5h5.2l1.3 2.4h4l1.3-2.4h5.2"/><path d="M12 7.5v4.8M9.8 10.2 12 12.4l2.2-2.2"/>',
     rift: '<path d="M12 2.5 14.5 9 21.5 12 14.5 15 12 21.5 9.5 15 2.5 12 9.5 9z"/><circle cx="12" cy="12" r="2"/>',
     dice: '<path d="M12 2.5 20.5 7.5v9L12 21.5l-8.5-5v-9z"/><path d="M3.5 7.5 12 12.5l8.5-5M12 12.5v9"/><circle cx="12" cy="7.2" r=".9" fill="currentColor"/><circle cx="7.6" cy="13.5" r=".9" fill="currentColor"/><circle cx="16.4" cy="13.5" r=".9" fill="currentColor"/>',
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',

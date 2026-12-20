@@ -57,6 +57,7 @@ import { noteAnswer } from "./sources.js";
 import { mountSourcesBanner } from "../components/sources-banner.js";
 import { openAddShow } from "../components/add-show.js";
 import { listenForFarewell } from "../components/farewell.js";
+import { listenForCloseAsk } from "../components/close-ask.js";
 
 setDetailOpener(openDetail);
 
@@ -370,6 +371,7 @@ on("r2-alert-open", (d) => { if (d && typeof d.view === "string" && /^[a-z]+$/.t
 (async function start() {
     buildTitlebar();
     listenForFarewell(); // the closing sound when Riftgate quits for good
+    listenForCloseAsk(); // the X with "run in the background" on: keep running or close?
     await theme.start(); // journal + your themes, applied before anything paints
     await i18n.start(); // your language, before anything is drawn
     applyLook(); // card size and type colours

@@ -1638,23 +1638,7 @@ async function createWindow() {
         }
 
         event.preventDefault();
-
-        const choice = dialog.showMessageBoxSync(win, {
-            type: "question",
-            buttons: ["Minimize to Background", "Close Completely", "Cancel"],
-            defaultId: 0,
-            cancelId: 2,
-            title: "Close Riftgate",
-            message: "Keep Riftgate running in the background, or close it completely?"
-        });
-
-        if (choice === 0) {
-            win.hide();
-        } else if (choice === 1) {
-            isQuitting = true;
-            app.quit();
-        }
-        // choice === 2 (Cancel): do nothing, stay open
+        askHowToClose();
     });
 
     // The tray icon is always present while Riftgate is running, so there's
@@ -1788,6 +1772,48 @@ ipcMain.handle("window-maximize-toggle", async () => {
         win.maximize();
     }
     return win.isMaximized();
+});
+
+// Closing the window with "run in background" on: Riftgate asks in its own
+// window (src/components/close-ask.js), silently and in its own style, instead
+// of a Windows dialog with its system sound. The window answers "shown" at
+// once, then "background", "quit" or "cancel". If it can't answer (crashed or
+// frozen), the plain Windows question is the fallback, so the window can
+// always be closed.
+let closeAsk = null; // { timer } while the question is on screen
+function closeChoice(choice) {
+    if (!win || win.isDestroyed()) return;
+    if (choice === "background") win.hide();
+    else if (choice === "quit") { isQuitting = true; app.quit(); }
+    // "cancel": stay open
+}
+function askNatively() {
+    const choice = dialog.showMessageBoxSync(win, {
+        type: "question",
+        buttons: ["Minimize to Background", "Close Completely", "Cancel"],
+        defaultId: 0,
+        cancelId: 2,
+        title: "Close Riftgate",
+        message: "Keep Riftgate running in the background, or close it completely?"
+    });
+    closeChoice(["background", "quit", "cancel"][choice] || "cancel");
+}
+function askHowToClose() {
+    if (!win || win.isDestroyed()) return;
+    if (closeAsk) { win.show(); win.focus(); return; } // already asking
+    if (win.webContents.isCrashed() || win.webContents.isLoading()) { askNatively(); return; }
+    if (win.isMinimized()) win.restore();
+    win.show(); win.focus();
+    closeAsk = { timer: setTimeout(() => { closeAsk = null; askNatively(); }, 1500) };
+    win.webContents.send("r2-close-ask");
+}
+ipcMain.on("r2-close-choice", (_event, choice) => {
+    if (!closeAsk) return;
+    if (choice === "shown") { clearTimeout(closeAsk.timer); closeAsk.timer = null; return; }
+    if (!["background", "quit", "cancel"].includes(choice)) return;
+    clearTimeout(closeAsk.timer);
+    closeAsk = null;
+    closeChoice(choice);
 });
 
 ipcMain.handle("window-close", async () => {
