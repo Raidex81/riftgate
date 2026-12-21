@@ -22,7 +22,8 @@ const REASON = {
     down: "is having trouble right now",
     resting: "isn't answering right now",
     quota: "has reached its limit for now",
-    error: "isn't answering right now"
+    error: "isn't answering right now",
+    blocked: "is blocked on this network (by your internet provider or a filter)"
 };
 
 export function shortAgo(ts) {

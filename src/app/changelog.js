@@ -4,6 +4,9 @@ import { HISTORY } from "./changelog-history.js";
 
 export const CURRENT_NOTES = {
     "2.0.23": [
+        "Fixed: free classics come from Project Gutenberg's own catalogue, which answers quickly, instead of a copy of it that was often down (it's still asked if Gutenberg can't answer)",
+        "Fixed: this season's anime comes from AniList, which answers quickly; MyAnimeList (Jikan) is only asked when AniList can't",
+        "Fixed: where Open Library can't be reached (it's blocked by internet providers in Portugal), books, manga and comics come from Apple Books instead, and Settings → Sources says the site is blocked on your network rather than \"not answering\". Covers for your own eBooks use Apple Books too, so Google Books (which kept running out of free requests) isn't asked any more",
         "New: \"Get it free\" opens Steam and Epic Games Store games in Steam or the Epic Games Launcher when you have it installed, so they go straight to your account there. Other stores, or a launcher you don't have, open in the browser as before, and \"Open in browser\" is always there too",
         "New: smoother, more modern motion: pages glide in from the way you went, a card's cover grows into its details and flies back when you close them, rows settle in card by card, and buttons, cards and dialogs move with a soft spring. With \"reduce motion\" on in Windows everything simply appears",
         "New: under every row, a constellation with one star per item: the stars you can see light up, hover one to preview it, click to jump to it, drag to scrub through the row, or scroll the wheel over it. Rows lean as they move and bend away at the edges",

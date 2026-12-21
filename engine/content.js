@@ -11,6 +11,7 @@
 // the interface only asks when a row is on screen.
 "use strict";
 const { httpsGetJsonPlain } = require("../services/http");
+const anilist = require("../services/anilist");
 const data = require("./core/data");
 const providers = require("./providers");
 
@@ -64,10 +65,19 @@ async function steamNews(appid) {
     });
 }
 
-// ---- This season's anime (Jikan, MyAnimeList) -----------------------------------
+// ---- This season's anime (AniList first, Jikan / MyAnimeList as backup) --------------
+// AniList answers quickly and reliably; Jikan, an unofficial MyAnimeList
+// service, is often slow, so it's only asked when AniList can't answer.
 const JST_DAYS = { Mondays: 1, Tuesdays: 2, Wednesdays: 3, Thursdays: 4, Fridays: 5, Saturdays: 6, Sundays: 0 };
 async function animeSeason() {
     return kept(ANIME_FILE, "now", ANIME_TTL, async () => {
+        try {
+            const shows = await anilist.seasonNow();
+            const seen = new Set();
+            return shows.filter((a) => !seen.has(a.malId) && seen.add(a.malId)).sort((x, y) => y.members - x.members);
+        } catch (err) {
+            console.warn("[anime] AniList didn't answer, trying Jikan:", err.message || err);
+        }
         const out = [];
         for (let page = 1; page <= 2; page++) {
             const r = await httpsGetJsonPlain(`https://api.jikan.moe/v4/seasons/now?sfw=true&limit=25&page=${page}`, 15000);
@@ -85,7 +95,8 @@ async function animeSeason() {
                     broadcast: b.day in JST_DAYS && /^\d{2}:\d{2}$/.test(b.time || "") ? { day: JST_DAYS[b.day], time: b.time } : null,
                     genres: (a.genres || []).map((g) => g.name).filter(Boolean),
                     studios: (a.studios || []).map((s) => s.name).filter(Boolean),
-                    trailer: (a.trailer && a.trailer.youtube_id) || null
+                    trailer: (a.trailer && a.trailer.youtube_id) || null,
+                    source: "MyAnimeList"
                 });
             }
             if (!(r && r.pagination && r.pagination.has_next_page)) break;

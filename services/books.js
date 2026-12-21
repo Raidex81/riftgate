@@ -5,6 +5,31 @@
 // map their raw responses into Riftgate's book shape.
 const { fetchWithRetry } = require("./http");
 const { textContainsMatureKeyword } = require("./content-filters");
+const gutenberg = require("./gutenberg");
+const apple = require("./applebooks");
+
+// When Open Library can't be reached (down, or blocked on the person's
+// network: Portuguese internet providers block openlibrary.org by court
+// order), the same lists come from Apple Books' search instead. Riftgate
+// never goes around a block; it asks a different, allowed source.
+function appleFilter(book, excludeKeyword, requireKeywords, minYear) {
+    const text = `${book.title} ${(book.subjects || []).join(" ")}`.toLowerCase();
+    if (excludeKeyword && text.includes(String(excludeKeyword).toLowerCase())) return false;
+    if (typeof requireKeywords === "function") {
+        // manga: Apple files it under its own "Manga" genre
+        if (!(book.subjects || []).some((g) => /manga/i.test(g))) return false;
+    } else if (Array.isArray(requireKeywords) && requireKeywords.length) {
+        if (!requireKeywords.some((k) => text.includes(String(k).toLowerCase()))) return false;
+    }
+    if (minYear && book._year && book._year < minYear) return false;
+    return true;
+}
+async function appleList(query, sort, count, excludeKeyword, requireKeywords, minYear) {
+    const found = await apple.search(query, 200);
+    return apple.sortLike(found, sort)
+        .filter((b) => b.cover && appleFilter(b, excludeKeyword, requireKeywords, minYear))
+        .slice(0, count).map(apple.clean);
+}
 
 // --- Project Gutenberg (via Gutendex) --------------------------------
 // Gutendex is Gutenberg's own public, no-auth-required JSON API, and
@@ -17,7 +42,7 @@ async function fetchGutenbergPages(pages) {
     let lastError = null;
     for (let page = 1; page <= pages; page++) {
         try {
-            const data = await fetchWithRetry(`https://gutendex.com/books/?sort=popular&page=${page}`, 10000);
+            const data = await gutenberg.books({ sort: "popular", page }); // Gutenberg's own catalogue, Gutendex as backup
             if (data && Array.isArray(data.results)) {
                 allBooks.push(...data.results);
             }
@@ -58,7 +83,7 @@ function mapGutenbergBook(b) {
         author: (b.authors && b.authors[0] && b.authors[0].name) || "Unknown",
         cover: coverUrl,
         downloadUrl: epubUrl,
-        downloadCount: b.download_count || 0,
+        downloadCount: typeof b.download_count === "number" ? b.download_count : null, // Gutenberg's own feed has no counts
         summary: summaryText,
         source: "Project Gutenberg",
         language: (b.languages && b.languages[0]) || null,
@@ -189,10 +214,18 @@ async function fetchOpenLibraryBooksPage(query, sort, page, pageSize) {
     pageSize = pageSize || 40;
     const sortParam = sort ? `&sort=${sort}` : "";
     const offset = (Math.max(1, page) - 1) * pageSize;
-    const data = await fetchWithRetry(
-        `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}${sortParam}&limit=${pageSize}&offset=${offset}&fields=key,title,author_name,cover_i,first_publish_year,cover_edition_key,ebook_access,subject,ratings_average,ratings_count`,
-        10000
-    );
+    let data;
+    try {
+        data = await fetchWithRetry(
+            `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}${sortParam}&limit=${pageSize}&offset=${offset}&fields=key,title,author_name,cover_i,first_publish_year,cover_edition_key,ebook_access,subject,ratings_average,ratings_count`,
+            10000
+        );
+    } catch (err) {
+        // Open Library unreachable: Apple Books (one answer of up to 200, paged here)
+        const all = await appleList(query, sort, 200);
+        const items = all.slice(offset, offset + pageSize);
+        return { items, totalResults: all.length, totalPages: Math.max(1, Math.ceil(all.length / pageSize)) };
+    }
     const docs = (data && Array.isArray(data.docs)) ? data.docs : [];
     const items = docs.filter((d) => d.title).map(mapOpenLibraryBook);
     const totalResults = (data && typeof data.numFound === "number") ? data.numFound : null;
@@ -233,10 +266,15 @@ async function fetchOpenLibraryNewReleasesPage(page, pageSize) {
 
 async function fetchOpenLibraryBooks(query, sort) {
     const sortParam = sort ? `&sort=${sort}` : "";
-    const data = await fetchWithRetry(
-        `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}${sortParam}&limit=40&fields=key,title,author_name,cover_i,first_publish_year,cover_edition_key,ebook_access,subject,ratings_average,ratings_count`,
-        10000
-    );
+    let data;
+    try {
+        data = await fetchWithRetry(
+            `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}${sortParam}&limit=40&fields=key,title,author_name,cover_i,first_publish_year,cover_edition_key,ebook_access,subject,ratings_average,ratings_count`,
+            10000
+        );
+    } catch (err) {
+        return appleList(query, sort, 40); // Open Library unreachable: Apple Books
+    }
     const docs = (data && Array.isArray(data.docs)) ? data.docs : [];
     return docs.filter((d) => d.title).map(mapOpenLibraryBook);
 }
@@ -270,7 +308,10 @@ async function fetchOpenLibraryBooksWithCovers(query, sort, desiredCount, exclud
                 10000
             );
         } catch (err) {
-            break; // keep whatever was already gathered rather than failing the whole list over one bad page
+            // Open Library unreachable from the start: the list comes from Apple Books;
+            // a later page failing keeps whatever was already gathered
+            if (page === 0) return appleList(query, sort, desiredCount, excludeKeyword, requireKeywords, minYear);
+            break;
         }
 
         const docs = (data && Array.isArray(data.docs)) ? data.docs : [];
@@ -304,6 +345,8 @@ async function fetchOpenLibraryBooksWithCovers(query, sort, desiredCount, exclud
 }
 
 module.exports = {
+    appleList,
+    setStoreCountry: apple.setCountry,
     fetchGutenbergPages,
     mapGutenbergBook,
     openLibraryDocMentions,

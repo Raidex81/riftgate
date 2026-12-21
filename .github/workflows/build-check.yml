@@ -65,6 +65,8 @@ jobs:
         run: node tests/relocated-apps.test.js
       - name: Free games open in Steam / the Epic launcher
         run: node tests/store-links.test.js
+      - name: Gutenberg, AniList and Apple Books stand in for failing sources
+        run: node tests/sources-fallbacks.test.js
       - name: New suggestions for admins
         run: node tests/suggestions.test.js
       - name: Languages (the translator and the Portuguese file)

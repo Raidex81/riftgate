@@ -256,7 +256,7 @@ export function airsLocally(b, now = Date.now()) {
     return { at, day: d.toLocaleDateString(locale(), { weekday: "long" }), time: d.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }) };
 }
 
-// This season's anime (Jikan / MyAnimeList)
+// This season's anime (AniList, or Jikan / MyAnimeList as backup)
 export function fromSeasonAnime(a) {
     const airs = a.airing ? airsLocally(a.broadcast) : null;
     return {
@@ -271,7 +271,7 @@ export function fromSeasonAnime(a) {
         genres: Array.isArray(a.genres) ? a.genres : [],
         airs,
         url: a.url || null,
-        source: "MyAnimeList",
+        source: a.source || "MyAnimeList",
         raw: a
     };
 }

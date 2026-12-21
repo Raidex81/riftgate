@@ -309,6 +309,8 @@ const {
 const tvmaze = require("./services/tvmaze");
 const github = require("./services/github");
 const booksApi = require("./services/books");
+const gutenbergApi = require("./services/gutenberg");
+const appleBooks = require("./services/applebooks");
 const { textContainsMatureKeyword } = require("./services/content-filters");
 const steam = require("./services/steam");
 // (cinemas: engine/cinemas.js)
@@ -4197,10 +4199,10 @@ async function fetchComicsPopularPage(page) { return fetchGenreSubsectionPage("s
 async function fetchComicsBestSellerPage(page) { return fetchGenreSubsectionPage("subject:comics", "editions", page, COMICS_FILTER); }
 async function fetchComicsNewReleasesPage(page) { return fetchGenreSubsectionPage("subject:comics", "new", page, COMICS_FILTER); }
 
-// Free classics (Project Gutenberg, most downloaded first), one Gutendex
-// page (32 books) at a time, for "See all".
+// Free classics (Project Gutenberg, most downloaded first), one page at a
+// time, for "See all": Gutenberg's own catalogue, Gutendex as backup.
 async function fetchClassicsPage(page) {
-    const data = await fetchWithRetry(`https://gutendex.com/books/?sort=popular&page=${page}`, 12000);
+    const data = await gutenbergApi.books({ sort: "popular", page });
     const results = (data && Array.isArray(data.results)) ? data.results : [];
     const items = results.filter((b) => b.formats && b.formats["application/epub+zip"]).map(booksApi.mapGutenbergBook);
     const total = data && typeof data.count === "number" ? data.count : null;
@@ -6198,19 +6200,13 @@ async function findOnlineBookCoverUrl(title, author) {
         console.error("[ebook-cover] Open Library lookup failed:", err.message || err);
     }
 
+    // the backup: Apple Books (no key, no shared quota; Google Books' free
+    // quota ran out for everyone, so it isn't asked any more)
     try {
-        let q = `intitle:${cleanTitle}`;
-        if (cleanAuthor) q += ` inauthor:${cleanAuthor}`;
-        const data = await fetchWithRetry(`https://www.googleapis.com/books/v1/volumes?${new URLSearchParams({ q, maxResults: "5", printType: "books" }).toString()}`, 10000, 2);
-        const item = data && Array.isArray(data.items)
-            ? data.items.find((i) => i && i.volumeInfo && i.volumeInfo.imageLinks && (i.volumeInfo.imageLinks.thumbnail || i.volumeInfo.imageLinks.smallThumbnail))
-            : null;
-        if (item) {
-            const links = item.volumeInfo.imageLinks;
-            return String(links.thumbnail || links.smallThumbnail).replace(/^http:/, "https:").replace(/&edge=curl/, "");
-        }
+        const cover = await appleBooks.coverFor(cleanTitle, cleanAuthor);
+        if (cover) return cover;
     } catch (err) {
-        console.error("[ebook-cover] Google Books lookup failed:", err.message || err);
+        console.error("[ebook-cover] Apple Books lookup failed:", err.message || err);
     }
 
     return null;
@@ -6607,13 +6603,12 @@ ipcMain.handle("get-cached-openlibrary-new-releases", async () => loadDataCache(
 ipcMain.handle("search-gutenberg-filtered", async (event, filters) => {
     try {
         const { query, language, topic } = filters || {};
-        const params = new URLSearchParams();
-        if (query && query.trim()) params.set("search", query.trim());
-        if (language && language !== "all") params.set("languages", language);
-        if (topic && topic !== "all") params.set("topic", topic);
-        params.set("sort", "popular");
-
-        const data = await fetchWithRetry(`https://gutendex.com/books/?${params.toString()}`, 10000);
+        const data = await gutenbergApi.books({
+            search: query && query.trim() ? query.trim() : null,
+            languages: language && language !== "all" ? language : null,
+            topic: topic && topic !== "all" ? topic : null,
+            sort: "popular"
+        });
         const books = (data && Array.isArray(data.results)) ? data.results : [];
         const mapped = books
             .filter((b) => b.formats && b.formats["application/epub+zip"])
@@ -6630,10 +6625,7 @@ ipcMain.handle("search-gutenberg-books", async (event, query) => {
     if (!query || !query.trim()) return { success: true, books: [] };
 
     try {
-        const data = await fetchWithRetry(
-            `https://gutendex.com/books/?search=${encodeURIComponent(query.trim())}`,
-            10000
-        );
+        const data = await gutenbergApi.books({ search: query.trim() });
         const results = (data && Array.isArray(data.results)) ? data.results : [];
         const mapped = results
             .filter((b) => b.formats && b.formats["application/epub+zip"])
@@ -6897,11 +6889,18 @@ ipcMain.handle("search-genre-books", async (event, { term, kind } = {}) => {
     try {
         const isManga = kind === "manga";
         const subjectFilter = isManga ? "subject:manga" : "subject:comics";
-        const data = await fetchWithRetry(
+        let data;
+        try {
+            data = await fetchWithRetry(
             `https://openlibrary.org/search.json?q=${encodeURIComponent(`${subjectFilter} ${term.trim()}`)}&limit=60&fields=key,title,author_name,cover_i,first_publish_year,cover_edition_key,ebook_access,subject`,
             10000
         );
+        } catch (err) {
+            // Open Library unreachable: the same search on Apple Books, kept to the genre
+            data = { __apple: await booksApi.appleList(`${subjectFilter} ${term.trim()}`, null, 60, isManga ? null : "manga", isManga ? () => true : ["comic", "graphic novel"], null) };
+        }
         const docs = (data && Array.isArray(data.docs)) ? data.docs : [];
+        if (data && data.__apple) return { success: true, books: data.__apple };
         // Same work-level-aggregation guard as the default lists above
         // (see booksApi.openLibraryYearIsPlausible) — without it, searching Manga
         // or Comics could still surface a classic work whose only real
@@ -8469,6 +8468,7 @@ app.on("second-instance", () => {
 });
 
 app.whenReady().then(async () => {
+    try { booksApi.setStoreCountry(app.getLocaleCountryCode()); } catch (e) { /* Apple Books links: the US store */ }
     // Windows shows notifications under the app's id (the installer's shortcut carries the same one).
     // Running from the project folder (npm start) uses its own id, so Windows never ties the
     // installed Riftgate's taskbar icon to Electron's.

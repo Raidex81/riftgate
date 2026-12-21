@@ -29,9 +29,8 @@ const PROVIDERS = [
     { id: "rawg", label: "RAWG", what: "upcoming games", hosts: [/(^|\.)rawg\.io$/] },
     { id: "steamgriddb", label: "SteamGridDB", what: "covers", hosts: [/(^|\.)steamgriddb\.com$/] },
     { id: "youtube", label: "YouTube", what: "trailers", hosts: [] }, // only through the media proxy
-    // a backup only (an eBook's cover when Open Library has none), and its free
-    // quota runs out often: when it fails nothing is missing, so it never says so
-    { id: "googlebooks", label: "Google Books", what: "book covers", hosts: [/^www\.googleapis\.com$/], quiet: true },
+    // the backup for books and covers when Open Library can't be reached (no key needed)
+    { id: "applebooks", label: "Apple Books", what: "books and covers when Open Library can't be reached", hosts: [/^itunes\.apple\.com$/] },
     { id: "steam", label: "Steam", what: "games, deals, playtime and news", hosts: [/^store\.steampowered\.com$/, /^api\.steampowered\.com$/, /^steamcommunity\.com$/] },
     { id: "steamspy", label: "SteamSpy", what: "free Steam games", hosts: [/(^|\.)steamspy\.com$/] },
     { id: "cheapshark", label: "CheapShark", what: "deals and prices", hosts: [/(^|\.)cheapshark\.com$/] },
@@ -41,9 +40,12 @@ const PROVIDERS = [
     { id: "gamerpower", label: "GamerPower", what: "giveaways", hosts: [/(^|\.)gamerpower\.com$/] },
     { id: "tvmaze", label: "TVmaze", what: "episodes", hosts: [/^api\.tvmaze\.com$/] },
     { id: "openlibrary", label: "Open Library", what: "books", hosts: [/^openlibrary\.org$/] },
-    { id: "gutenberg", label: "Project Gutenberg", what: "free classics", hosts: [/^gutendex\.com$/] },
+    // Gutenberg's own catalogue first, Gutendex (an unofficial copy of it) as backup
+    { id: "gutenberg", label: "Project Gutenberg", what: "free classics", hosts: [/^www\.gutenberg\.org$/] },
+    { id: "gutendex", label: "Gutendex", what: "free classics when Gutenberg's own catalogue can't answer", hosts: [/^gutendex\.com$/], quiet: true },
     { id: "librivox", label: "LibriVox", what: "free audiobooks", hosts: [/(^|\.)librivox\.org$/] },
-    { id: "jikan", label: "MyAnimeList (Jikan)", what: "this season's anime", hosts: [/^api\.jikan\.moe$/] },
+    { id: "anilist", label: "AniList", what: "this season's anime", hosts: [/^graphql\.anilist\.co$/] },
+    { id: "jikan", label: "MyAnimeList (Jikan)", what: "this season's anime when AniList can't answer", hosts: [/^api\.jikan\.moe$/], quiet: true },
     { id: "osm", label: "OpenStreetMap", what: "cinemas near you", hosts: [/^overpass(-api)?\./, /^nominatim\.openstreetmap\.org$/] },
     { id: "github", label: "GitHub", what: "updates and app info", hosts: [/^api\.github\.com$/] },
     { id: "riftgate", label: "Riftgate online", what: "accounts, themes and apps", hosts: [/\.supabase\.co$/] },
@@ -76,6 +78,9 @@ function reasonOf(err, status) {
     const code = err && err.code;
     if (code === "EPROVIDERCOOLING") return "resting";
     if (["ENOTFOUND", "EAI_AGAIN", "ENETUNREACH", "ENETDOWN", "EHOSTUNREACH"].includes(code)) return "offline";
+    // the site answered with a certificate that isn't its own: the network in
+    // between stands in for it (an internet provider's block page, a filter)
+    if (["SELF_SIGNED_CERT_IN_CHAIN", "DEPTH_ZERO_SELF_SIGNED_CERT", "UNABLE_TO_VERIFY_LEAF_SIGNATURE", "UNABLE_TO_GET_ISSUER_CERT_LOCALLY", "ERR_TLS_CERT_ALTNAME_INVALID", "CERT_UNTRUSTED", "CERT_HAS_EXPIRED"].includes(code)) return "blocked";
     if (code === "ETIMEDOUT" || /timed out/i.test(String(err && err.message))) return "timeout";
     return "error";
 }
