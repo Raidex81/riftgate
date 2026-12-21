@@ -8,7 +8,9 @@
 
 /* ---- Pages: only the stage moves, the rail stays put -------------------------------------- */
 :root[data-vt="page"] .stage { view-transition-name: rg-stage; }
-:root[data-vt="page"] .view { animation: none; } /* the transition does the entrance */
+/* a page or panel that came in with a transition never plays its old entrance too:
+   marked for good (not only while the transition runs), so nothing replays at the end */
+.view.vt-in, .detail.vt-in, .scrim.vt-in { animation: none; }
 ::view-transition-group(rg-stage) { animation-duration: 420ms; animation-timing-function: var(--glide); }
 ::view-transition-old(rg-stage) { animation: rg-page-out 220ms cubic-bezier(.4, 0, 1, 1) both; }
 ::view-transition-new(rg-stage) { animation: rg-page-in 520ms var(--glide) both; }
@@ -27,7 +29,6 @@
 ::view-transition-new(rg-scrim) { animation: fade 420ms var(--ease) both; }
 ::view-transition-old(rg-scrim) { animation: rg-fade-out 320ms var(--ease) both; }
 @keyframes rg-fade-out { to { opacity: 0; } }
-:root[data-vt="open"] .detail, :root[data-vt="open"] .scrim { animation: none; }
 ::view-transition-group(rg-hero) { animation-duration: 560ms; animation-timing-function: var(--spring-soft); z-index: 3; }
 ::view-transition-old(rg-hero), ::view-transition-new(rg-hero) { animation-duration: 560ms; height: 100%; object-fit: cover; }
 ::view-transition-image-pair(rg-hero) { filter: drop-shadow(0 18px 40px rgba(0,0,0,.55)) drop-shadow(0 0 24px color-mix(in srgb, var(--amethyst) 45%, transparent)); }
@@ -36,7 +37,7 @@
 @keyframes rg-panel-in  { from { transform: translateX(110px); opacity: 0; } }
 @keyframes rg-panel-out { to   { transform: translateX(90px); opacity: 0; } }
 /* the panel's own sections come up just after it lands */
-:root[data-vt="open"] .detail > :not(.detail-cover):not(.detail-close) { animation: rg-rise 380ms var(--glide) both; animation-delay: 80ms; }
+.detail.vt-in > :not(.detail-cover):not(.detail-close) { animation: rg-rise 380ms var(--glide) both; animation-delay: 80ms; }
 @keyframes rg-rise { from { opacity: 0; transform: translateY(18px); } }
 /* without View Transitions (search, Surprise me…): a springier slide */
 .detail { animation: rg-panel-in 460ms var(--glide); }
@@ -67,6 +68,6 @@
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
     .card.rg-enter, .detail, .wn-box, .close-ask-box, .interests-box,
-    :root[data-vt="open"] .detail > * { animation: none !important; }
+    .detail.vt-in > * { animation: none !important; }
     .card, .card:hover, .card:active, .btn:hover, .btn:active, .icon-btn:active { transform: none; }
 }

@@ -50,6 +50,7 @@ export function openFrom(card, open, posterSelector = ".detail .detail-poster .c
     transition("open", () => {
         heroFrom.style.viewTransitionName = "";
         open();
+        document.querySelectorAll(".detail, .scrim").forEach((el) => el.classList.add("vt-in"));
         const to = document.querySelector(posterSelector);
         if (to) to.style.viewTransitionName = NAME;
     })?.finished.finally(() => {

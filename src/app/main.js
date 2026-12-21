@@ -275,6 +275,7 @@ async function route() {
     };
     const order = (id) => ALL.findIndex((x) => x.id === id);
     const t = prev && prev !== v.id ? pageChange(order(v.id) < order(prev) ? -1 : 1, swap) : (swap(), null);
+    if (t) root.classList.add("vt-in"); // the glide is its entrance; no second fade-in when it ends
     if (t) await t.updateCallbackDone.catch(() => { if (!root.isConnected) swap(); });
     try {
         cleanup = (await v.view.render(root, { sub })) || null;
