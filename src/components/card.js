@@ -87,7 +87,7 @@ export function card(item, opts) {
         type: "button",
         class: [opts.wide ? "wide" : "", opts.featured ? "is-featured" : ""].filter(Boolean).join(" ") || undefined,
         "aria-label": `${item.title}${item.sub ? ", " + item.sub : ""}`,
-        onclick: () => openDetail(item)
+        onclick: (e) => openDetail(item, e.currentTarget)
     });
     el._item = item;
     el.dataset.type = item.kind === "episode" ? "series" : (item.type || "game");

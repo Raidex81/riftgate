@@ -58,6 +58,7 @@ import { mountSourcesBanner } from "../components/sources-banner.js";
 import { openAddShow } from "../components/add-show.js";
 import { listenForFarewell } from "../components/farewell.js";
 import { listenForCloseAsk } from "../components/close-ask.js";
+import { pageChange, watchCards } from "./motion.js";
 
 setDetailOpener(openDetail);
 
@@ -88,6 +89,7 @@ const SETTINGS = { id: "settings", label: "Settings", icon: "settings", view: se
 const ALL = [...VIEWS, SETTINGS];
 
 const stage = document.getElementById("stage");
+watchCards(stage); // rows arrive card by card (motion.js)
 // Wide and ultrawide screens: the page keeps a comfortable width (--view-max,
 // layout.css), centred; --bleed is how far the stage reaches past it each side.
 {
@@ -256,17 +258,24 @@ async function route() {
     const [id, sub] = (location.hash || "#nexus").slice(1).split("/");
     const v = ALL.find((x) => x.id === id) || VIEWS[0];
     if (current === v.id && !sub) return;
+    const prev = current;
     current = v.id;
     closeDetail();
     navButtons.forEach((b) => b.removeAttribute("aria-current"));
     navButtons.get(v.id)?.setAttribute("aria-current", "page");
     moveNode(v.id);
     factsFollow(v.id);
-    if (cleanup) { try { cleanup(); } catch (e) { /* */ } cleanup = null; }
-    clear(stage);
-    stage.scrollTop = 0;
+    // the new page glides in from the way you went in the rail (motion.js)
     const root = h("div.view", { dataset: { view: v.id } });
-    stage.appendChild(root);
+    const swap = () => {
+        if (cleanup) { try { cleanup(); } catch (e) { /* */ } cleanup = null; }
+        clear(stage);
+        stage.scrollTop = 0;
+        stage.appendChild(root);
+    };
+    const order = (id) => ALL.findIndex((x) => x.id === id);
+    const t = prev && prev !== v.id ? pageChange(order(v.id) < order(prev) ? -1 : 1, swap) : (swap(), null);
+    if (t) await t.updateCallbackDone.catch(() => { if (!root.isConnected) swap(); });
     try {
         cleanup = (await v.view.render(root, { sub })) || null;
         if (sub) history.replaceState(null, "", `#${v.id}`);
