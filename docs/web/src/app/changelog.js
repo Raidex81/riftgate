@@ -3,6 +3,9 @@
 import { HISTORY } from "./changelog-history.js";
 
 export const CURRENT_NOTES = {
+    "2.0.22": [
+        "Security: the updater no longer uses a version of a helper library with a known flaw, and the web and Android versions only talk to the exact map servers Riftgate uses"
+    ],
     "2.0.21": [
         "Fixed: after Epic's new launcher replaced the old one, Riftgate said the Epic Games Launcher can't be found. It now finds the new launcher by itself (and the old one, if you go back to it)"
     ],
