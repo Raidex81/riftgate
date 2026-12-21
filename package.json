@@ -1,6 +1,6 @@
 {
   "name": "riftgate",
-  "version": "2.0.21",
+  "version": "2.0.22",
   "description": "Riftgate - all your worlds, one gateway: games, films, series, anime, books, free games and deals in one desktop app.",
   "main": "main.js",
   "scripts": {
@@ -141,5 +141,10 @@
       "sign": false
     }
   },
-  "productName": "Riftgate"
+  "productName": "Riftgate",
+  "overrides": {
+    "electron-updater": {
+      "semver": "^7.8.6"
+    }
+  }
 }

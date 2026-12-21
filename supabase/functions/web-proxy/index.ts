@@ -32,7 +32,7 @@ const HOSTS: RegExp[] = [
   /^store\.steampowered\.com$/, /^api\.steampowered\.com$/, /^steamcommunity\.com$/, /(^|\.)steamspy\.com$/, /(^|\.)cheapshark\.com$/,
   /^store-site-backend-static(-ipv4)?\.ak\.epicgames\.com$/, /^graphql\.epicgames\.com$/, /^store\.epicgames\.com$/,
   /^(www|catalog|embed|api)\.gog\.com$/, /^itch\.io$/, /(^|\.)gamerpower\.com$/, /^api\.tvmaze\.com$/, /^openlibrary\.org$/, /^covers\.openlibrary\.org$/,
-  /^gutendex\.com$/, /(^|\.)librivox\.org$/, /^api\.jikan\.moe$/, /^overpass(-api)?\.[a-z0-9.-]+$/, /^nominatim\.openstreetmap\.org$/,
+  /^gutendex\.com$/, /(^|\.)librivox\.org$/, /^api\.jikan\.moe$/, /^(overpass-api\.de|overpass\.private\.coffee|overpass\.kumi\.systems)$/, /^nominatim\.openstreetmap\.org$/,
   /^api\.github\.com$/, /\.wikipedia\.org$/, /^ipapi\.co$/, /^open\.er-api\.com$/, /^catalog\.gamepass\.com$/, /^displaycatalog\.mp\.microsoft\.com$/,
   /^(api\.)?awakening\.wiki$/, /^www\.youtube\.com$/, /^query\.wikidata\.org$/, /^data\.nexusmods\.com$/, /^raw\.githubusercontent\.com$/,
 ];
@@ -54,7 +54,15 @@ function cors(origin: string | null): Record<string, string> {
     "Access-Control-Max-Age": "86400",
   };
 }
-const refused = (h: Record<string, string>, why: string) => new Response(why, { status: 200, headers: { ...h, "x-rg-refused": "1", "x-rg-status": "403", "content-type": "text/plain" } });
+// An answer is data for Riftgate's page (read with fetch), never a page of its own: if someone opens a
+// proxy link directly, a source's HTML or SVG must not run as a page on this function's address.
+const SAFE: Record<string, string> = {
+  "content-security-policy": "default-src 'none'; sandbox; frame-ancestors 'none'",
+  "x-content-type-options": "nosniff",
+  "content-disposition": "attachment",
+  "referrer-policy": "no-referrer",
+};
+const refused = (h: Record<string, string>, why: string) => new Response(why, { status: 200, headers: { ...h, ...SAFE, "x-rg-refused": "1", "x-rg-status": "403", "content-type": "text/plain" } });
 
 const privateName = (n: string) => /^[\d.]+$/.test(n) || n.includes(":") || n.includes("[") || !n.includes(".") || /\.(local|internal|localhost|lan|home|corp)$/.test(n);
 type Answer = { status: number; headers: Record<string, string>; body: Uint8Array; refused?: string; type?: string };
@@ -153,7 +161,7 @@ Deno.serve(async (req) => {
         ctl.close();
       },
     });
-    return new Response(stream, { status: 200, headers: { ...h, "content-type": "application/x-ndjson", "cache-control": "no-store", "x-accel-buffering": "no" } });
+    return new Response(stream, { status: 200, headers: { ...h, ...SAFE, "content-type": "application/x-ndjson", "cache-control": "no-store", "x-accel-buffering": "no" } });
   }
 
   // ---- one request ----
@@ -164,6 +172,6 @@ Deno.serve(async (req) => {
   if (a.refused) return refused(h, a.refused);
   return new Response(a.body as BodyInit, {
     status: 200,
-    headers: { ...h, "content-type": a.type || "application/octet-stream", "x-rg-status": String(a.status), "x-rg-headers": JSON.stringify(a.headers), "cache-control": "no-store" },
+    headers: { ...h, ...SAFE, "content-type": a.type || "application/octet-stream", "x-rg-status": String(a.status), "x-rg-headers": JSON.stringify(a.headers), "cache-control": "no-store" },
   });
 });

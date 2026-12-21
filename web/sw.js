@@ -57,7 +57,8 @@ self.addEventListener("fetch", (e) => {
             const f = !name.includes("..") ? await fromStore("/userData/covers/" + name) : null;
             if (f && f.d) {
                 const ext = (name.match(/\.[a-z0-9]+$/i) || [""])[0].toLowerCase();
-                return new Response(f.d, { headers: { "Content-Type": MIME[ext] || "application/octet-stream" } });
+                // a saved picture is only ever a picture: opened on its own, an SVG can't run script on this origin
+                return new Response(f.d, { headers: { "Content-Type": MIME[ext] || "application/octet-stream", "Content-Security-Policy": "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox", "X-Content-Type-Options": "nosniff" } });
             }
             return cached(e.request);
         })());

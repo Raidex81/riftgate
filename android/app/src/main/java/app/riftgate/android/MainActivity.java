@@ -120,7 +120,7 @@ public class MainActivity extends ComponentActivity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
-                if (u.toString().startsWith(HOME)) return false;          // Riftgate itself
+                if (isHome(u)) return false;                              // Riftgate itself
                 openOutside(u);                                           // everything else: its own app or the browser
                 return true;
             }
@@ -202,6 +202,13 @@ public class MainActivity extends ComponentActivity {
             + "<a href='" + HOME + "' style='display:inline-block;padding:12px 22px;color:#fff;background:linear-gradient(90deg,#b05cff,#ff4fa3);text-decoration:none;font-weight:700'>Tentar outra vez</a></div>";
         web.loadDataWithBaseURL(HOME, html, "text/html", "utf-8", HOME);
         web.postDelayed(() -> showingError = false, 1500);
+    }
+
+    /** Riftgate's own pages only: https, exactly its host (no port, no user part), under /riftgate/web/, no "..". */
+    static boolean isHome(Uri u) {
+        String path = u.getPath();
+        return "https".equals(u.getScheme()) && "raidex81.github.io".equals(u.getHost()) && u.getPort() == -1 && u.getUserInfo() == null
+            && path != null && path.startsWith("/riftgate/web/") && !path.contains("..") && !path.contains("\\");
     }
 
     private void openOutside(Uri u) {
