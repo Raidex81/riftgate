@@ -29,7 +29,7 @@ final class Net {
         p("^store\\.steampowered\\.com$"), p("^api\\.steampowered\\.com$"), p("^steamcommunity\\.com$"), p("(^|\\.)steamspy\\.com$"), p("(^|\\.)cheapshark\\.com$"),
         p("^store-site-backend-static(-ipv4)?\\.ak\\.epicgames\\.com$"), p("^graphql\\.epicgames\\.com$"), p("^store\\.epicgames\\.com$"),
         p("^(www|catalog|embed|api)\\.gog\\.com$"), p("^itch\\.io$"), p("(^|\\.)gamerpower\\.com$"), p("^api\\.tvmaze\\.com$"), p("^openlibrary\\.org$"), p("^covers\\.openlibrary\\.org$"),
-        p("^gutendex\\.com$"), p("(^|\\.)librivox\\.org$"), p("^api\\.jikan\\.moe$"), p("^(overpass-api\\.de|overpass\\.private\\.coffee|overpass\\.kumi\\.systems)$"), p("^nominatim\\.openstreetmap\\.org$"),
+        p("^gutendex\\.com$"), p("^www\\.gutenberg\\.org$"), p("(^|\\.)librivox\\.org$"), p("^api\\.jikan\\.moe$"), p("^graphql\\.anilist\\.co$"), p("^itunes\\.apple\\.com$"), p("^(overpass-api\\.de|overpass\\.private\\.coffee|overpass\\.kumi\\.systems)$"), p("^nominatim\\.openstreetmap\\.org$"),
         p("^api\\.github\\.com$"), p("\\.wikipedia\\.org$"), p("^ipapi\\.co$"), p("^open\\.er-api\\.com$"), p("^catalog\\.gamepass\\.com$"), p("^displaycatalog\\.mp\\.microsoft\\.com$"),
         p("^(api\\.)?awakening\\.wiki$"), p("^www\\.youtube\\.com$"), p("^query\\.wikidata\\.org$"), p("^data\\.nexusmods\\.com$"), p("^raw\\.githubusercontent\\.com$")
     };

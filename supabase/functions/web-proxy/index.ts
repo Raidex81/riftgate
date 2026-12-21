@@ -32,7 +32,7 @@ const HOSTS: RegExp[] = [
   /^store\.steampowered\.com$/, /^api\.steampowered\.com$/, /^steamcommunity\.com$/, /(^|\.)steamspy\.com$/, /(^|\.)cheapshark\.com$/,
   /^store-site-backend-static(-ipv4)?\.ak\.epicgames\.com$/, /^graphql\.epicgames\.com$/, /^store\.epicgames\.com$/,
   /^(www|catalog|embed|api)\.gog\.com$/, /^itch\.io$/, /(^|\.)gamerpower\.com$/, /^api\.tvmaze\.com$/, /^openlibrary\.org$/, /^covers\.openlibrary\.org$/,
-  /^gutendex\.com$/, /(^|\.)librivox\.org$/, /^api\.jikan\.moe$/, /^(overpass-api\.de|overpass\.private\.coffee|overpass\.kumi\.systems)$/, /^nominatim\.openstreetmap\.org$/,
+  /^gutendex\.com$/, /^www\.gutenberg\.org$/, /(^|\.)librivox\.org$/, /^api\.jikan\.moe$/, /^graphql\.anilist\.co$/, /^itunes\.apple\.com$/, /^(overpass-api\.de|overpass\.private\.coffee|overpass\.kumi\.systems)$/, /^nominatim\.openstreetmap\.org$/,
   /^api\.github\.com$/, /\.wikipedia\.org$/, /^ipapi\.co$/, /^open\.er-api\.com$/, /^catalog\.gamepass\.com$/, /^displaycatalog\.mp\.microsoft\.com$/,
   /^(api\.)?awakening\.wiki$/, /^www\.youtube\.com$/, /^query\.wikidata\.org$/, /^data\.nexusmods\.com$/, /^raw\.githubusercontent\.com$/,
 ];
