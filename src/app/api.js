@@ -95,3 +95,14 @@ export function country() {
 export function openExternal(url) {
     if (url && /^https?:\/\//i.test(url)) call("open-external", url);
 }
+
+// A store page: in the store's own launcher when it's installed (Steam, the
+// Epic Games Launcher), otherwise in the browser (engine/store-links.js).
+// Answers { via: "launcher", store, page } or { via: "browser" }.
+export async function openStore(url) {
+    if (!url || !/^https?:\/\//i.test(url)) return null;
+    const r = await call("r2-open-store", url).catch(() => null);
+    if (r && (r.via === "launcher" || r.via === "browser")) return r;
+    openExternal(url); // the web version and Android have no launchers
+    return { via: "browser" };
+}

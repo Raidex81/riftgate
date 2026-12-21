@@ -4,7 +4,7 @@
 // comes). Under it, the switch that keeps the alerts coming.
 
 import { h, icon, clear, coverSrc, WEB } from "../app/dom.js";
-import { openExternal } from "../app/api.js";
+import { openExternal, openStore } from "../app/api.js";
 import * as A from "../app/alerts.js";
 import { toast } from "./toast.js";
 
@@ -27,7 +27,8 @@ export function giveawayStrip({ onOpen } = {}) {
             const btn = h(`button.btn${g.claimed ? ".claimed" : ".primary"}`, { type: "button" }, icon(g.claimed ? "check" : "gift"), g.claimed ? "Claimed" : "Claim");
             btn.onclick = async (e) => {
                 e.stopPropagation();
-                if (g.url) openExternal(g.url);
+                const r = g.url ? await openStore(g.url) : null;
+                if (r && r.via === "launcher") toast(`Opening ${g.name} in ${r.store}`);
                 if (!g.claimed) { await A.claim(g.key); g.claimed = true; btn.className = "btn claimed"; clear(btn).append(icon("check"), "Claimed"); toast(`${g.name}: claimed. No reminder for this one.`); }
             };
             track.appendChild(h("div.gw-card", { role: "listitem", tabIndex: 0, title: g.claimed ? "You claimed this one" : "Open its details",

@@ -63,6 +63,8 @@ jobs:
         run: node tests/steam-ids.test.js
       - name: Launchers that moved (Epic's new launcher)
         run: node tests/relocated-apps.test.js
+      - name: Free games open in Steam / the Epic launcher
+        run: node tests/store-links.test.js
       - name: New suggestions for admins
         run: node tests/suggestions.test.js
       - name: Languages (the translator and the Portuguese file)

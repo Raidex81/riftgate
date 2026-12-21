@@ -4843,6 +4843,7 @@ require("./engine/pictures").register(ipcMain);
 // Friends (what they play, watch and read) and votes on suggestions, on Riftgate's server
 require("./engine/social").register(ipcMain);
 require("./engine/usage").register(ipcMain);
+require("./engine/store-links").register(ipcMain); // free games open in Steam / the Epic launcher when installed
 require("./engine/achievements").register(ipcMain, { steamApi: (p, query) => mediaProxyGetJsonPlain("steam", p, query) });
 // News of your Steam games, this season's anime, free audiobooks (public sources, no key)
 require("./engine/content").register(ipcMain);

@@ -6,7 +6,7 @@ import { h, icon, art, clear, coverSrc } from "../app/dom.js";
 import { openTickets, ticketsHint } from "../app/regions.js";
 import * as seen from "../app/seen.js";
 import { manageBox } from "../app/library-tools.js";
-import { call, cached, openExternal, forget, country } from "../app/api.js";
+import { call, cached, openExternal, openStore, forget, country } from "../app/api.js";
 import * as journal from "../app/store.js";
 import { TYPE_LABEL } from "../app/items.js";
 import { hours, ago, dateLong, money, score, countdown, tickCountdowns } from "../app/format.js";
@@ -215,7 +215,16 @@ function buildActions(item, box, cover) {
             break;
         case "free":
             // claiming it here means no last-day reminder for it
-            add(btn("Get it free", "gift", () => { openExternal(item.url); if (!item.alwaysFree) alerts.claim(item.title); }, true));
+            // in Steam or the Epic Games Launcher when it's installed, else in the browser;
+            // "Open in browser" stays there in case the launcher doesn't show the page
+            add(btn("Get it free", "gift", async () => {
+                if (!item.alwaysFree) alerts.claim(item.title);
+                const r = await openStore(item.url);
+                if (r && r.via === "launcher") {
+                    toast(`Opening ${item.title} in ${r.store}`);
+                    if (!box.querySelector(".open-web")) add(h("button.btn.ghost.lg.open-web", { type: "button", title: "If the launcher didn't show the game", onclick: () => openExternal(r.page || item.url) }, icon("external"), "Open in browser"));
+                }
+            }, true));
             break;
         case "wish":
             if (item.url) add(btn("See the best deal", "tag", () => openExternal(item.url), true));

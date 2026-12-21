@@ -205,6 +205,7 @@ const INVOKABLE_CHANNELS = new Set([
     "update-watchlist-item",
     "upload-shared-file",
     "verify-login",
+    "r2-open-store",
     "window-close",
     "window-maximize-toggle",
     "window-minimize"
