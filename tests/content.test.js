@@ -45,6 +45,15 @@ https.get = function (url, opts, cb) {
     });
     return req;
 };
+// AniList (asked first for this season's anime, with a POST) is down here, so
+// the list below comes from the backup, Jikan; AniList's own answers are
+// checked in tests/sources-fallbacks.test.js. Nothing here reaches the internet.
+https.request = function (url, opts, cb) {
+    hits.push(String(url));
+    const req = new EventEmitter(); req.setTimeout = () => req; req.destroy = () => req; req.write = () => true;
+    req.end = () => { setImmediate(() => req.emit("error", Object.assign(new Error("offline"), { code: "ENOTFOUND" }))); return req; };
+    return req;
+};
 global.setTimeout = ((st) => (fn, ms, ...a) => st(fn, Math.min(ms || 0, 5), ...a))(global.setTimeout);
 
 const handlers = {};
@@ -66,8 +75,9 @@ const call = (c, ...a) => handlers[c]({}, ...a);
     assert.deepStrictEqual(recent.map((r) => [r.appid, r.id]), [["10", "1"]]);
     assert.deepStrictEqual(await call("r2-steam-news", "../x"), []);
 
-    // anime: two pages, music videos and repeats left out, most followed first
+    // anime: AniList first (down here), then two pages from Jikan, music videos and repeats left out, most followed first
     const season = await call("r2-anime-season");
+    assert.ok(hits.some((u) => u.includes("graphql.anilist.co")), "AniList is asked first");
     assert.deepStrictEqual(season.map((a) => a.title), ["Kaze", "Beyond the Sky"]);
     const sky = season.find((a) => a.malId === 1);
     assert.deepStrictEqual(sky.broadcast, { day: 6, time: "23:30" });
