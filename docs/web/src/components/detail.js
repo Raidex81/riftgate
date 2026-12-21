@@ -23,18 +23,28 @@ import { achievementsBox } from "./achievements.js";
 import { newsBox } from "./game-news.js";
 import { priceBox, pcBox } from "./game-check.js";
 import { t, locale } from "../app/i18n.js";
+import { openFrom, closeTo } from "../app/motion.js";
 
 let current = null;
 
-export function closeDetail() {
+// closeDetail(true): the poster flies back into its card (motion.js);
+// everything else closes it at once
+export function closeDetail(animated) {
     if (!current) return;
+    if (animated === true) { closeTo(() => closeDetail()); return; }
     current.scrim.remove(); current.panel.remove();
     document.removeEventListener("keydown", current.onKey);
     if (current.returnFocus && current.returnFocus.isConnected) current.returnFocus.focus();
     current = null;
 }
 
-export function openDetail(item) {
+// from: the card that was clicked, so its cover can grow into the panel
+export function openDetail(item, from) {
+    if (from instanceof Element) { openFrom(from, () => showDetail(item)); return; }
+    showDetail(item);
+}
+
+function showDetail(item) {
     closeDetail();
     recordView(item); // what you look at shapes "Picked for you" (kept on this PC only)
     const returnFocus = document.activeElement;
@@ -44,7 +54,7 @@ export function openDetail(item) {
     if (bg) cover.style.backgroundImage = `url("${coverSrc(bg)}")`;
     if (!item.backdrop && item.image) cover.style.filter = "blur(2px) saturate(1.2)";
 
-    const closeBtn = h("button.icon-btn.detail-close", { type: "button", "aria-label": "Close", onclick: closeDetail }, icon("x"));
+    const closeBtn = h("button.icon-btn.detail-close", { type: "button", "aria-label": "Close", onclick: () => closeDetail(true) }, icon("x"));
     const poster = h("div.detail-poster.card", { style: { cursor: "default" } },
         h("div.card-frame", null, h("div.card-body", null, art(item.image, item.title, item.fallback, coverQuery(item)))));
 
@@ -64,7 +74,7 @@ export function openDetail(item) {
     const desc = h("p.detail-desc", { translate: "no" }, item.desc || "");
     const head = h("div", null, h("h1", { translate: "no" }, item.title), item.sub ? h("p.muted", { style: { marginTop: "6px" } }, item.sub) : null, meta, actions);
 
-    const scrim = h("div.scrim", { onclick: closeDetail });
+    const scrim = h("div.scrim", { onclick: () => closeDetail(true) });
     const panel = h("aside.detail", { role: "dialog", "aria-modal": "true", "aria-label": item.title },
         cover, closeBtn,
         h("div.detail-main", null, poster, head),
@@ -78,7 +88,7 @@ export function openDetail(item) {
         item.kind === "library" ? manageBox(item, () => closeDetail()) : null,
         adminBox(item));
 
-    const onKey = (e) => { if (e.key === "Escape") closeDetail(); };
+    const onKey = (e) => { if (e.key === "Escape") closeDetail(true); };
     document.addEventListener("keydown", onKey);
     current = { scrim, panel, onKey, returnFocus };
     document.body.append(scrim, panel);

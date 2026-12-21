@@ -4,6 +4,12 @@
 // a sentence that isn't here simply stays in English.
 
 export default {
+    "Close Riftgate?": "Fechar o Riftgate?",
+    "Keep it running quietly, or close it for now.": "Deixá-lo a correr discretamente, ou fechá-lo por agora.",
+    "Keep in the background": "Manter em segundo plano",
+    "Riftgate waits in the tray. Free games, alerts and updates keep coming.": "O Riftgate fica à espera na área de notificação. Jogos grátis, alertas e atualizações continuam a chegar.",
+    "Close completely": "Fechar por completo",
+    "Riftgate stops until you open it again.": "O Riftgate para até o voltares a abrir.",
     "Riftgate couldn't finish that. Check your connection and try again.": "O Riftgate não conseguiu terminar isso. Verifica a tua ligação e tenta outra vez.",
     "Legendary": "Lendária",
     "fewer than 1% of players": "menos de 1% dos jogadores",
