@@ -1,8 +1,8 @@
 /* Riftgate engine for the web — built by web/build.mjs from main.js, engine/ and services/ (v2.0.23). */
 (function () {
-const __defs = [], __cache = [], __builtins = {"electron":1,"electron-updater":6,"adm-zip":10,"fs":4,"fs/promises":4,"path":3,"https":7,"http":8,"crypto":9,"os":40,"child_process":46,"zlib":41,"net":26,"dns":27,"async_hooks":14,"events":2,"buffer":5};
+const __defs = [], __cache = [], __builtins = {"electron":1,"electron-updater":6,"adm-zip":10,"fs":4,"fs/promises":4,"path":3,"https":7,"http":8,"crypto":9,"os":44,"child_process":50,"zlib":45,"net":28,"dns":29,"async_hooks":14,"events":2,"buffer":5};
 function __req(id) { if (__cache[id]) return __cache[id].exports; const d = __defs[id]; const module = { exports: {} }; __cache[id] = module; const N = globalThis.__RG_NODE; d.fn.call(module.exports, (s) => { if (!(s in d.deps)) { if (s === "process") return N.process; if (s in __builtins) return __req(__builtins[s]); throw new Error("web: can't load " + s + " from " + d.file); } return __req(d.deps[s]); }, module, module.exports, d.file, d.file.replace(/\/[^/]*$/, ""), N.process, N.Buffer, N.global, N.setTimeout, N.setInterval, N.clearTimeout, N.clearInterval, N.setImmediate, N.clearImmediate); return module.exports; }
-__defs[0] = { file: "/app/main.js", deps: {"electron":1,"electron-updater":6,"fs":4,"path":3,"https":7,"http":8,"crypto":9,"adm-zip":10,"./services/supabase":11,"./services/platform":12,"./engine/providers":13,"./engine/core/window":15,"./services/http":16,"./services/tvmaze":17,"./services/github":18,"./services/books":19,"./services/content-filters":20,"./services/steam":21,"./services/free-games":22,"./services/tmdb":23,"./engine/core/settings":24,"net":26,"dns":27,"./engine/cinemas":28,"./engine/install-watch":30,"./engine/alerts":31,"./engine/pictures":33,"./engine/social":34,"./engine/usage":36,"./engine/achievements":37,"./engine/content":38,"./engine/game-saves":39,"./engine/backup":43,"./engine/prices":44,"./engine/pc-check":45,"./engine/game-guides":48,"./engine/videos":50,"./engine/companions":52,"./engine/suggestions":53,"./engine/imports":54,"./engine/core/session":35,"./engine/apps":55,"./engine/account":56,"./engine/themes":57,"./services/r2-store":58,"./engine/sync":59}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[0] = { file: "/app/main.js", deps: {"electron":1,"electron-updater":6,"fs":4,"path":3,"https":7,"http":8,"crypto":9,"adm-zip":10,"./services/supabase":11,"./services/platform":12,"./engine/providers":13,"./engine/core/window":15,"./services/http":16,"./services/tvmaze":17,"./services/github":18,"./services/books":19,"./services/gutenberg":21,"./services/applebooks":22,"./services/content-filters":20,"./services/steam":23,"./services/free-games":24,"./services/tmdb":25,"./engine/core/settings":26,"net":28,"dns":29,"./engine/cinemas":30,"./engine/install-watch":32,"./engine/alerts":33,"./engine/pictures":35,"./engine/social":36,"./engine/usage":38,"./engine/store-links":39,"./engine/achievements":40,"./engine/content":41,"./engine/game-saves":43,"./engine/backup":47,"./engine/prices":48,"./engine/pc-check":49,"./engine/game-guides":52,"./engine/videos":54,"./engine/companions":56,"./engine/suggestions":57,"./engine/imports":58,"./engine/core/session":37,"./engine/apps":59,"./engine/account":60,"./engine/themes":61,"./services/r2-store":62,"./engine/sync":63}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 const { app, BrowserWindow, ipcMain, dialog, shell, Tray, Menu, nativeImage, safeStorage, protocol, session } = require("electron");
 const { autoUpdater } = require("electron-updater");
@@ -315,6 +315,8 @@ const {
 const tvmaze = require("./services/tvmaze");
 const github = require("./services/github");
 const booksApi = require("./services/books");
+const gutenbergApi = require("./services/gutenberg");
+const appleBooks = require("./services/applebooks");
 const { textContainsMatureKeyword } = require("./services/content-filters");
 const steam = require("./services/steam");
 // (cinemas: engine/cinemas.js)
@@ -4203,10 +4205,10 @@ async function fetchComicsPopularPage(page) { return fetchGenreSubsectionPage("s
 async function fetchComicsBestSellerPage(page) { return fetchGenreSubsectionPage("subject:comics", "editions", page, COMICS_FILTER); }
 async function fetchComicsNewReleasesPage(page) { return fetchGenreSubsectionPage("subject:comics", "new", page, COMICS_FILTER); }
 
-// Free classics (Project Gutenberg, most downloaded first), one Gutendex
-// page (32 books) at a time, for "See all".
+// Free classics (Project Gutenberg, most downloaded first), one page at a
+// time, for "See all": Gutenberg's own catalogue, Gutendex as backup.
 async function fetchClassicsPage(page) {
-    const data = await fetchWithRetry(`https://gutendex.com/books/?sort=popular&page=${page}`, 12000);
+    const data = await gutenbergApi.books({ sort: "popular", page });
     const results = (data && Array.isArray(data.results)) ? data.results : [];
     const items = results.filter((b) => b.formats && b.formats["application/epub+zip"]).map(booksApi.mapGutenbergBook);
     const total = data && typeof data.count === "number" ? data.count : null;
@@ -4849,6 +4851,7 @@ require("./engine/pictures").register(ipcMain);
 // Friends (what they play, watch and read) and votes on suggestions, on Riftgate's server
 require("./engine/social").register(ipcMain);
 require("./engine/usage").register(ipcMain);
+require("./engine/store-links").register(ipcMain); // free games open in Steam / the Epic launcher when installed
 require("./engine/achievements").register(ipcMain, { steamApi: (p, query) => mediaProxyGetJsonPlain("steam", p, query) });
 // News of your Steam games, this season's anime, free audiobooks (public sources, no key)
 require("./engine/content").register(ipcMain);
@@ -6203,19 +6206,13 @@ async function findOnlineBookCoverUrl(title, author) {
         console.error("[ebook-cover] Open Library lookup failed:", err.message || err);
     }
 
+    // the backup: Apple Books (no key, no shared quota; Google Books' free
+    // quota ran out for everyone, so it isn't asked any more)
     try {
-        let q = `intitle:${cleanTitle}`;
-        if (cleanAuthor) q += ` inauthor:${cleanAuthor}`;
-        const data = await fetchWithRetry(`https://www.googleapis.com/books/v1/volumes?${new URLSearchParams({ q, maxResults: "5", printType: "books" }).toString()}`, 10000, 2);
-        const item = data && Array.isArray(data.items)
-            ? data.items.find((i) => i && i.volumeInfo && i.volumeInfo.imageLinks && (i.volumeInfo.imageLinks.thumbnail || i.volumeInfo.imageLinks.smallThumbnail))
-            : null;
-        if (item) {
-            const links = item.volumeInfo.imageLinks;
-            return String(links.thumbnail || links.smallThumbnail).replace(/^http:/, "https:").replace(/&edge=curl/, "");
-        }
+        const cover = await appleBooks.coverFor(cleanTitle, cleanAuthor);
+        if (cover) return cover;
     } catch (err) {
-        console.error("[ebook-cover] Google Books lookup failed:", err.message || err);
+        console.error("[ebook-cover] Apple Books lookup failed:", err.message || err);
     }
 
     return null;
@@ -6612,13 +6609,12 @@ ipcMain.handle("get-cached-openlibrary-new-releases", async () => loadDataCache(
 ipcMain.handle("search-gutenberg-filtered", async (event, filters) => {
     try {
         const { query, language, topic } = filters || {};
-        const params = new URLSearchParams();
-        if (query && query.trim()) params.set("search", query.trim());
-        if (language && language !== "all") params.set("languages", language);
-        if (topic && topic !== "all") params.set("topic", topic);
-        params.set("sort", "popular");
-
-        const data = await fetchWithRetry(`https://gutendex.com/books/?${params.toString()}`, 10000);
+        const data = await gutenbergApi.books({
+            search: query && query.trim() ? query.trim() : null,
+            languages: language && language !== "all" ? language : null,
+            topic: topic && topic !== "all" ? topic : null,
+            sort: "popular"
+        });
         const books = (data && Array.isArray(data.results)) ? data.results : [];
         const mapped = books
             .filter((b) => b.formats && b.formats["application/epub+zip"])
@@ -6635,10 +6631,7 @@ ipcMain.handle("search-gutenberg-books", async (event, query) => {
     if (!query || !query.trim()) return { success: true, books: [] };
 
     try {
-        const data = await fetchWithRetry(
-            `https://gutendex.com/books/?search=${encodeURIComponent(query.trim())}`,
-            10000
-        );
+        const data = await gutenbergApi.books({ search: query.trim() });
         const results = (data && Array.isArray(data.results)) ? data.results : [];
         const mapped = results
             .filter((b) => b.formats && b.formats["application/epub+zip"])
@@ -6902,11 +6895,18 @@ ipcMain.handle("search-genre-books", async (event, { term, kind } = {}) => {
     try {
         const isManga = kind === "manga";
         const subjectFilter = isManga ? "subject:manga" : "subject:comics";
-        const data = await fetchWithRetry(
+        let data;
+        try {
+            data = await fetchWithRetry(
             `https://openlibrary.org/search.json?q=${encodeURIComponent(`${subjectFilter} ${term.trim()}`)}&limit=60&fields=key,title,author_name,cover_i,first_publish_year,cover_edition_key,ebook_access,subject`,
             10000
         );
+        } catch (err) {
+            // Open Library unreachable: the same search on Apple Books, kept to the genre
+            data = { __apple: await booksApi.appleList(`${subjectFilter} ${term.trim()}`, null, 60, isManga ? null : "manga", isManga ? () => true : ["comic", "graphic novel"], null) };
+        }
         const docs = (data && Array.isArray(data.docs)) ? data.docs : [];
+        if (data && data.__apple) return { success: true, books: data.__apple };
         // Same work-level-aggregation guard as the default lists above
         // (see booksApi.openLibraryYearIsPlausible) — without it, searching Manga
         // or Comics could still surface a classic work whose only real
@@ -8474,6 +8474,7 @@ app.on("second-instance", () => {
 });
 
 app.whenReady().then(async () => {
+    try { booksApi.setStoreCountry(app.getLocaleCountryCode()); } catch (e) { /* Apple Books links: the US store */ }
     // Windows shows notifications under the app's id (the installer's shortcut carries the same one).
     // Running from the project folder (npm start) uses its own id, so Windows never ties the
     // installed Riftgate's taskbar icon to Electron's.
@@ -10232,9 +10233,8 @@ const PROVIDERS = [
     { id: "rawg", label: "RAWG", what: "upcoming games", hosts: [/(^|\.)rawg\.io$/] },
     { id: "steamgriddb", label: "SteamGridDB", what: "covers", hosts: [/(^|\.)steamgriddb\.com$/] },
     { id: "youtube", label: "YouTube", what: "trailers", hosts: [] }, // only through the media proxy
-    // a backup only (an eBook's cover when Open Library has none), and its free
-    // quota runs out often: when it fails nothing is missing, so it never says so
-    { id: "googlebooks", label: "Google Books", what: "book covers", hosts: [/^www\.googleapis\.com$/], quiet: true },
+    // the backup for books and covers when Open Library can't be reached (no key needed)
+    { id: "applebooks", label: "Apple Books", what: "books and covers when Open Library can't be reached", hosts: [/^itunes\.apple\.com$/] },
     { id: "steam", label: "Steam", what: "games, deals, playtime and news", hosts: [/^store\.steampowered\.com$/, /^api\.steampowered\.com$/, /^steamcommunity\.com$/] },
     { id: "steamspy", label: "SteamSpy", what: "free Steam games", hosts: [/(^|\.)steamspy\.com$/] },
     { id: "cheapshark", label: "CheapShark", what: "deals and prices", hosts: [/(^|\.)cheapshark\.com$/] },
@@ -10244,9 +10244,12 @@ const PROVIDERS = [
     { id: "gamerpower", label: "GamerPower", what: "giveaways", hosts: [/(^|\.)gamerpower\.com$/] },
     { id: "tvmaze", label: "TVmaze", what: "episodes", hosts: [/^api\.tvmaze\.com$/] },
     { id: "openlibrary", label: "Open Library", what: "books", hosts: [/^openlibrary\.org$/] },
-    { id: "gutenberg", label: "Project Gutenberg", what: "free classics", hosts: [/^gutendex\.com$/] },
+    // Gutenberg's own catalogue first, Gutendex (an unofficial copy of it) as backup
+    { id: "gutenberg", label: "Project Gutenberg", what: "free classics", hosts: [/^www\.gutenberg\.org$/] },
+    { id: "gutendex", label: "Gutendex", what: "free classics when Gutenberg's own catalogue can't answer", hosts: [/^gutendex\.com$/], quiet: true },
     { id: "librivox", label: "LibriVox", what: "free audiobooks", hosts: [/(^|\.)librivox\.org$/] },
-    { id: "jikan", label: "MyAnimeList (Jikan)", what: "this season's anime", hosts: [/^api\.jikan\.moe$/] },
+    { id: "anilist", label: "AniList", what: "this season's anime", hosts: [/^graphql\.anilist\.co$/] },
+    { id: "jikan", label: "MyAnimeList (Jikan)", what: "this season's anime when AniList can't answer", hosts: [/^api\.jikan\.moe$/], quiet: true },
     { id: "osm", label: "OpenStreetMap", what: "cinemas near you", hosts: [/^overpass(-api)?\./, /^nominatim\.openstreetmap\.org$/] },
     { id: "github", label: "GitHub", what: "updates and app info", hosts: [/^api\.github\.com$/] },
     { id: "riftgate", label: "Riftgate online", what: "accounts, themes and apps", hosts: [/\.supabase\.co$/] },
@@ -10279,6 +10282,9 @@ function reasonOf(err, status) {
     const code = err && err.code;
     if (code === "EPROVIDERCOOLING") return "resting";
     if (["ENOTFOUND", "EAI_AGAIN", "ENETUNREACH", "ENETDOWN", "EHOSTUNREACH"].includes(code)) return "offline";
+    // the site answered with a certificate that isn't its own: the network in
+    // between stands in for it (an internet provider's block page, a filter)
+    if (["SELF_SIGNED_CERT_IN_CHAIN", "DEPTH_ZERO_SELF_SIGNED_CERT", "UNABLE_TO_VERIFY_LEAF_SIGNATURE", "UNABLE_TO_GET_ISSUER_CERT_LOCALLY", "ERR_TLS_CERT_ALTNAME_INVALID", "CERT_UNTRUSTED", "CERT_HAS_EXPIRED"].includes(code)) return "blocked";
     if (code === "ETIMEDOUT" || /timed out/i.test(String(err && err.message))) return "timeout";
     return "error";
 }
@@ -10761,7 +10767,7 @@ module.exports = {
 
 }
 } };
-__defs[19] = { file: "/app/services/books.js", deps: {"./http":16,"./content-filters":20}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[19] = { file: "/app/services/books.js", deps: {"./http":16,"./content-filters":20,"./gutenberg":21,"./applebooks":22}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Free eBooks (Project Gutenberg via the Gutendex API) and Buy Books
 // (Open Library) — the pure fetch/shape functions, extracted out of
@@ -10770,6 +10776,31 @@ __defs[19] = { file: "/app/services/books.js", deps: {"./http":16,"./content-fil
 // map their raw responses into Riftgate's book shape.
 const { fetchWithRetry } = require("./http");
 const { textContainsMatureKeyword } = require("./content-filters");
+const gutenberg = require("./gutenberg");
+const apple = require("./applebooks");
+
+// When Open Library can't be reached (down, or blocked on the person's
+// network: Portuguese internet providers block openlibrary.org by court
+// order), the same lists come from Apple Books' search instead. Riftgate
+// never goes around a block; it asks a different, allowed source.
+function appleFilter(book, excludeKeyword, requireKeywords, minYear) {
+    const text = `${book.title} ${(book.subjects || []).join(" ")}`.toLowerCase();
+    if (excludeKeyword && text.includes(String(excludeKeyword).toLowerCase())) return false;
+    if (typeof requireKeywords === "function") {
+        // manga: Apple files it under its own "Manga" genre
+        if (!(book.subjects || []).some((g) => /manga/i.test(g))) return false;
+    } else if (Array.isArray(requireKeywords) && requireKeywords.length) {
+        if (!requireKeywords.some((k) => text.includes(String(k).toLowerCase()))) return false;
+    }
+    if (minYear && book._year && book._year < minYear) return false;
+    return true;
+}
+async function appleList(query, sort, count, excludeKeyword, requireKeywords, minYear) {
+    const found = await apple.search(query, 200);
+    return apple.sortLike(found, sort)
+        .filter((b) => b.cover && appleFilter(b, excludeKeyword, requireKeywords, minYear))
+        .slice(0, count).map(apple.clean);
+}
 
 // --- Project Gutenberg (via Gutendex) --------------------------------
 // Gutendex is Gutenberg's own public, no-auth-required JSON API, and
@@ -10782,7 +10813,7 @@ async function fetchGutenbergPages(pages) {
     let lastError = null;
     for (let page = 1; page <= pages; page++) {
         try {
-            const data = await fetchWithRetry(`https://gutendex.com/books/?sort=popular&page=${page}`, 10000);
+            const data = await gutenberg.books({ sort: "popular", page }); // Gutenberg's own catalogue, Gutendex as backup
             if (data && Array.isArray(data.results)) {
                 allBooks.push(...data.results);
             }
@@ -10823,7 +10854,7 @@ function mapGutenbergBook(b) {
         author: (b.authors && b.authors[0] && b.authors[0].name) || "Unknown",
         cover: coverUrl,
         downloadUrl: epubUrl,
-        downloadCount: b.download_count || 0,
+        downloadCount: typeof b.download_count === "number" ? b.download_count : null, // Gutenberg's own feed has no counts
         summary: summaryText,
         source: "Project Gutenberg",
         language: (b.languages && b.languages[0]) || null,
@@ -10954,10 +10985,18 @@ async function fetchOpenLibraryBooksPage(query, sort, page, pageSize) {
     pageSize = pageSize || 40;
     const sortParam = sort ? `&sort=${sort}` : "";
     const offset = (Math.max(1, page) - 1) * pageSize;
-    const data = await fetchWithRetry(
-        `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}${sortParam}&limit=${pageSize}&offset=${offset}&fields=key,title,author_name,cover_i,first_publish_year,cover_edition_key,ebook_access,subject,ratings_average,ratings_count`,
-        10000
-    );
+    let data;
+    try {
+        data = await fetchWithRetry(
+            `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}${sortParam}&limit=${pageSize}&offset=${offset}&fields=key,title,author_name,cover_i,first_publish_year,cover_edition_key,ebook_access,subject,ratings_average,ratings_count`,
+            10000
+        );
+    } catch (err) {
+        // Open Library unreachable: Apple Books (one answer of up to 200, paged here)
+        const all = await appleList(query, sort, 200);
+        const items = all.slice(offset, offset + pageSize);
+        return { items, totalResults: all.length, totalPages: Math.max(1, Math.ceil(all.length / pageSize)) };
+    }
     const docs = (data && Array.isArray(data.docs)) ? data.docs : [];
     const items = docs.filter((d) => d.title).map(mapOpenLibraryBook);
     const totalResults = (data && typeof data.numFound === "number") ? data.numFound : null;
@@ -10998,10 +11037,15 @@ async function fetchOpenLibraryNewReleasesPage(page, pageSize) {
 
 async function fetchOpenLibraryBooks(query, sort) {
     const sortParam = sort ? `&sort=${sort}` : "";
-    const data = await fetchWithRetry(
-        `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}${sortParam}&limit=40&fields=key,title,author_name,cover_i,first_publish_year,cover_edition_key,ebook_access,subject,ratings_average,ratings_count`,
-        10000
-    );
+    let data;
+    try {
+        data = await fetchWithRetry(
+            `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}${sortParam}&limit=40&fields=key,title,author_name,cover_i,first_publish_year,cover_edition_key,ebook_access,subject,ratings_average,ratings_count`,
+            10000
+        );
+    } catch (err) {
+        return appleList(query, sort, 40); // Open Library unreachable: Apple Books
+    }
     const docs = (data && Array.isArray(data.docs)) ? data.docs : [];
     return docs.filter((d) => d.title).map(mapOpenLibraryBook);
 }
@@ -11035,7 +11079,10 @@ async function fetchOpenLibraryBooksWithCovers(query, sort, desiredCount, exclud
                 10000
             );
         } catch (err) {
-            break; // keep whatever was already gathered rather than failing the whole list over one bad page
+            // Open Library unreachable from the start: the list comes from Apple Books;
+            // a later page failing keeps whatever was already gathered
+            if (page === 0) return appleList(query, sort, desiredCount, excludeKeyword, requireKeywords, minYear);
+            break;
         }
 
         const docs = (data && Array.isArray(data.docs)) ? data.docs : [];
@@ -11069,6 +11116,8 @@ async function fetchOpenLibraryBooksWithCovers(query, sort, desiredCount, exclud
 }
 
 module.exports = {
+    appleList,
+    setStoreCountry: apple.setCountry,
     fetchGutenbergPages,
     mapGutenbergBook,
     openLibraryDocMentions,
@@ -11113,7 +11162,203 @@ module.exports = {
 
 }
 } };
-__defs[21] = { file: "/app/services/steam.js", deps: {"./http":16}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[21] = { file: "/app/services/gutenberg.js", deps: {"./http":16}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+{
+// Project Gutenberg's free classics, from Gutenberg's own catalogue (its
+// OPDS feed, the one e-reader apps use) instead of only Gutendex, a free
+// unofficial service that is often slow or down. Answers in Gutendex's
+// shape ({ count, next, results: [{ id, title, authors, formats, … }] }),
+// so everything that used Gutendex keeps working unchanged. When
+// Gutenberg's own feed can't be read, Gutendex is asked instead.
+//
+//   books({ sort: "popular", page })     most downloaded, a page at a time
+//   books({ search, languages, topic })  search, by language and topic
+"use strict";
+const { httpsGetTextPlain, fetchWithRetry } = require("./http");
+
+const SITE = "https://www.gutenberg.org";
+const PER_PAGE = 25; // Gutenberg's feed pages
+const LANGUAGE_NAMES = {
+    English: "en", Portuguese: "pt", French: "fr", German: "de", Spanish: "es", Italian: "it", Dutch: "nl",
+    Finnish: "fi", Swedish: "sv", Danish: "da", Norwegian: "no", Polish: "pl", Russian: "ru", Chinese: "zh",
+    Japanese: "ja", Latin: "la", Greek: "el", Hungarian: "hu", Czech: "cs", Catalan: "ca", Esperanto: "eo", Tagalog: "tl"
+};
+
+const decode = (s) => String(s || "")
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&quot;/g, "\"").replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ").trim();
+
+// the same files Gutendex lists for every book
+function formatsFor(id) {
+    return {
+        "application/epub+zip": `${SITE}/ebooks/${id}.epub3.images`,
+        "image/jpeg": `${SITE}/cache/epub/${id}/pg${id}.cover.medium.jpg`,
+        "text/html": `${SITE}/ebooks/${id}.html.images`
+    };
+}
+
+// one page of Gutenberg's feed → books (the feed's own "Authors"/"Subjects"
+// navigation entries, which aren't books, are skipped)
+function parseFeed(xml) {
+    const results = [];
+    for (const e of String(xml).split("<entry>").slice(1)) {
+        const id = (/<id>https?:\/\/www\.gutenberg\.org\/ebooks\/(\d{1,7})\.opds<\/id>/.exec(e) || [])[1];
+        if (!id) continue;
+        let title = decode((/<title>([\s\S]*?)<\/title>/.exec(e) || [])[1]);
+        const author = decode((/<content type="text">([\s\S]*?)<\/content>/.exec(e) || [])[1]);
+        // non-English books come as "Dom Casmurro (Portuguese)": the language goes where it belongs
+        let lang = null;
+        const m = /\s*\(([A-Z][a-z]+)\)$/.exec(title);
+        if (m && LANGUAGE_NAMES[m[1]]) { lang = LANGUAGE_NAMES[m[1]]; title = title.slice(0, m.index); }
+        if (!title) continue;
+        results.push({
+            id: Number(id), title,
+            authors: author ? [{ name: author }] : [],
+            formats: formatsFor(id),
+            languages: lang ? [lang] : [],
+            subjects: [], bookshelves: [],
+            download_count: null // the feed is in download order but doesn't give the numbers
+        });
+    }
+    return { count: null, next: /<link[^>]*rel="next"/.test(xml), previous: null, results };
+}
+
+function feedUrl({ sort, page, search, languages, topic } = {}) {
+    const words = [];
+    if (search) words.push(String(search).slice(0, 120));
+    const lang = String(languages || "").split(",")[0].trim().toLowerCase();
+    if (/^[a-z]{2,3}$/.test(lang)) words.push(`l.${lang}`);
+    if (topic) words.push(`s.${String(topic).trim().slice(0, 60)}`);
+    const p = new URLSearchParams();
+    if (words.length) p.set("query", words.join(" "));
+    p.set("sort_order", "downloads"); // most read first, as Gutendex's "popular"
+    const n = Math.max(1, Number(page) || 1);
+    if (n > 1) p.set("start_index", String((n - 1) * PER_PAGE + 1));
+    return `${SITE}/ebooks/search.opds/?${p.toString()}`;
+}
+
+async function fromGutenberg(params) {
+    const r = await httpsGetTextPlain(feedUrl(params), 12000);
+    if (r.statusCode < 200 || r.statusCode >= 300 || !/<feed[\s>]/.test(r.body || "")) throw new Error(`HTTP ${r.statusCode}`);
+    return parseFeed(r.body);
+}
+
+function fromGutendex({ sort, page, search, languages, topic } = {}) {
+    const p = new URLSearchParams();
+    if (search) p.set("search", search);
+    if (languages) p.set("languages", languages);
+    if (topic) p.set("topic", topic);
+    p.set("sort", sort || "popular");
+    if (page && page > 1) p.set("page", String(page));
+    return fetchWithRetry(`https://gutendex.com/books/?${p.toString()}`, 12000, 2);
+}
+
+// Gutenberg's own feed first; Gutendex only when that fails
+async function books(params = {}) {
+    try {
+        return await fromGutenberg(params);
+    } catch (err) {
+        console.warn("[gutenberg] the catalogue didn't answer, trying Gutendex:", err.message || err);
+        return fromGutendex(params);
+    }
+}
+
+module.exports = { books, parseFeed, feedUrl, formatsFor, PER_PAGE };
+
+}
+} };
+__defs[22] = { file: "/app/services/applebooks.js", deps: {"./http":16,"./content-filters":20}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+{
+// Books from Apple Books' public search (itunes.apple.com): free, no key,
+// quick, with covers, authors, dates, genres, ratings and a store link.
+// Riftgate's backup for books and covers when Open Library can't be reached
+// (it's down, or blocked on the person's network, as it is by Portuguese
+// internet providers) — answers in the same book shape Open Library's
+// results are mapped to (services/books.js).
+"use strict";
+const { httpsGetJsonPlain } = require("./http");
+const { textContainsMatureKeyword } = require("./content-filters");
+
+let storeCountry = "us";
+function setCountry(cc) { if (/^[a-z]{2}$/i.test(String(cc || ""))) storeCountry = String(cc).toLowerCase(); }
+
+// Open Library-style queries ("subject:manga", "author:x", "fiction -manga")
+// as plain search words
+function termOf(query) {
+    return String(query || "")
+        .replace(/\b(subject|author|title|place|person|language):/gi, " ")
+        .replace(/(^|\s)-\S+/g, " ")
+        .replace(/["()]/g, " ")
+        .replace(/\s+/g, " ").trim().slice(0, 120);
+}
+
+const plain = (s) => String(s || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/[ \t]+/g, " ").trim();
+
+// the 100 px artwork, at a size that looks sharp on a card
+const bigCover = (url) => url ? String(url).replace(/\/\d+x\d+bb\.(jpg|png)$/i, "/600x600bb.$1").replace(/^http:/, "https:") : null;
+
+function mapBook(r) {
+    const genres = (r.genres || []).filter((g) => g && g !== "Books").map(String);
+    const year = /^\d{4}/.test(r.releaseDate || "") ? r.releaseDate.slice(0, 4) : null;
+    const link = /^https:\/\/books\.apple\.com\//.test(r.trackViewUrl || "") ? r.trackViewUrl.replace(/[?&]uo=\d+$/, "") : null;
+    const description = plain(r.description).slice(0, 3000) || null;
+    return {
+        id: `applebooks-${r.trackId}`,
+        title: r.trackName || "Untitled",
+        author: r.artistName || "Unknown",
+        cover: bigCover(r.artworkUrl100 || r.artworkUrl60),
+        description,
+        workKey: null,
+        publishedDate: year,
+        isFree: false,
+        price: null,
+        accessLevel: "catalog",
+        buyLink: link,
+        infoLink: link,
+        source: "Apple Books",
+        subjects: genres.slice(0, 15).map((x) => x.slice(0, 60)),
+        stars: typeof r.averageUserRating === "number" ? r.averageUserRating : null,
+        ratings: typeof r.userRatingCount === "number" ? r.userRatingCount : null,
+        isMature: textContainsMatureKeyword(r.trackName) || genres.some((g) => textContainsMatureKeyword(g)) || textContainsMatureKeyword(description),
+        _year: year ? Number(year) : null,
+        _released: r.releaseDate || ""
+    };
+}
+
+// search: up to 200 books (Apple's limit for one answer)
+async function search(query, limit = 50) {
+    const term = termOf(query);
+    if (!term) return [];
+    const p = new URLSearchParams({ term, media: "ebook", entity: "ebook", limit: String(Math.min(200, Math.max(1, limit))), country: storeCountry });
+    const data = await httpsGetJsonPlain(`https://itunes.apple.com/search?${p.toString()}`, 10000);
+    return ((data && data.results) || []).filter((r) => r && r.trackId && r.trackName).map(mapBook);
+}
+
+// Open Library's sorts, as near as Apple's answers allow
+function sortLike(books, sort) {
+    const list = books.slice();
+    if (sort === "new") list.sort((a, b) => String(b._released).localeCompare(String(a._released)));
+    else if (sort === "rating") list.sort((a, b) => (b.ratings || 0) - (a.ratings || 0) || (b.stars || 0) - (a.stars || 0));
+    return list;
+}
+
+// the cover of one book (title, author), for eBooks you added yourself
+async function coverFor(title, author) {
+    const books = await search(`${title} ${author || ""}`.trim(), 5);
+    const hit = books.find((b) => b.cover);
+    return hit ? hit.cover : null;
+}
+
+const clean = (b) => { const { _year, _released, ...rest } = b; return rest; };
+
+module.exports = { search, sortLike, coverFor, setCountry, termOf, mapBook, clean };
+
+}
+} };
+__defs[23] = { file: "/app/services/steam.js", deps: {"./http":16}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Steam Store / SteamSpy API calls — availability/delisting checks, VR
 // classification, and the two ways of discovering free games (SteamSpy
@@ -11306,7 +11551,7 @@ module.exports = {
 
 }
 } };
-__defs[22] = { file: "/app/services/free-games.js", deps: {"./http":16}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[24] = { file: "/app/services/free-games.js", deps: {"./http":16}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Free-games web-API sourcing: Epic, GOG, GamerPower, itch.io, and the
 // hand-curated "always free" list (League of Legends, Overwatch, War
@@ -13177,7 +13422,7 @@ module.exports = {
 
 }
 } };
-__defs[23] = { file: "/app/services/tmdb.js", deps: {"./supabase":11,"./content-filters":20}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[25] = { file: "/app/services/tmdb.js", deps: {"./supabase":11,"./content-filters":20}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // TMDB (The Movie Database) helpers: locale lookup, poster fallback,
 // trailer picking, and the provider-search result mappers shared by the
@@ -13342,7 +13587,7 @@ module.exports = {
 
 }
 } };
-__defs[24] = { file: "/app/engine/core/settings.js", deps: {"./data":25}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[26] = { file: "/app/engine/core/settings.js", deps: {"./data":27}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Riftgate's settings (settings.json in the data folder): what every new
 // install starts with, reading them, and changing a few at once without
@@ -13432,7 +13677,7 @@ module.exports = { DEFAULT_SETTINGS, FILE, read, update };
 
 }
 } };
-__defs[25] = { file: "/app/engine/core/data.js", deps: {"electron":1,"fs":4,"path":3}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[27] = { file: "/app/engine/core/data.js", deps: {"electron":1,"fs":4,"path":3}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Riftgate's data folder (Electron's userData): where every section keeps its
 // files, and the one way to read and write them. Writes go to a temporary file
@@ -13474,7 +13719,7 @@ module.exports = { dir, file, readJson, writeJson, loadCache, saveCache };
 
 }
 } };
-__defs[26] = { file: "/app/web/shims/net.js", deps: {}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[28] = { file: "/app/web/shims/net.js", deps: {}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 "use strict";
 const v4 = /^(\d{1,3}\.){3}\d{1,3}$/;
@@ -13482,7 +13727,7 @@ module.exports = { isIPv4: (s) => v4.test(String(s)), isIPv6: (s) => String(s).i
 
 }
 } };
-__defs[27] = { file: "/app/web/shims/dns.js", deps: {}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[29] = { file: "/app/web/shims/dns.js", deps: {}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // The browser resolves names itself; the engine's "is this a private address"
 // check (for links the user adds) gets a public answer so it can go on.
@@ -13492,7 +13737,7 @@ module.exports = { lookup, promises: { lookup: (h, o) => new Promise((r) => look
 
 }
 } };
-__defs[28] = { file: "/app/engine/cinemas.js", deps: {"electron":1,"../services/cinemas":29,"./core/data":25,"./providers":13}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[30] = { file: "/app/engine/cinemas.js", deps: {"electron":1,"../services/cinemas":31,"./core/data":27,"./providers":13}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Cinemas near the chosen city (the Theatre's "Your cinema" picker).
 // OpenStreetMap asks apps to keep request volume low, so each city's list is
@@ -13561,7 +13806,7 @@ module.exports = { register };
 
 }
 } };
-__defs[29] = { file: "/app/services/cinemas.js", deps: {"https":7}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[31] = { file: "/app/services/cinemas.js", deps: {"https":7}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Cinemas near a city, for the "Your cinema" picker in Theatre and New.
 //
@@ -13905,7 +14150,7 @@ module.exports = { fetchCinemas, CINEMA_CHAINS, chainWebsite, ownWebsiteFor };
 
 }
 } };
-__defs[30] = { file: "/app/engine/install-watch.js", deps: {"electron":1,"../services/platform":12,"./core/data":25,"./core/settings":24,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[32] = { file: "/app/engine/install-watch.js", deps: {"electron":1,"../services/platform":12,"./core/data":27,"./core/settings":26,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Noticing games and apps you install or uninstall, while Riftgate runs.
 // Process tracking and the freshly-installed-app watcher themselves live in
@@ -13977,7 +14222,7 @@ module.exports = { register };
 
 }
 } };
-__defs[31] = { file: "/app/engine/alerts.js", deps: {"electron":1,"../services/alerts":32,"./core/data":25,"./core/settings":24,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[33] = { file: "/app/engine/alerts.js", deps: {"electron":1,"../services/alerts":34,"./core/data":27,"./core/settings":26,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Alerts: free games and wishlist price drops (the feeds and comparisons are
 // in services/alerts.js).
@@ -14172,7 +14417,7 @@ module.exports = { register };
 
 }
 } };
-__defs[32] = { file: "/app/services/alerts.js", deps: {"./http":16}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[34] = { file: "/app/services/alerts.js", deps: {"./http":16}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Riftgate — alerts: free games worth knowing about, and price drops on
 // your wishlist. Pure logic plus the two small feeds it reads; main.js does
@@ -14369,7 +14614,7 @@ module.exports = { newEpisodes, episodeKey, outToday, pruneTold, localDay, norma
 
 }
 } };
-__defs[33] = { file: "/app/engine/pictures.js", deps: {"electron":1,"fs":4,"path":3,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[35] = { file: "/app/engine/pictures.js", deps: {"electron":1,"fs":4,"path":3,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Saving pictures of Riftgate: a picture the app made (Rift Rewind's card,
 // asking where, Pictures by default) and a screenshot of the window (Ctrl K →
@@ -14412,7 +14657,7 @@ module.exports = { register };
 
 }
 } };
-__defs[34] = { file: "/app/engine/social.js", deps: {"electron":1,"../services/supabase":11,"./core/session":35,"./core/data":25,"./core/settings":24,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[36] = { file: "/app/engine/social.js", deps: {"electron":1,"../services/supabase":11,"./core/session":37,"./core/data":27,"./core/settings":26,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Friends and votes, on the Riftgate server (supabase migration 0011).
 //
@@ -14543,7 +14788,7 @@ module.exports = { register, cleanShelf };
 
 }
 } };
-__defs[35] = { file: "/app/engine/core/session.js", deps: {"electron":1,"fs":4,"crypto":9,"../../services/supabase":11,"./data":25,"./settings":24}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[37] = { file: "/app/engine/core/session.js", deps: {"electron":1,"fs":4,"crypto":9,"../../services/supabase":11,"./data":27,"./settings":26}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Accounts, the part every section that signs in shares: the saved login
 // session, this install's device id, which backend features the server has,
@@ -14672,7 +14917,7 @@ module.exports = {
 
 }
 } };
-__defs[36] = { file: "/app/engine/usage.js", deps: {"electron":1,"crypto":9,"../services/supabase":11,"./core/settings":24}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[38] = { file: "/app/engine/usage.js", deps: {"electron":1,"crypto":9,"../services/supabase":11,"./core/settings":26}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // The opt-in usage count (supabase/migrations/..._usage_pings.sql).
 // Only with a yes in Settings: once a week, "a PC opened Riftgate" (a random
@@ -14714,7 +14959,108 @@ module.exports = { register, week };
 
 }
 } };
-__defs[37] = { file: "/app/engine/achievements.js", deps: {"electron":1,"fs":4,"path":3,"../services/http":16,"./core/data":25,"./core/settings":24,"./core/window":15,"./providers":13}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[39] = { file: "/app/engine/store-links.js", deps: {"electron":1,"https":7}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+{
+// Getting a free game in the store's own launcher. When Steam or the Epic
+// Games Launcher is installed, "Get it free" opens the game's page there
+// (where it's added to your account and can be installed straight away)
+// instead of in the browser. Any other store, or a launcher that isn't
+// installed, opens in the browser as before.
+//
+// GamerPower giveaway links (gamerpower.com/open/…) only redirect to the
+// store page, so the redirect is read first (one request, no page loaded).
+//
+// Safety: the launcher link is built here from the game's number (Steam) or
+// its page name (Epic), checked character by character; nothing from the
+// outside URL is passed through as it is. Only links to these launchers are
+// ever opened this way, and only when Windows (or macOS) says the launcher
+// is installed to handle them.
+"use strict";
+const { app, shell } = require("electron");
+const https = require("https");
+
+const LAUNCHERS = [
+    {
+        name: "Steam", scheme: "steam",
+        link(u) {
+            if (u.hostname !== "store.steampowered.com") return null;
+            const m = /^\/app\/(\d{1,10})(?:\/|$)/.exec(u.pathname);
+            return m ? `steam://store/${m[1]}` : null;
+        }
+    },
+    {
+        name: "Epic Games Launcher", scheme: "com.epicgames.launcher",
+        link(u) {
+            if (u.hostname !== "store.epicgames.com" && u.hostname !== "www.epicgames.com") return null;
+            // /p/<page>, /en-US/p/<page>, /store/en-US/p/<page>, /product/<page>
+            const m = /^\/(?:store\/)?(?:[a-z]{2}(?:-[a-z]{2,4})?\/)?(?:p|product)\/([a-z0-9][a-z0-9-]{0,119})(?:\/|$)/i.exec(u.pathname);
+            return m ? `com.epicgames.launcher://store/p/${m[1].toLowerCase()}` : null;
+        }
+    },
+];
+
+const parse = (url) => { try { const u = new URL(url); return /^https?:$/.test(u.protocol) ? u : null; } catch { return null; } };
+
+// is a launcher installed to open this kind of link?
+function installed(scheme) {
+    try { return !!app.getApplicationNameForProtocol(`${scheme}://`); } catch { return false; }
+}
+
+// where a GamerPower giveaway link leads (up to 3 redirects, 4 s, https only)
+function follow(url, hops = 3) {
+    return new Promise((resolve) => {
+        const u = parse(url);
+        if (!u || u.protocol !== "https:" || hops < 0) return resolve(null);
+        const req = https.get(u, { headers: { "User-Agent": "RiftgateApp/1.0" }, timeout: 4000 }, (res) => {
+            res.resume();
+            const to = res.headers.location;
+            if (res.statusCode >= 300 && res.statusCode < 400 && to) {
+                const next = new URL(to, u).toString();
+                const nu = parse(next);
+                if (nu && /(^|\.)gamerpower\.com$/.test(nu.hostname)) resolve(follow(next, hops - 1));
+                else resolve(nu ? next : null);
+            } else resolve(null);
+        });
+        req.on("timeout", () => req.destroy());
+        req.on("error", () => resolve(null));
+    });
+}
+
+// the launcher link for a store page, when its launcher is installed
+async function launcherFor(url) {
+    let u = parse(url);
+    if (!u) return null;
+    if (/(^|\.)gamerpower\.com$/.test(u.hostname) && u.pathname.startsWith("/open/")) {
+        const to = await follow(u.toString());
+        u = to ? parse(to) : null;
+        if (!u) return null;
+    }
+    for (const l of LAUNCHERS) {
+        const link = l.link(u);
+        if (link && installed(l.scheme)) return { link, store: l.name, page: u.toString() };
+    }
+    return null;
+}
+
+function register(ipcMain) {
+    // { via: "launcher", store, page } or { via: "browser" }
+    ipcMain.handle("r2-open-store", async (event, url) => {
+        if (typeof url !== "string" || !parse(url)) return { via: "none" };
+        const l = await launcherFor(url).catch(() => null);
+        if (l) {
+            try { await shell.openExternal(l.link); return { via: "launcher", store: l.store, page: l.page }; }
+            catch (err) { console.warn("[store-links] launcher didn't open:", err.message || err); }
+        }
+        await shell.openExternal(parse(url).toString());
+        return { via: "browser" };
+    });
+}
+
+module.exports = { register, launcherFor, LAUNCHERS };
+
+}
+} };
+__defs[40] = { file: "/app/engine/achievements.js", deps: {"electron":1,"fs":4,"path":3,"../services/http":16,"./core/data":27,"./core/settings":26,"./core/window":15,"./providers":13}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Steam achievements: each game's list (names, descriptions, icons, which are
 // hidden), which ones you've unlocked and when, and how rare each one is
@@ -14980,7 +15326,7 @@ module.exports = { register, classify, steamIcon };
 
 }
 } };
-__defs[38] = { file: "/app/engine/content.js", deps: {"../services/http":16,"./core/data":25,"./providers":13}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[41] = { file: "/app/engine/content.js", deps: {"../services/http":16,"../services/anilist":42,"./core/data":27,"./providers":13}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // More to discover, from three public sources that need no key:
 //   Steam news   the latest announcements and patch notes of a Steam game
@@ -14995,6 +15341,7 @@ __defs[38] = { file: "/app/engine/content.js", deps: {"../services/http":16,"./c
 // the interface only asks when a row is on screen.
 "use strict";
 const { httpsGetJsonPlain } = require("../services/http");
+const anilist = require("../services/anilist");
 const data = require("./core/data");
 const providers = require("./providers");
 
@@ -15048,10 +15395,19 @@ async function steamNews(appid) {
     });
 }
 
-// ---- This season's anime (Jikan, MyAnimeList) -----------------------------------
+// ---- This season's anime (AniList first, Jikan / MyAnimeList as backup) --------------
+// AniList answers quickly and reliably; Jikan, an unofficial MyAnimeList
+// service, is often slow, so it's only asked when AniList can't answer.
 const JST_DAYS = { Mondays: 1, Tuesdays: 2, Wednesdays: 3, Thursdays: 4, Fridays: 5, Saturdays: 6, Sundays: 0 };
 async function animeSeason() {
     return kept(ANIME_FILE, "now", ANIME_TTL, async () => {
+        try {
+            const shows = await anilist.seasonNow();
+            const seen = new Set();
+            return shows.filter((a) => !seen.has(a.malId) && seen.add(a.malId)).sort((x, y) => y.members - x.members);
+        } catch (err) {
+            console.warn("[anime] AniList didn't answer, trying Jikan:", err.message || err);
+        }
         const out = [];
         for (let page = 1; page <= 2; page++) {
             const r = await httpsGetJsonPlain(`https://api.jikan.moe/v4/seasons/now?sfw=true&limit=25&page=${page}`, 15000);
@@ -15069,7 +15425,8 @@ async function animeSeason() {
                     broadcast: b.day in JST_DAYS && /^\d{2}:\d{2}$/.test(b.time || "") ? { day: JST_DAYS[b.day], time: b.time } : null,
                     genres: (a.genres || []).map((g) => g.name).filter(Boolean),
                     studios: (a.studios || []).map((s) => s.name).filter(Boolean),
-                    trailer: (a.trailer && a.trailer.youtube_id) || null
+                    trailer: (a.trailer && a.trailer.youtube_id) || null,
+                    source: "MyAnimeList"
                 });
             }
             if (!(r && r.pagination && r.pagination.has_next_page)) break;
@@ -15120,7 +15477,86 @@ module.exports = { register, plain };
 
 }
 } };
-__defs[39] = { file: "/app/engine/game-saves.js", deps: {"electron":1,"fs":4,"os":40,"path":3,"https":7,"zlib":41,"../services/save-manifest":42,"./core/data":25,"./providers":13}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[42] = { file: "/app/services/anilist.js", deps: {"./http":16}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+{
+// This season's anime from AniList (graphql.anilist.co): free, no key, and
+// quick. Answers in the same shape the Jikan (MyAnimeList) list used, so
+// engine/content.js can use either; MyAnimeList links are kept whenever
+// AniList knows the show's MyAnimeList number.
+"use strict";
+const { httpsPostJsonRaw } = require("./http");
+
+const QUERY = `query ($season: MediaSeason, $year: Int, $page: Int) {
+  Page(page: $page, perPage: 50) {
+    pageInfo { hasNextPage }
+    media(season: $season, seasonYear: $year, type: ANIME, isAdult: false, sort: POPULARITY_DESC) {
+      id idMal title { romaji english native } coverImage { extraLarge large }
+      description(asHtml: false) averageScore popularity episodes status format genres siteUrl
+      trailer { id site } studios(isMain: true) { nodes { name } } nextAiringEpisode { airingAt }
+    }
+  }
+}`;
+
+const TYPE = { TV: "TV", TV_SHORT: "TV", MOVIE: "Movie", SPECIAL: "Special", OVA: "OVA", ONA: "ONA", MUSIC: "Music" };
+
+// the season a date falls in, as AniList names it
+function seasonOf(d = new Date()) {
+    const m = d.getUTCMonth();
+    return { season: m < 3 ? "WINTER" : m < 6 ? "SPRING" : m < 9 ? "SUMMER" : "FALL", year: d.getUTCFullYear() };
+}
+
+const plain = (s) => String(s || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "")
+    .replace(/&quot;/g, "\"").replace(/&#039;/g, "'").replace(/&amp;/g, "&").replace(/\s*\(Source:[^)]*\)\s*$/i, "").replace(/\n{3,}/g, "\n\n").trim();
+
+// when the next episode airs, as a day and time in Japan (what the Jikan list gave)
+function broadcastOf(next) {
+    if (!next || !Number.isFinite(next.airingAt)) return null;
+    const jst = new Date((next.airingAt + 9 * 3600) * 1000);
+    return { day: jst.getUTCDay(), time: `${String(jst.getUTCHours()).padStart(2, "0")}:${String(jst.getUTCMinutes()).padStart(2, "0")}` };
+}
+
+function mapShow(a) {
+    const type = TYPE[a.format] || null;
+    if (!a || type === "Music") return null;
+    const title = (a.title && (a.title.english || a.title.romaji)) || "";
+    if (!title) return null;
+    return {
+        malId: a.idMal || `anilist-${a.id}`, url: a.idMal ? `https://myanimelist.net/anime/${a.idMal}` : (a.siteUrl || null),
+        title, titleJa: (a.title && (a.title.romaji || a.title.native)) || "",
+        image: (a.coverImage && (a.coverImage.extraLarge || a.coverImage.large)) || null,
+        synopsis: plain(a.description).slice(0, 2000),
+        score: typeof a.averageScore === "number" ? Math.round(a.averageScore) / 10 : null,
+        members: a.popularity || 0,
+        episodes: a.episodes || null, airing: a.status === "RELEASING", type,
+        broadcast: broadcastOf(a.nextAiringEpisode),
+        genres: (a.genres || []).filter(Boolean),
+        studios: ((a.studios && a.studios.nodes) || []).map((s) => s.name).filter(Boolean),
+        trailer: a.trailer && a.trailer.site === "youtube" && /^[\w-]{6,20}$/.test(a.trailer.id || "") ? a.trailer.id : null,
+        source: "AniList"
+    };
+}
+
+async function seasonNow(now = new Date(), pages = 2) {
+    const { season, year } = seasonOf(now);
+    const out = [];
+    for (let page = 1; page <= pages; page++) {
+        const r = await httpsPostJsonRaw("https://graphql.anilist.co", { query: QUERY, variables: { season, year, page } }, 15000);
+        if (r.statusCode < 200 || r.statusCode >= 300) throw new Error(`HTTP ${r.statusCode}`);
+        const j = JSON.parse(r.body || "{}");
+        if (j.errors && j.errors.length) throw new Error(String(j.errors[0].message || "AniList error"));
+        const p = j.data && j.data.Page;
+        for (const a of (p && p.media) || []) { const m = mapShow(a); if (m) out.push(m); }
+        if (!(p && p.pageInfo && p.pageInfo.hasNextPage)) break;
+    }
+    if (!out.length) throw new Error("AniList answered with no shows");
+    return out;
+}
+
+module.exports = { seasonNow, seasonOf, mapShow, broadcastOf };
+
+}
+} };
+__defs[43] = { file: "/app/engine/game-saves.js", deps: {"electron":1,"fs":4,"os":44,"path":3,"https":7,"zlib":45,"../services/save-manifest":46,"./core/data":27,"./providers":13}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Your games' save files, found with the Ludusavi manifest (where thousands
 // of games keep their saves; services/save-manifest.js reads it) so backups
@@ -15375,7 +15811,7 @@ module.exports = { register, collect, placeOnThisPc, expand, manifest };
 
 }
 } };
-__defs[40] = { file: "/app/web/shims/os.js", deps: {}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[44] = { file: "/app/web/shims/os.js", deps: {}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 "use strict";
 module.exports = {
@@ -15389,7 +15825,7 @@ module.exports = {
 
 }
 } };
-__defs[41] = { file: "/app/web/shims/zlib.js", deps: {"./buffer":5,"./events":2}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[45] = { file: "/app/web/shims/zlib.js", deps: {"./buffer":5,"./events":2}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Only what the web engine meets: gzip data it keeps for itself is kept as is,
 // and the proxy already hands responses back unpacked.
@@ -15408,7 +15844,7 @@ module.exports = {
 
 }
 } };
-__defs[42] = { file: "/app/services/save-manifest.js", deps: {}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[46] = { file: "/app/services/save-manifest.js", deps: {}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Riftgate — where games keep their saves, from the Ludusavi manifest
 // (github.com/mtkennerly/ludusavi-manifest, MIT; compiled from PCGamingWiki).
@@ -15584,7 +16020,7 @@ module.exports = { key, parseBlock, index, entry, find, windowsPatterns, split, 
 
 }
 } };
-__defs[43] = { file: "/app/engine/backup.js", deps: {"electron":1,"fs":4,"path":3,"adm-zip":10,"./core/data":25,"./core/settings":24,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[47] = { file: "/app/engine/backup.js", deps: {"electron":1,"fs":4,"path":3,"adm-zip":10,"./core/data":27,"./core/settings":26,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Riftgate's backups: everything that is yours (Library, Journal, shows,
 // eBooks list, wishlist, alerts, themes, covers you picked, settings) in one
@@ -15925,7 +16361,7 @@ module.exports = { register, gather, create, inspect, restore, autoBackup, allow
 
 }
 } };
-__defs[44] = { file: "/app/engine/prices.js", deps: {"../services/http":16,"../services/alerts":32,"./core/data":25,"./core/settings":24,"./providers":13}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[48] = { file: "/app/engine/prices.js", deps: {"../services/http":16,"../services/alerts":34,"./core/data":27,"./core/settings":26,"./providers":13}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // "Buy now or wait?" for a game: its best price right now across the stores
 // CheapShark follows, the lowest it has ever been, and a plain verdict; and
@@ -16071,7 +16507,7 @@ module.exports = { register, verdict, passKey, gamePass, priceOf };
 
 }
 } };
-__defs[45] = { file: "/app/engine/pc-check.js", deps: {"electron":1,"os":40,"child_process":46,"../services/http":16,"../services/alerts":32,"../services/hardware":47,"./core/data":25,"./providers":13}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[49] = { file: "/app/engine/pc-check.js", deps: {"electron":1,"os":44,"child_process":50,"../services/http":16,"../services/alerts":34,"../services/hardware":51,"./core/data":27,"./providers":13}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // "Will it run on this PC?": this PC's graphics card, processor and memory
 // against a game's Steam requirements (services/hardware.js compares them).
@@ -16193,7 +16629,7 @@ module.exports = { register, thisPc };
 
 }
 } };
-__defs[46] = { file: "/app/web/shims/child_process.js", deps: {"./events":2}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[50] = { file: "/app/web/shims/child_process.js", deps: {"./events":2}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // No programs can be started from a web page.
 "use strict";
@@ -16209,7 +16645,7 @@ module.exports = {
 
 }
 } };
-__defs[47] = { file: "/app/services/hardware.js", deps: {}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[51] = { file: "/app/services/hardware.js", deps: {}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Riftgate — how fast a graphics card or a processor is, roughly, and what a
 // game's requirements ask for. Pure logic, no Electron: engine/pc-check.js
@@ -16414,7 +16850,7 @@ module.exports = { gpuScore, cpuScore, ramGb, readRequirements, compare, partSta
 
 }
 } };
-__defs[48] = { file: "/app/engine/game-guides.js", deps: {"../services/http":16,"../services/alerts":32,"../services/game-guides":49,"./core/data":25}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[52] = { file: "/app/engine/game-guides.js", deps: {"../services/http":16,"../services/alerts":34,"../services/game-guides":53,"./core/data":27}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Guides & mods for a game in your Library (services/game-guides.js picks and
 // orders them). What this looks up, all free and without keys:
@@ -16524,7 +16960,7 @@ module.exports = { register };
 
 }
 } };
-__defs[49] = { file: "/app/services/game-guides.js", deps: {}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[53] = { file: "/app/services/game-guides.js", deps: {}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Guides & mods for a game: the sites worth opening while you play it (wikis
 // and databases), where its mods are, and its community guides. Pure data
@@ -16651,7 +17087,7 @@ module.exports = { build, nexusIndex, curatedFor, norm, CURATED };
 
 }
 } };
-__defs[50] = { file: "/app/engine/videos.js", deps: {"../services/http":16,"../services/videos":51,"./core/data":25,"./providers":13}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[54] = { file: "/app/engine/videos.js", deps: {"../services/http":16,"../services/videos":55,"./core/data":27,"./providers":13}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // The Watch page: the most watched videos of the last two weeks from hand-picked
 // game, film, TV and book channels (services/videos.js). Read from YouTube's
@@ -16718,7 +17154,7 @@ module.exports = { register };
 
 }
 } };
-__defs[51] = { file: "/app/services/videos.js", deps: {}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[55] = { file: "/app/services/videos.js", deps: {}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // The Watch page's videos (engine/videos.js fetches them). Pure: which YouTube
 // channels each section follows, reading a channel's public feed, and picking
@@ -16850,7 +17286,7 @@ module.exports = { SECTIONS, TOPICS, topicOf, feedUrl, parseFeed, mostWatched, a
 
 }
 } };
-__defs[52] = { file: "/app/engine/companions.js", deps: {"electron":1}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[56] = { file: "/app/engine/companions.js", deps: {"electron":1}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Companion apps: a game's companion that's an app of its own (the Dune: Awakening
 // companion is github.com/Raidex81/dune-companion). Riftgate tells whether it's
@@ -16879,7 +17315,7 @@ module.exports = { register };
 
 }
 } };
-__defs[53] = { file: "/app/engine/suggestions.js", deps: {"electron":1,"../services/supabase":11,"./core/data":25,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[57] = { file: "/app/engine/suggestions.js", deps: {"electron":1,"../services/supabase":11,"./core/data":27,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // New suggestions, for admins: while an admin is signed in, Riftgate looks
 // for suggestions made since they last opened Suggestions (every 10 minutes,
@@ -16976,7 +17412,7 @@ module.exports = { register, parse, fresh };
 
 }
 } };
-__defs[54] = { file: "/app/engine/imports.js", deps: {"electron":1,"fs":4,"path":3,"zlib":41,"adm-zip":10,"../services/http":16,"./core/data":25,"./core/settings":24,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[58] = { file: "/app/engine/imports.js", deps: {"electron":1,"fs":4,"path":3,"zlib":45,"adm-zip":10,"../services/http":16,"./core/data":27,"./core/settings":26,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Bringing your history in from other sites: the export files Letterboxd,
 // Goodreads, IMDb and MyAnimeList give you for free, and your public Steam
@@ -17264,7 +17700,7 @@ module.exports = { register, parseCsv, readFile, letterboxd, goodreads, imdb, my
 
 }
 } };
-__defs[55] = { file: "/app/engine/apps.js", deps: {"../services/github":18,"../services/http":16,"../services/supabase":11,"./core/session":35}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[59] = { file: "/app/engine/apps.js", deps: {"../services/github":18,"../services/http":16,"../services/supabase":11,"./core/session":37}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Applications: community-recommended apps.
 // A public, browsable list of third-party apps recommended by admins —
@@ -17543,7 +17979,7 @@ module.exports = { register };
 
 }
 } };
-__defs[56] = { file: "/app/engine/account.js", deps: {"electron":1,"../services/supabase":11,"./core/session":35}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[60] = { file: "/app/engine/account.js", deps: {"electron":1,"../services/supabase":11,"./core/session":37}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // The Riftgate account in Riftgate 2: sign up, sign in, set a password,
 // sign out, and restoring the session at start.
@@ -17631,7 +18067,7 @@ module.exports = { register };
 
 }
 } };
-__defs[57] = { file: "/app/engine/themes.js", deps: {"electron":1,"fs":4,"path":3,"../services/supabase":11,"./core/session":35,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[61] = { file: "/app/engine/themes.js", deps: {"electron":1,"fs":4,"path":3,"../services/supabase":11,"./core/session":37,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Themes: pictures and theme files through the system file dialogs, and the
 // community gallery.
@@ -17734,7 +18170,7 @@ module.exports = { register };
 
 }
 } };
-__defs[58] = { file: "/app/services/r2-store.js", deps: {"fs":4,"path":3}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[62] = { file: "/app/services/r2-store.js", deps: {"fs":4,"path":3}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Riftgate's own data: the cross-media Journal (status, rating, progress
 // and a note for any game, film, series, anime or book) and interface
@@ -17919,7 +18355,7 @@ module.exports = { register };
 
 }
 } };
-__defs[59] = { file: "/app/engine/sync.js", deps: {"../services/supabase":11,"./core/session":35,"./core/settings":24,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
+__defs[63] = { file: "/app/engine/sync.js", deps: {"../services/supabase":11,"./core/session":37,"./core/settings":26,"./core/window":15}, fn: function (require, module, exports, __filename, __dirname, process, Buffer, global, setTimeout, setInterval, clearTimeout, clearInterval, setImmediate, clearImmediate) {
 {
 // Your Journal, your Seals and your preferences on every device you sign in on (the PC app,
 // the web version, the Android app). Signed in, Riftgate keeps one copy on the server

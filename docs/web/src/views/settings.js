@@ -24,7 +24,7 @@ function setting(title, desc, control) {
     return h("section.setting", null, h("div.grow", null, h("h3", null, title), h("p", null, desc)), control);
 }
 
-const REASON = { offline: "can't be reached", timeout: "too slow to answer", busy: "busy", down: "having trouble", resting: "resting after failing", quota: "at its limit for now", error: "not answering" };
+const REASON = { offline: "can't be reached", timeout: "too slow to answer", busy: "busy", down: "having trouble", resting: "resting after failing", quota: "at its limit for now", error: "not answering", blocked: "blocked on this network" };
 
 // Settings → Sources: what each outside service is for and whether it's
 // answering. When one isn't, rows show what Riftgate saved from it.
