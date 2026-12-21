@@ -45,7 +45,7 @@
 
 /* ---- Rows: card after card --------------------------------------------------------------- */
 .card.rg-enter { animation: rg-card-in 560ms var(--spring-soft) backwards; animation-delay: calc(var(--i, 0) * 38ms); }
-@keyframes rg-card-in { from { opacity: 0; transform: translateY(22px) scale(.94); } }
+@keyframes rg-card-in { from { transform: translateY(18px) scale(.95); } } /* movement only: never from invisible, so nothing blinks */
 
 /* ---- Hover and press: springs ------------------------------------------------------------- */
 .card { transition: transform 420ms var(--spring), filter var(--mid) var(--ease); }

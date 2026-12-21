@@ -73,12 +73,21 @@ export function closeTo(close, posterSelector = ".detail .detail-poster .card-ar
 }
 
 // ---- Rows arrive card by card --------------------------------------------------------------
-// New cards get their place in the row (--i), so CSS can start each a little
-// after the one before. Only the first dozen wait; the rest come with the last.
+// The first time a row fills with real cards, they settle in one after the
+// other (--i: their place in the row; the first dozen wait, the rest come with
+// the last). Only movement, never from invisible: the real cards replace the
+// grey placeholders while the page is still gliding in, and a row that went
+// blank there would blink. Later refills of the same row (more details
+// arriving, a filter) swap in quietly.
 export function watchCards(stage) {
     if (!stage || typeof MutationObserver !== "function") return;
     const mark = (card) => {
-        if (card.dataset.in) return;
+        if (card.dataset.in || card.classList.contains("skeleton")) return;
+        const track = card.parentElement;
+        if (!track || !track.classList.contains("row-track")) return;
+        if (track.dataset.settled && track.dataset.settled !== "0") return; // this row already had its entrance
+        clearTimeout(track._settle);
+        track._settle = setTimeout(() => { track.dataset.settled = "1"; }, 0); // the whole first fill, then never again
         const row = card.parentElement;
         const i = row ? Array.prototype.indexOf.call(row.children, card) : 0;
         card.style.setProperty("--i", String(Math.min(Math.max(i, 0), 12)));
