@@ -64,10 +64,46 @@
 .wn-box, .close-ask-box, .interests-box { animation: rg-pop 520ms var(--spring-soft) both; }
 @keyframes rg-pop { from { opacity: 0; transform: translateY(16px) scale(.94); } }
 
+/* ---- The rift scroll (rift-scroll.js): rows bend, and a constellation under each ---------- */
+.row-track .card-frame {
+    --abs: max(var(--edge, 0), calc(var(--edge, 0) * -1));
+    transform: perspective(720px) rotateY(calc(var(--edge, 0) * -32deg)) skewX(calc(var(--lean, 0) * 1deg)) scale(calc(1 - var(--abs) * .12));
+    transform-origin: calc(50% - var(--edge, 0) * 50%) 50%;
+    opacity: calc(1 - var(--abs) * .55);
+    filter: saturate(calc(1 - var(--abs) * .6));
+}
+.rs { position: relative; height: 28px; margin: 2px 8px 0; cursor: grab; opacity: .5; transition: opacity var(--mid) var(--ease); touch-action: none; user-select: none; }
+.row:hover .rs, .rs.is-scrubbing, .rs.is-peeking { opacity: 1; }
+.rs.is-scrubbing { cursor: grabbing; }
+.rs.is-off { display: none; }
+.rs-line { position: absolute; left: 0; right: 0; top: 50%; height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--amethyst-soft) 40%, transparent) 8%, color-mix(in srgb, var(--rift-pink) 30%, transparent) 92%, transparent); }
+.rs-stars { position: absolute; inset: 0; pointer-events: none; }
+.rs-star { position: absolute; top: 50%; width: 5px; height: 5px; background: var(--dust-2);
+    transform: translate(-50%, -50%) rotate(45deg); transition: transform 380ms var(--spring), background var(--fast), box-shadow var(--fast); }
+.rs-star.is-lit { background: var(--starlight); box-shadow: 0 0 6px var(--amethyst-soft), 0 0 12px color-mix(in srgb, var(--amethyst) 70%, transparent); }
+.rs-star.is-hot { background: var(--rift-pink); transform: translate(-50%, -50%) rotate(45deg) scale(2.2); box-shadow: 0 0 10px var(--rift-pink), 0 0 22px var(--amethyst); }
+.rs-star.is-ghost { opacity: .35; }
+.rs-lens { position: absolute; top: 50%; height: 16px; transform: translateY(-50%); pointer-events: none; border-radius: 8px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--amethyst) 22%, transparent), color-mix(in srgb, var(--rift-pink) 16%, transparent));
+    border: 1px solid color-mix(in srgb, var(--amethyst-soft) 55%, transparent);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--amethyst) 40%, transparent), inset 0 0 10px color-mix(in srgb, var(--rift-pink) 20%, transparent);
+    transition: left 90ms linear, width 90ms linear; }
+.rs-peek { position: absolute; bottom: calc(100% + 6px); z-index: 6; width: 150px; padding: 6px; display: grid; gap: 5px; pointer-events: none;
+    background: var(--nebula); border: 1px solid var(--line-strong);
+    box-shadow: 0 14px 40px rgba(0,0,0,.55), 0 0 18px color-mix(in srgb, var(--amethyst) 30%, transparent);
+    clip-path: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+    transform: translateX(-50%) translateY(8px) scale(.9); opacity: 0;
+    transition: transform 320ms var(--spring), opacity 160ms var(--ease), left 140ms var(--glide); }
+.rs.is-peeking .rs-peek { transform: translateX(-50%); opacity: 1; }
+.rs-peek img { width: 100%; height: 84px; object-fit: cover; display: block; }
+.rs-peek b { font-size: var(--t-xs); font-weight: 600; color: var(--starlight); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* ---- Reduce motion: everything just appears ----------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
     .card.rg-enter, .detail, .wn-box, .close-ask-box, .interests-box,
     .detail.vt-in > * { animation: none !important; }
     .card, .card:hover, .card:active, .btn:hover, .btn:active, .icon-btn:active { transform: none; }
+    .row-track .card-frame { transform: none; opacity: 1; filter: none; }
 }

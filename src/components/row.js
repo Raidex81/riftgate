@@ -16,6 +16,7 @@ import * as D from "../app/data.js";
 import { card, skeletonCard } from "./card.js";
 import { openBrowser } from "./browser.js";
 import { describe, retry } from "../app/sources.js";
+import { riftScroll } from "./rift-scroll.js";
 
 // The same two states on every row when an outside source fails (sources.js):
 // a small "Saved 3 h ago" beside the title when the row shows a saved copy,
@@ -61,7 +62,7 @@ export function row(opts) {
         opts.note ? h("span.row-note", null, opts.note) : count,
         stateSlot,
         h("div.row-tools", null, opts.tools || null, left, right, hideBtn));
-    const el = h("section.row", { "aria-label": opts.title, dataset: { rowId: opts.id || slug(opts.title) } }, head, track);
+    const el = h("section.row", { "aria-label": opts.title, dataset: { rowId: opts.id || slug(opts.title) } }, head, track, riftScroll(track));
 
     function page(dir) { track.scrollBy({ left: dir * (track.clientWidth - 60), behavior: "smooth" }); }
     // shown or not by its contents (an empty row that hides itself); a row you hid stays hidden
