@@ -24,7 +24,8 @@ function seasonOf(d = new Date()) {
     return { season: m < 3 ? "WINTER" : m < 6 ? "SPRING" : m < 9 ? "SUMMER" : "FALL", year: d.getUTCFullYear() };
 }
 
-const plain = (s) => String(s || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "")
+const stripTags = (s) => { let prev; do { prev = s; s = s.replace(/<[^>]*>/g, ""); } while (s !== prev); return s.replace(/</g, ""); };
+const plain = (s) => stripTags(String(s || "").replace(/<br\s*\/?>/gi, "\n"))
     .replace(/&quot;/g, "\"").replace(/&#039;/g, "'").replace(/&amp;/g, "&").replace(/\s*\(Source:[^)]*\)\s*$/i, "").replace(/\n{3,}/g, "\n\n").trim();
 
 // when the next episode airs, as a day and time in Japan (what the Jikan list gave)
