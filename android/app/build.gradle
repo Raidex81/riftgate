@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 
 android {
     namespace 'app.riftgate.android'
-    compileSdk 36
+    compileSdk 37   // androidx.core 1.20 needs 37 to compile against; the app still targets 36
     defaultConfig {
         applicationId 'app.riftgate.android'
         minSdk 26
