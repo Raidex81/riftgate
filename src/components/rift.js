@@ -96,7 +96,9 @@ function rgba(hex, a) {
 const GOLD = { a: "#ffae00", b: "#ff6a00", soft: "#ffe39a", core: "#fffbe8" };
 
 export class Rift {
-    // opts: { cx: 0..1 horizontal centre, cy, scale, intensity, still: never draws by itself (the opening's helper) }
+    // opts: { portal: the ring is left open (hero.js shows the next world through it) and the gem
+    //         is set small into the ring, at its foot; onLayout(): called when it moves or resizes,
+    //         cx: 0..1 horizontal centre, cy, scale, intensity, still: never draws by itself (the opening's helper) }
     constructor(canvas, opts = {}) {
         this.c = canvas;
         this.ctx = canvas.getContext("2d");
@@ -134,7 +136,11 @@ export class Rift {
         const bleed = parseFloat(getComputedStyle(this.c).getPropertyValue("--bleed")) || 0;
         const inner = Math.max(1, this.w - 2 * bleed);
         this.cxPx = bleed + inner * this.o.cx;
-        this.R = Math.min(this.hgt * .32, inner * .19) * this.o.scale;
+        this.R = Math.min(this.hgt * .32, inner * (this.o.fit || .19)) * this.o.scale;
+        // where the gem sits: the middle, or (portal) the foot of the ring
+        this.gemY = this.o.portal ? this.R * 1.32 : 0;
+        this.gemK = this.o.portal ? .4 : 1;
+        if (this.o.onLayout) this.o.onLayout(this);
         // (not while it waits under the opening: it moves as soon as the rift opens)
         if ((this.reduced || !this.running) && !this.o.still && !this.underIntro()) this.draw(0);
     }
@@ -158,7 +164,9 @@ export class Rift {
     stop() { this.running = false; }
     // A strike on demand (clicking the gem): a main bolt and a fork beside it,
     // and the portal flares. Returns false when the gem wasn't hit.
-    hitGem(x, y) { const cx = this.cxPx ?? this.w * this.o.cx, cy = this.hgt * this.o.cy; return Math.hypot(x - cx, y - cy) <= this.R * .95; }
+    hitGem(x, y) { const cx = this.cxPx ?? this.w * this.o.cx, cy = this.hgt * this.o.cy + (this.gemY || 0); return Math.hypot(x - cx, y - cy) <= this.R * .95 * (this.gemK || 1); }
+    // Inside the ring (the open portal), but not on the gem
+    hitPortal(x, y) { return Math.hypot(x - this.cxPx, y - this.hgt * this.o.cy) <= this.R * 1.12 && !this.hitGem(x, y); }
     // golden: a rare golden strike (a secret, see secrets.js)
     strikeNow({ golden = false } = {}) {
         const first = this.bolt(), second = this.bolt(first.ang + Math.PI * (.6 + Math.random() * .8));
@@ -576,10 +584,21 @@ export class Rift {
 
         // Halo
         const pulse = .85 + Math.sin(t * 1.3) * .08;
-        let g = ctx.createRadialGradient(0, 0, R * .2, 0, 0, R * 2.6);
-        g.addColorStop(0, rgba(a, .55 * this.o.intensity * pulse));
-        g.addColorStop(.35, rgba(b, .16 * this.o.intensity));
-        g.addColorStop(1, rgba(a, 0));
+        const portal = !!this.o.portal, gemY = this.gemY || 0;
+        let g;
+        if (portal) {
+            // light spills from the rim, inwards and out; the window itself stays clear
+            g = ctx.createRadialGradient(0, 0, R * .78, 0, 0, R * 2.1);
+            g.addColorStop(0, rgba(a, 0));
+            g.addColorStop(.24, rgba(a, .34 * this.o.intensity * pulse));
+            g.addColorStop(.42, rgba(b, .2 * this.o.intensity * pulse));
+            g.addColorStop(1, rgba(a, 0));
+        } else {
+            g = ctx.createRadialGradient(0, 0, R * .2, 0, 0, R * 2.6);
+            g.addColorStop(0, rgba(a, .55 * this.o.intensity * pulse));
+            g.addColorStop(.35, rgba(b, .16 * this.o.intensity));
+            g.addColorStop(1, rgba(a, 0));
+        }
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.arc(0, 0, R * 2.6, 0, TAU); ctx.fill();
 
@@ -591,12 +610,15 @@ export class Rift {
         }
         if (!dt && !this.bolts.length) for (let i = 0; i < 3; i++) { const bb = this.bolt(); bb.age = bb.strikes[0] + .12; this.bolts.push(bb); }
         ctx.globalCompositeOperation = "lighter";
+        // (in a portal the strikes come out of the gem, at the foot of the ring)
+        ctx.save(); ctx.translate(0, gemY);
         let flash = 0;
         this.bolts = this.bolts.filter((bo) => {
             if (bo.age >= bo.max) return false;
             flash = Math.max(flash, this.drawBolt(bo, dt));
             return true;
         });
+        ctx.restore(); ctx.globalCompositeOperation = "lighter";
         // a strike makes the whole portal glow brighter for a moment
         if (flash > .6) {
             const fg = ctx.createRadialGradient(0, 0, R * .3, 0, 0, R * 2.4);
@@ -642,7 +664,13 @@ export class Rift {
 
         // The gem: Riftgate's own logo (assets/riftgate-gem-mark.png), tinted to
         // the theme's accent; a drawn crystal stands in until it has loaded.
-        const gr = R * .78;
+        const gr = R * .78 * (this.gemK || 1);
+        ctx.save(); ctx.translate(0, gemY);
+        if (portal) { // a dark setting behind the stone, so the runes don't show through it
+            const set = ctx.createRadialGradient(0, 0, gr * .5, 0, 0, gr * 1.5);
+            set.addColorStop(0, "rgba(6,3,14,.92)"); set.addColorStop(.6, "rgba(6,3,14,.6)"); set.addColorStop(1, "rgba(6,3,14,0)");
+            ctx.fillStyle = set; ctx.beginPath(); ctx.arc(0, 0, gr * 1.5, 0, TAU); ctx.fill();
+        }
         const core = [0, gr * .08];
         const tinted = this.logoSprite(gr);
         if (tinted) {
@@ -669,12 +697,13 @@ export class Rift {
         g = ctx.createRadialGradient(core[0], core[1], 0, core[0], core[1], gr * .7);
         g.addColorStop(0, rgba("#ffffff", .35 * pulse)); g.addColorStop(1, rgba(a, 0));
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(core[0], core[1], gr * .7, 0, TAU); ctx.fill();
+        ctx.restore();
 
         // Shards drifting inward
         ctx.globalCompositeOperation = "lighter";
         this.shards.forEach((s, i) => {
             if (dt) { s.d -= s.speed * dt / 1000; s.rot += s.spin * dt / 1000; s.ang += .05 * dt / 1000; }
-            if (s.d < 1.15) this.shards[i] = s = this.newShard(false);
+            if (s.d < (portal ? 1.62 : 1.15)) this.shards[i] = s = this.newShard(false);
             const x = Math.cos(s.ang) * R * s.d, y = Math.sin(s.ang) * R * s.d * .8;
             const alpha = Math.min(1, (3.2 - s.d) / 1.2) * .7;
             ctx.save(); ctx.translate(x, y); ctx.rotate(s.rot);

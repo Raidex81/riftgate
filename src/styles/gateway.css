@@ -1,0 +1,377 @@
+/* Riftgate — the gateway look: art first, one loud moment (the rift as a
+   window onto the next world), and everything around it quieter. Loaded after
+   the other sheets. */
+
+/* ---- Type ------------------------------------------------------------------
+   Saira's widths: condensed for titles, a touch narrow for labels. */
+h1, h2, h3, h4, .hero-title, .mood-label, .stat b, .pulse-item b { font-stretch: 78%; }
+h1 { font-weight: 700; }
+.view-head h1 { font-size: 46px; line-height: .95; }
+.row-head h2 { font-size: 25px; font-weight: 650; }
+.nav-item, .btn, .chip, .tag { font-stretch: 94%; }
+.nav-item { font-weight: 500; }
+
+/* ---- The gateway ------------------------------------------------------------ */
+.hero { height: clamp(400px, 53vh, 660px); border-bottom: 0; background: none;
+    mask-image: linear-gradient(#000 calc(100% - 210px), transparent); -webkit-mask-image: linear-gradient(#000 calc(100% - 210px), transparent); }
+.hero-art, .hero-art.on { opacity: 0; transition: opacity 700ms var(--ease); background-position: center 38%; z-index: -4; will-change: transform; }
+.hero.is-on .hero-art { opacity: 1; }
+.hero-beyond { position: absolute; inset: 0; z-index: -2; clip-path: circle(0 at 76% 47%); }
+.hero-beyond-art { position: absolute; inset: 0; background-size: cover; background-position: center 38%; transform: scale(.8); }
+.hero-beyond::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--void) 45%, transparent), transparent 40%); }
+/* dark where the words are, clear where the world is, and into the page at its foot */
+.hero::before {
+    z-index: -3;
+    background:
+        linear-gradient(0deg, color-mix(in srgb, var(--void) 78%, transparent) 4%, color-mix(in srgb, var(--void) 48%, transparent) 26%, transparent 56%),
+        linear-gradient(90deg, color-mix(in srgb, var(--void) 90%, transparent) 0%, color-mix(in srgb, var(--void) 66%, transparent) 30%, transparent 62%);
+}
+:root[data-wallpaper] .hero::before { background:
+        linear-gradient(0deg, color-mix(in srgb, var(--void) 88%, transparent) 1%, transparent 40%),
+        linear-gradient(90deg, color-mix(in srgb, var(--void) 90%, transparent) 0%, color-mix(in srgb, var(--void) 66%, transparent) 30%, transparent 62%); }
+.hero.portal-hover .hero-beyond-art { transform: scale(.86); }
+.hero-beyond-art { transition: transform 700ms var(--glide); }
+.hero-copy { max-width: calc(700px + var(--bleed, 0px)); padding-bottom: 56px; }
+.hero-title { font-size: clamp(46px, 5.6vw, 92px); font-weight: 750; font-stretch: 72%; line-height: .9; letter-spacing: -.012em; text-shadow: 0 2px 30px color-mix(in srgb, var(--void) 70%, transparent); }
+.hero-kicker { color: var(--starlight); font-size: var(--t-md); }
+.hero-kicker svg { color: var(--amethyst-soft); }
+.hero-desc { color: var(--starlight); font-size: 16.5px; max-width: 46ch; text-shadow: 0 1px 12px color-mix(in srgb, var(--void) 80%, transparent); }
+/* each highlight's bar fills while it's on */
+.hero-dots { bottom: 28px; gap: 8px; }
+.hero-dots button { width: 26px; height: 16px; background: none; position: relative; }
+.hero-dots button[aria-current="true"] { width: 64px; background: none; }
+.hero-dots button::before, .hero-dots button i { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 3px; background: color-mix(in srgb, #fff 34%, transparent); }
+.hero-dots button:hover::before { background: color-mix(in srgb, #fff 60%, transparent); }
+.hero-dots button i { background: var(--energy); transform: scaleX(0); transform-origin: 0 50%; }
+.hero-dots button[aria-current="true"] i { animation: rg-fill 9s linear both; }
+@keyframes rg-fill { to { transform: scaleX(1); } }
+
+/* ---- What matters today: one quiet line, not five boxes -------------------- */
+.pulse { gap: 0; margin: calc(var(--s4) * -1) 0 var(--s6); flex-wrap: nowrap; overflow: auto hidden; scrollbar-width: none; }
+.pulse::-webkit-scrollbar { display: none; }
+:root .app .pulse .pulse-item { flex: none; background: none; border: 0; box-shadow: none; clip-path: none; backdrop-filter: none; padding: var(--s1) var(--s6); align-items: baseline; gap: var(--s2); color: var(--dust); font-size: var(--t-md); border-left: 1px solid var(--line); border-radius: 0; transition: color var(--fast); }
+:root .app .pulse .pulse-item:first-child { padding-left: 0; border-left: 0; }
+:root .app .pulse .pulse-item svg { display: none; }
+.pulse-item b { font-size: 30px; font-weight: 650; line-height: 1; transition: color var(--fast); }
+.pulse-item:hover { color: var(--starlight); }
+.pulse-item:hover b { color: var(--amethyst-soft); }
+
+/* ---- What do you want to do today: each door in its own colour --------------- */
+.today-band { margin: 0 0 var(--s8); }
+.today-band .mood { --m: var(--amethyst); display: grid; grid-template-columns: auto 1fr; column-gap: var(--s3); align-items: center; align-content: center; min-height: 84px; padding: var(--s3) var(--s4); overflow: hidden; }
+.today-band .mood > .mood-gem { grid-row: 1 / 3; margin: 0; width: 42px; height: 42px; color: var(--m); background: color-mix(in srgb, var(--m) 18%, transparent); transition: transform 420ms var(--spring); }
+.today-band .mood .mood-label { align-self: end; font-size: 20px; }
+.today-band .mood .mood-hint { align-self: start; font-size: var(--t-xs); line-height: 1.3; }
+.today-band .mood:nth-child(2) { --m: var(--rift-pink); }
+.today-band .mood:nth-child(3) { --m: var(--type-film); }
+.today-band .mood:nth-child(4) { --m: var(--type-book); }
+.today-band .mood:not(.energy):hover, .today-band .mood:not(.energy):focus-visible { border-color: var(--m); background: linear-gradient(120deg, color-mix(in srgb, var(--m) 26%, var(--nebula-2)), var(--nebula) 80%); }
+.today-band .mood:hover .mood-gem { transform: scale(1.12) rotate(-5deg); }
+.today-band .mood.energy .mood-gem { color: var(--on-accent); background: rgba(255,255,255,.18); }
+
+/* ---- Cards: the picture is the card -------------------------------------------
+   On the gem and rounded surfaces the box around each cover goes; the words sit
+   on the page. Glass, soft, neon and brutal keep the frames that make them. */
+.card-info { min-height: 0; }
+.card-foot { margin-top: 0; padding-top: 3px; }
+.card-title { font-size: 15px; }
+.card .status, .card-info .status { position: static; align-self: flex-start; height: auto; margin-top: 3px; padding: 0; gap: 7px; background: none; border: 0; clip-path: none; backdrop-filter: none; font-size: var(--t-sm); }
+.status b { color: var(--starlight-2); font-weight: 500; }
+.card-progress { position: absolute; left: 0; bottom: 0; height: 4px; z-index: 2; background: var(--energy); box-shadow: 0 0 12px var(--amethyst); }
+:root:is([data-surface="gem"], [data-surface="round"], :not([data-surface])) .card {
+    .card-frame { background: none; padding: 0; clip-path: none; border-radius: 0; overflow: visible; }
+    .card-body { background: none; clip-path: none; border-radius: 0; overflow: visible; }
+    .card-info { box-shadow: none; padding: var(--s3) 2px 0; }
+    .card-art { clip-path: polygon(var(--cut-lg) 0, 100% 0, 100% calc(100% - var(--cut-lg)), calc(100% - var(--cut-lg)) 100%, 0 100%, 0 var(--cut-lg)); background: var(--nebula-2); }
+}
+:root[data-surface="round"] .card .card-art { clip-path: inset(0 round 14px); }
+.card-art::after { height: 30%; opacity: .55; }
+.tag { top: 0; left: auto; right: 0; max-width: 78%; padding: 4px 10px; clip-path: polygon(0 0, 100% 0, 100% 100%, 9px 100%, 0 calc(100% - 9px)); background: color-mix(in srgb, var(--void) 78%, transparent); backdrop-filter: none; }
+.tag.right { right: 0; }
+.tag:not(.right) { right: auto; left: 0; padding-left: 20px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%); }
+.tag.provider { padding-left: 20px; }
+.tag.hot { font-weight: 700; }
+/* the glow is one blurred shape that fades in, instead of a filter redrawn over the whole picture */
+.card:hover, .card:focus-visible { filter: none; }
+.card::before { content: ""; position: absolute; inset: 6% 4% 20%; z-index: -1; background: linear-gradient(160deg, var(--tc, var(--amethyst)), var(--rift-pink)); filter: blur(26px); opacity: 0; transition: opacity 320ms var(--ease); pointer-events: none; }
+.card:is(:hover, :focus-visible, .gp-focus)::before { opacity: .62; }
+:root[data-glow="0"] .card::before { display: none; }
+:root[data-glow="2"] .card:hover::before { opacity: .95; filter: blur(38px); }
+:root[data-glow="2"] .card:hover { filter: none !important; }
+/* the cover turns to the pointer and catches the light */
+@media (hover: hover) and (pointer: fine) {
+    .card-art { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 380ms var(--glide); }
+    .card-art::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 260ms;
+        background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.34), rgba(255,255,255,.08) 28%, transparent 56%); mix-blend-mode: soft-light; }
+    .card:hover .card-art::before { opacity: 1; }
+}
+.card:focus-visible .card-art { box-shadow: inset 0 0 0 3px var(--amethyst-soft); }
+
+/* ---- Rows ------------------------------------------------------------------------ */
+.row { margin-bottom: 44px; }
+.row-head .see-all { opacity: .85; font-weight: 600; }
+.row-head .see-all svg { transition: transform 360ms var(--spring); }
+.row-head .see-all:hover svg { transform: translateX(5px); }
+.row-arrow { opacity: .45; transition: opacity var(--fast), color var(--fast), border-color var(--fast), transform 360ms var(--spring); }
+.row:hover .row-arrow, .row-arrow:focus-visible { opacity: 1; }
+.row-arrow:active { transform: scale(.88); }
+/* a card only bends while it's cut off at an edge or the row is moving */
+.row-track .card-frame { transform: none; opacity: 1; filter: none; }
+.row-track .card.is-bent .card-frame, .row-track.is-leaning .card-frame {
+    transform: perspective(720px) rotateY(calc(var(--edge, 0) * -32deg)) skewX(calc(var(--lean, 0) * 1deg)) scale(calc(1 - var(--abs) * .12));
+    transform-origin: calc(50% - var(--edge, 0) * 50%) 50%;
+    opacity: calc(1 - var(--abs) * .55);
+}
+/* the row's own thread: a hairline at rest, its constellation under the pointer */
+.rs { height: 22px; opacity: 1; }
+.rs-line { background: var(--line); }
+.rs-lens { height: 3px; border: 0; border-radius: 3px; background: var(--energy); box-shadow: 0 0 10px color-mix(in srgb, var(--amethyst) 60%, transparent); transition: height 320ms var(--spring), border-radius 320ms, background 200ms, left 90ms linear, width 90ms linear; }
+.rs-star { transform: translate(-50%, -50%) rotate(45deg) scale(0); }
+.rs:hover .rs-star, .rs.is-scrubbing .rs-star { transform: translate(-50%, -50%) rotate(45deg); }
+.rs:hover .rs-star.is-hot, .rs.is-scrubbing .rs-star.is-hot { transform: translate(-50%, -50%) rotate(45deg) scale(2.2); }
+.rs:hover .rs-lens, .rs.is-scrubbing .rs-lens { height: 18px; border-radius: 9px; background: linear-gradient(90deg, color-mix(in srgb, var(--amethyst) 34%, transparent), color-mix(in srgb, var(--rift-pink) 26%, transparent)); }
+
+/* ---- The page's scrollbar: the rift thread (page-scroll.js) ------------------------ */
+.stage { scrollbar-width: none; }
+.stage::-webkit-scrollbar { display: none; }
+.app > .page-thread { position: absolute; z-index: 20; grid-area: auto; top: var(--titlebar-h); bottom: 0; right: 0; width: 20px; cursor: pointer; touch-action: none; --burn: 0; }
+.app:has(> .facts:not([hidden])) > .page-thread { bottom: 34px; }
+.page-thread.is-off { display: none; }
+.pt-line { position: absolute; top: 8px; bottom: 8px; right: 4px; width: 1px; background: linear-gradient(transparent, var(--line-strong) 6%, var(--line-strong) 94%, transparent); opacity: .5; }
+.pt-thumb { position: absolute; top: 0; right: 3px; width: 3px; border-radius: 3px; pointer-events: none; background: linear-gradient(var(--amethyst), var(--rift-pink)); opacity: .55;
+    box-shadow: 0 0 calc(4px + var(--burn) * 22px) color-mix(in srgb, var(--rift-pink) calc(30% + var(--burn) * 60%), transparent);
+    transition: width 320ms var(--spring), opacity 260ms, box-shadow 300ms; }
+.page-thread.is-moving .pt-thumb { opacity: 1; }
+.page-thread:hover .pt-thumb, .page-thread.is-dragging .pt-thumb { width: 8px; opacity: 1; }
+.pt-mark { position: absolute; right: 0; width: 20px; height: 16px; margin-top: -8px; opacity: 0; transition: opacity 200ms; }
+.pt-mark::before { content: ""; position: absolute; right: 4px; top: 5px; width: 6px; height: 6px; background: var(--dust); transform: rotate(45deg); transition: transform 320ms var(--spring), background 160ms; }
+.pt-mark.is-on::before { background: #fff; box-shadow: 0 0 10px var(--rift-pink); }
+.pt-mark b { position: absolute; right: 26px; top: 50%; padding: 4px 11px; font: 600 var(--t-sm)/1.3 var(--font); font-style: normal; white-space: nowrap; color: var(--starlight-2); background: color-mix(in srgb, var(--nebula) 94%, transparent); border: 1px solid var(--line-strong);
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+    transform: translate(10px, -50%); opacity: 0; pointer-events: none; transition: transform 300ms var(--spring), opacity 160ms; }
+.page-thread:hover .pt-mark, .page-thread.is-dragging .pt-mark { opacity: 1; }
+.pt-mark:hover::before { transform: rotate(45deg) scale(1.7); background: var(--rift-pink); }
+.pt-mark:hover b, .page-thread.is-dragging .pt-mark.is-on b { opacity: 1; transform: translate(0, -50%); color: var(--hi); }
+
+/* ---- Pages: the new one is torn open across the old ----------------------------------
+   One slanted edge sweeping over (the gem's cut, at full size). No blur: it was the
+   heaviest part of changing page. */
+::view-transition-group(rg-stage) { animation-duration: 520ms; }
+::view-transition-old(rg-stage), :root[data-vt-dir="up"]::view-transition-old(rg-stage) { animation: rg-leave 520ms var(--glide) both; }
+::view-transition-new(rg-stage) { animation: rg-tear 560ms cubic-bezier(.65, 0, .15, 1) both; }
+:root[data-vt-dir="up"]::view-transition-new(rg-stage) { animation: rg-tear-up 560ms cubic-bezier(.65, 0, .15, 1) both; }
+@keyframes rg-leave { to { transform: scale(.965); opacity: .25; } }
+@keyframes rg-tear { from { clip-path: polygon(0 100%, 100% 118%, 100% 118%, 0 118%); transform: translateY(40px); } to { clip-path: polygon(0 -18%, 100% 0, 100% 118%, 0 118%); transform: none; } }
+@keyframes rg-tear-up { from { clip-path: polygon(0 -18%, 100% -18%, 100% -18%, 0 0); transform: translateY(-40px); } to { clip-path: polygon(0 -18%, 100% -18%, 100% 100%, 0 118%); transform: none; } }
+
+/* ---- Buttons -------------------------------------------------------------------------- */
+.btn.primary { position: relative; overflow: hidden; }
+.btn.primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%); transform: translateX(-110%); }
+.btn.primary:hover::after, .btn.primary:focus-visible::after { transform: translateX(110%); transition: transform 700ms var(--glide); }
+.nav-item svg { transition: transform 360ms var(--spring); }
+.nav-item:hover svg { transform: translateX(2px) scale(1.1); }
+
+/* ---- Over a picture: one even veil, instead of a dark patch behind every word ---------- */
+:root[data-wallpaper] .stage { background: linear-gradient(90deg, color-mix(in srgb, var(--void) 74%, transparent), color-mix(in srgb, var(--void) 56%, transparent)); }
+:root[data-wallpaper] .view :is(.row-note, .empty) { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+:root[data-wallpaper] .view :is(.chip, .btn:not(.primary), .input, select, .icon-btn, .view-state) { backdrop-filter: none; -webkit-backdrop-filter: none; background-color: color-mix(in srgb, var(--void) 78%, transparent); }
+
+:root[data-wallpaper]:is([data-surface="gem"], [data-surface="round"]) .view .chip.chip:is([aria-pressed="true"], [aria-selected="true"]) { color: var(--void); background: var(--hi); }
+
+/* ---- Moving with the page (drawn by the graphics card, no script) ----------------------- */
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        .hero-copy { animation: rg-copy-off linear both; animation-timeline: scroll(nearest); animation-range: 60px 460px; }
+        .hero-art { animation: rg-sink linear both; animation-timeline: scroll(nearest); animation-range: 0 620px; }
+        .row-head h2, .row > .row-track { animation: rg-settle linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+        .row > .row-track { --rise: 46px; }
+    }
+}
+@keyframes rg-copy-off { to { translate: 0 60px; opacity: 0; } }
+@keyframes rg-sink { to { translate: 0 110px; } }
+@keyframes rg-settle { from { translate: 0 var(--rise, 22px); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-dots button[aria-current="true"] i { animation: none; transform: none; }
+    .card-art, .card:hover .card-art img { transform: none; }
+    .card-art::before { display: none; }
+    .btn.primary::after { display: none; }
+    .today-band .mood:hover .mood-gem, .nav-item:hover svg, .hero.portal-hover .hero-beyond-art { transform: none; }
+    .hero-beyond-art { transform: none; }
+}
+@media (max-width: 1300px) { .today-band .moods { gap: var(--s3); } }
+
+/* =================================================================================
+   The frame. The world you're looking at fills the whole window; the menu and the
+   title bar float over it. (On a phone the frame is web/mobile.css's.)
+   ================================================================================= */
+.tb-word { display: none; }
+.mast-art { position: absolute; top: 0; left: 0; right: 0; height: 560px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 900ms var(--ease);
+    background-size: cover; background-position: center 34%;
+    mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.72) 38%, transparent 96%); -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.72) 38%, transparent 96%); }
+.mast-art.on { opacity: .8; }
+.mast-art.is-wash { filter: blur(46px) saturate(1.5); inset-block-start: -60px; }
+.mast-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--void) 82%, transparent), transparent 74%); }
+.view.has-mast { position: relative; isolation: isolate; }
+
+@media (min-width: 761px) {
+    :root { --rail-w: 92px; --titlebar-h: 56px; --gutter: 40px; }
+    .app { grid-template-columns: 1fr; }
+    .app > .stage { grid-column: 1; grid-row: 1 / 3; }
+    .view { padding: calc(var(--titlebar-h) + var(--s8)) var(--gutter) 96px calc(var(--rail-w) + var(--gutter)); }
+
+    /* the title bar: only what's in it */
+    .app > .facts { grid-column: 1; grid-row: 3; }
+    .app > .titlebar { grid-column: 1; grid-row: 1; border: 0; background: none; backdrop-filter: none; padding-left: 28px; }
+    .titlebar::before { content: ""; position: absolute; inset: 0 0 -26px; z-index: -1; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--void) 82%, transparent), color-mix(in srgb, var(--void) 40%, transparent) 55%, transparent); }
+    .tb-word { display: block; -webkit-app-region: no-drag; font-size: 19px; font-weight: 800; font-stretch: 112%; letter-spacing: .3em; color: var(--hi); text-shadow: 0 0 22px color-mix(in srgb, var(--amethyst) 80%, transparent); }
+    .tb-word { transition: opacity 260ms, transform 420ms var(--glide); }
+    .titlebar::before { opacity: .75; transition: opacity 300ms; }
+    .app.is-scrolled .tb-word { opacity: 0; transform: translateX(-14px); pointer-events: none; }
+    .app.is-scrolled .titlebar::before { opacity: 1; background: linear-gradient(color-mix(in srgb, var(--void) 96%, transparent) 20%, color-mix(in srgb, var(--void) 74%, transparent) 62%, transparent); }
+    .app.is-wide .stage { background: none; }
+    :root .search-trigger { position: absolute; left: 50%; top: 11px; margin: 0; width: min(430px, 34vw); height: 34px; transform: translateX(-50%); padding: 0 14px; color: var(--starlight-2); background: color-mix(in srgb, var(--starlight) 11%, color-mix(in srgb, var(--void) 55%, transparent)); border: 0; transition: width 420ms var(--glide), background var(--fast); }
+    :root .search-trigger:hover { width: min(500px, 38vw); background: color-mix(in srgb, var(--starlight) 18%, color-mix(in srgb, var(--void) 55%, transparent)); }
+    .search-trigger kbd { border: 0; background: none; }
+
+    /* the menu: a floating strip of crystals that opens under the pointer */
+    .app > .rail { position: absolute; z-index: 31; left: 16px; top: 50%; transform: translateY(-48%); width: 60px; max-height: calc(100% - 96px); padding: 10px 0; overflow: hidden;
+        border: 0; background: color-mix(in srgb, var(--void) 58%, transparent); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
+        clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+        transition: width 380ms var(--glide), background 260ms; }
+    /* a short window: the sections scroll, Surprise me and Settings stay */
+    .rail .nav { flex: 1 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: none; }
+    .rail .nav::-webkit-scrollbar { display: none; }
+    .rail .brand, .rail .rail-foot { flex: none; }
+    .app > .rail:is(:hover, :focus-within) { width: 236px; background: color-mix(in srgb, var(--void) 84%, transparent); }
+    :root[data-tone="light"] .app > .rail { background: color-mix(in srgb, var(--nebula) 78%, transparent); }
+    .rift-line { display: none; }
+    .rail .brand { justify-content: flex-start; padding: 2px 0 8px 11px; gap: 14px; }
+    .rail .brand-text { display: grid; }
+    .brand-tagline { font-size: 7px; }
+    .rail .nav { padding: 0 8px; gap: 1px; }
+    .rail .nav-group-label { display: block; height: 13px; padding: 0; margin: 0 8px; font-size: 0; position: relative; }
+    .rail .nav-group-label::before { content: ""; position: absolute; left: 0; width: 28px; top: 6px; height: 1px; background: color-mix(in srgb, var(--starlight) 22%, transparent); }
+    .rail .nav .nav-group-label:first-child { display: none; }
+    :root .rail .nav-item { justify-content: flex-start; height: 41px; padding: 0 0 0 11px; gap: 19px; color: var(--starlight-2); font-size: 15px; flex: none; width: 220px; }
+    .rail:not(:hover, :focus-within) .nav-item { width: 44px; }
+    .rail .nav-item svg { width: 21px; height: 21px; }
+    .rail .nav-item span { display: block; }
+    .rail .brand-text, .rail .account-chip .who { display: grid; }
+    .rail .nav-item span, .rail .brand-text, .rail .account-chip .who { opacity: 0; transform: translateX(-10px); transition: opacity 180ms, transform 380ms var(--glide); white-space: nowrap; }
+    .rail:is(:hover, :focus-within) :is(.nav-item span, .brand-text, .account-chip .who) { opacity: 1; transform: none; }
+    :root .rail .nav-item:hover { color: var(--hi); background: color-mix(in srgb, var(--starlight) 10%, transparent); }
+    :root .rail .nav-item[aria-current="page"] { color: var(--void); background: var(--hi); font-weight: 650; }
+    .rail .nav-item[aria-current="page"] svg { color: inherit; filter: none; }
+    .rail .nav-badge { position: absolute; top: 2px; left: 26px; right: auto; min-width: 17px; height: 17px; padding: 0 4px; font-size: 10px; }
+    .rail .rail-foot { margin-top: 0; padding: 8px 8px 0; gap: 1px; }
+    .rail .rail-foot .today-btn { justify-content: flex-start; width: 100%; height: 44px; padding: 0 0 0 13px; gap: 19px; margin-bottom: 6px; overflow: hidden; color: var(--on-accent); background: var(--energy); }
+    .rail .rail-foot .today-btn span { opacity: 0; transition: opacity 180ms; }
+    .rail:is(:hover, :focus-within) .today-btn span { opacity: 1; }
+    .rail .account-chip { overflow: hidden; }
+    .rail .rail-version { display: none; }
+    .app > .page-thread { top: calc(var(--titlebar-h) + 10px); }
+
+    /* ---- Nexus: one scene ------------------------------------------------------------- */
+    .view[data-view="nexus"] { padding-top: 0; }
+    .hero { height: max(600px, calc(100vh - 54px)); margin: 0 calc((var(--gutter) + var(--bleed, 0px)) * -1) -196px calc((var(--gutter) + var(--rail-w) + var(--bleed, 0px)) * -1); }
+    .hero-copy { padding: 0 var(--gutter) 236px calc(var(--gutter) + var(--rail-w) + var(--bleed, 0px)); max-width: calc(860px + var(--bleed, 0px)); }
+    .hero-title { font-size: clamp(64px, 8.2vw, 148px); font-weight: 800; font-stretch: 62%; line-height: .84; letter-spacing: -.015em; }
+    .hero-dots { bottom: 244px; }
+    .hero > .yule-scene { bottom: 210px; } /* the tree and the fire stand above the doors */
+    .pulse, .today-band { position: relative; z-index: 2; }
+    .pulse { margin: 0 0 22px; }
+
+    /* what do you want to do today: five doors, in type */
+    :root .app .today-band { display: grid; grid-template-columns: 1fr; gap: 0; margin: 0 0 66px; border-top: 1px solid color-mix(in srgb, var(--starlight) 20%, transparent); padding-top: 14px; }
+    .today-band-copy { display: flex; align-items: baseline; gap: 14px; }
+    .today-band-copy h2 { font-size: 17px; font-weight: 600; font-stretch: 90%; }
+    .today-band-copy p { margin: 0; }
+    :root .app .today-band .moods { display: flex; gap: 0; justify-content: space-between; }
+    :root .app .today-band .mood.mood { display: block; position: relative; flex: 0 1 auto; min-height: 0; padding: 4px 0 12px; background: none; border: 0; box-shadow: none; clip-path: none; border-radius: 0; backdrop-filter: none; overflow: visible; transform: none; text-align: left; }
+    :root .app .today-band .mood.energy.energy { background: none !important; }
+    :root .app .today-band .mood > .mood-gem { display: none; }
+    :root .app .today-band .mood .mood-label { display: block; font-size: clamp(38px, 4.3vw, 76px); font-weight: 800; font-stretch: 62%; line-height: 1; letter-spacing: -.01em; color: var(--hi); transition: color 200ms, transform 460ms var(--spring); transform-origin: 0 100%; white-space: nowrap; }
+    :root .app .today-band .mood .mood-hint { display: block; margin-top: 3px; color: var(--starlight-2); font-size: var(--t-sm); opacity: .72; }
+    :root .app .today-band .mood::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: linear-gradient(90deg, var(--m), transparent); transform: scaleX(0); transform-origin: 0 50%; transition: transform 460ms var(--glide); }
+    :root .app .today-band .mood:is(:hover, :focus-visible) .mood-label { color: var(--m); transform: translateY(-4px) scale(1.045); }
+    :root .app .today-band .mood:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+    :root .app .today-band .mood:is(:hover, :focus-visible) .mood-hint { opacity: 1; }
+    :root .app .today-band .mood.energy .mood-label { background: linear-gradient(100deg, var(--amethyst-soft), var(--rift-pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .today-band .moods:has(.mood:hover) .mood:not(:hover) .mood-label { opacity: .45; }
+    .today-band .mood .mood-label { transition: color 200ms, opacity 260ms, transform 460ms var(--spring); }
+
+    /* ---- Sections: a title the size of a poster ---------------------------------------- */
+    .view:not([data-view="nexus"]) > .view-head { min-height: clamp(180px, 26vh, 300px); align-items: flex-end; margin-bottom: 44px; }
+    .view > .mast-art { left: calc(var(--bleed, 0px) * -1); right: calc(var(--bleed, 0px) * -1); }
+    .view-head h1 { font-size: clamp(72px, 9vw, 164px); font-weight: 800; font-stretch: 60%; line-height: .82; letter-spacing: -.015em; }
+    .view-head p { margin-top: 32px; font-size: 16px; color: var(--starlight-2); }
+
+    /* ---- Rows ---------------------------------------------------------------------------- */
+    .row { margin-bottom: 60px; }
+    .row-head { margin-bottom: var(--s3); }
+    .row-head h2 { font-size: 34px; font-weight: 750; font-stretch: 68%; letter-spacing: 0; }
+    .row-head h2 svg { display: none; }
+    .row-track { gap: 20px; }
+
+    /* ---- Details: a page of its own ---------------------------------------------------------- */
+    .detail { --col: min(1160px, calc(100vw - 2 * var(--gutter))); width: 100vw; border: 0; background: var(--void); }
+    .detail-cover { height: 72vh; background-position: center 30%; }
+    .detail-cover::after { background: linear-gradient(0deg, var(--void) 2%, color-mix(in srgb, var(--void) 62%, transparent) 40%, transparent 78%), linear-gradient(90deg, color-mix(in srgb, var(--void) 72%, transparent), transparent 65%); }
+    .detail > :not(.detail-cover, .detail-close) { width: var(--col); margin-left: auto; margin-right: auto; padding-left: 0; padding-right: 0; }
+    .detail > .detail-main { grid-template-columns: 252px 1fr; gap: 48px; align-items: end; margin-top: -40vh; padding-bottom: 44px; }
+    .detail-poster { width: 252px; }
+    .detail h1 { font-size: clamp(56px, 6.6vw, 120px); font-weight: 800; font-stretch: 62%; line-height: .86; letter-spacing: -.015em; }
+    .detail-meta { font-size: 15px; color: var(--starlight-2); }
+    .detail > .journal-box { padding: 24px 28px; margin-bottom: 36px; }
+    .detail-section h3 { font-size: 26px; font-family: var(--font-display); font-stretch: 68%; color: var(--starlight); }
+    .detail-desc { font-size: 16.5px; }
+    .detail-close { position: fixed; top: 20px; right: 28px; width: 46px; height: 46px; z-index: 5; }
+}
+@media (min-width: 761px) and (max-height: 760px) { .rail .nav-item { height: 36px; } .hero-title { font-size: clamp(54px, 6.4vw, 96px); } }
+@media (min-width: 761px) and (max-width: 1180px) { .today-band .mood .mood-hint, .today-band-copy p { display: none !important; } .hero-copy { max-width: 58%; } }
+
+/* covers with a wide lead: the first title of a row, large, its name on the picture */
+.card.lead { width: calc(var(--card-w) * 2.72); }
+.card.lead .card-art { aspect-ratio: auto; height: calc(var(--card-w) * 1.5); }
+:root .card.lead.lead .card-info { position: absolute; left: 0; right: 0; bottom: auto; top: 0; height: calc(var(--card-w) * 1.5); justify-content: flex-end; padding: 26px 28px; z-index: 2; pointer-events: none; background: linear-gradient(0deg, color-mix(in srgb, var(--void) 86%, transparent), transparent 58%); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut-lg)), calc(100% - var(--cut-lg)) 100%, 0 100%); }
+.card.lead .card-title { font-family: var(--font-display); font-size: clamp(30px, 3.1vw, 54px); font-weight: 800; font-stretch: 62%; line-height: .9; }
+
+/* the light of the world you're looking at, over the whole page */
+.app > .ambient::before { filter: blur(70px) saturate(1.5); opacity: .62; }
+.app > .ambient::after { background: linear-gradient(180deg, color-mix(in srgb, var(--void) 34%, transparent), color-mix(in srgb, var(--void) 66%, transparent) 60%, color-mix(in srgb, var(--void) 84%, transparent)); }
+:root[data-tone="light"] .app > .ambient::before { opacity: .3; }
+
+/* ---- Surfaces on the gem and rounded styles: light, not boxes ------------------------- */
+:root:is([data-surface="gem"], [data-surface="round"]) {
+    .btn { font-weight: 650; border: 0; background: color-mix(in srgb, var(--starlight) 14%, color-mix(in srgb, var(--void) 66%, transparent)); }
+    .btn:hover { background: color-mix(in srgb, var(--starlight) 24%, color-mix(in srgb, var(--void) 45%, transparent)); }
+    .btn.primary { color: var(--void); background: var(--hi); box-shadow: none; }
+    .btn.primary:hover { color: var(--on-accent); background: var(--energy); filter: none; }
+    .btn.primary::after { display: none; }
+    .rail-foot .today-btn.primary { color: var(--on-accent); background: var(--energy); }
+    .chip { border: 0; color: var(--starlight); background: color-mix(in srgb, var(--starlight) 10%, color-mix(in srgb, var(--void) 55%, transparent)); }
+    .chip:hover { color: var(--hi); background: color-mix(in srgb, var(--starlight) 18%, transparent); }
+    .chip[aria-pressed="true"], .chip[aria-selected="true"] { color: var(--void); background: var(--hi); font-weight: 650; }
+    .chip[aria-pressed="true"] .n { color: inherit; opacity: .6; }
+    :is(.input, textarea) { border: 0; background-color: color-mix(in srgb, var(--starlight) 9%, color-mix(in srgb, var(--void) 66%, transparent)); }
+    .input::placeholder { color: var(--dust); }
+    .input:focus { box-shadow: inset 0 -2px 0 var(--amethyst); }
+    .icon-btn, .row-arrow { border: 0; color: var(--starlight); background: color-mix(in srgb, var(--starlight) 11%, color-mix(in srgb, var(--void) 45%, transparent)); }
+    .icon-btn:hover, .row-arrow:hover { color: var(--void); background: var(--hi); }
+    :is(.setting, .journal-box, .interest, .services, .promote, .account-box, .studio-panel, .seal-tile, .notice, .advent-band) { border-color: transparent; background: color-mix(in srgb, var(--starlight) 6%, color-mix(in srgb, var(--void) 42%, transparent)); }
+    .stat { border: 0; background: none; padding-left: 0; }
+    .stat b { font-size: clamp(48px, 5vw, 84px); font-weight: 800; font-stretch: 62%; line-height: .9; }
+    .seal-tile { clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+}
+
+/* the details open like the rift: from the middle, outwards */
+@media (min-width: 761px) {
+    .detail { animation-name: rg-open; }
+    ::view-transition-new(rg-panel) { animation: rg-open 520ms var(--glide) both; }
+    ::view-transition-old(rg-panel) { animation: rg-shut 280ms cubic-bezier(.4, 0, 1, 1) both; }
+}
+@keyframes rg-open { from { opacity: 0; transform: scale(1.05); } }
+@keyframes rg-shut { to { opacity: 0; transform: scale(1.04); } }
+/* the page you leave is gone before the new one is halfway in */
+@keyframes rg-leave { 55% { opacity: 0; } to { transform: scale(.965); opacity: 0; } }

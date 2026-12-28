@@ -189,11 +189,11 @@ export default {
             row({ title: "Free right now", icon: "gift", seeAllTitle: "All free games",
                 items: () => D.freeGames().then((l) => l.filter((g) => !g.alwaysFree).sort((a, b) => (b.firstSeenAt || 0) - (a.firstSeenAt || 0))) }),
             row({ title: "New episodes", icon: "tv", items: () => Promise.all([D.latestEpisodes(), seen.load()]).then(([l]) => seen.unwatchedFirst(l)), hideEmpty: true }),
-            row({ title: "In cinemas", icon: "film", items: D.inCinemas().then(noMature), full: { kind: "now-playing" } }),
+            row({ title: "In cinemas", icon: "film", lead: true, items: D.inCinemas().then(noMature), full: { kind: "now-playing" } }),
             row({ title: "Deals worth it", icon: "tag", items: () => D.deals().then((l) => l.filter((d) => (d.price.discount || 0) >= 50).sort((a, b) => (b.popularity || 0) - (a.popularity || 0))) }),
             row({ title: "Coming soon", icon: "calendar", wide: true, items: D.upcomingGames(), cardOpts: { wide: true }, full: { kind: "upcoming-games" }, seeAllTitle: "Upcoming games" }),
-            row({ title: "New series", icon: "tv", items: D.newSeries().then(noMature), full: { kind: "new-series" }, enhance: D.withProviders }),
-            row({ title: "New anime", icon: "sparkles", items: D.newAnime().then(noMature), full: { kind: "new-anime" }, enhance: D.withProviders }),
+            row({ title: "New series", icon: "tv", lead: true, items: D.newSeries().then(noMature), full: { kind: "new-series" }, enhance: D.withProviders }),
+            row({ title: "New anime", icon: "sparkles", lead: true, items: D.newAnime().then(noMature), full: { kind: "new-anime" }, enhance: D.withProviders }),
             row({ title: "Books everyone's reading", icon: "book", items: () => D.booksPopular(), full: { kind: "buy-books-popular" }, seeAllTitle: "Most popular books" })
         ];
         // Only what you're into, what you love first (a manual order still wins)

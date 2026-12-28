@@ -2,7 +2,7 @@
 
 **All your worlds. One gateway.**
 
-Riftgate is a free entertainment hub for Windows and Mac, in your browser
+Riftgate is a free entertainment manager for Windows and Mac, in your browser
 and on Android. Your games, films, series, anime, books, apps, free games
 and deals live together in one place. Instead of jumping between
 launchers, store pages, streaming sites and release calendars, you open

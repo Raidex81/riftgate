@@ -1,6 +1,6 @@
 // Riftgate — the universal card. One frame for every kind of content,
 // states from the Riftgate board: default, hover, favourite, continue
-// (progress ring), featured. Journal status shows as a crystal on the art.
+// (a bar along the art), featured. Journal status shows as a crystal under the title.
 
 import { h, icon, art, coverSrc } from "../app/dom.js";
 import * as journal from "../app/store.js";
@@ -27,37 +27,18 @@ journal.subscribe((key) => {
     }
 });
 
-const NS = "http://www.w3.org/2000/svg";
-function ring(pct) {
-    const r = 15, c = 2 * Math.PI * r;
-    const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", "0 0 38 38");
-    svg.setAttribute("class", "progress-ring");
-    const mk = (cls, extra) => {
-        const el = document.createElementNS(NS, "circle");
-        el.setAttribute("cx", 19); el.setAttribute("cy", 19); el.setAttribute("r", r); el.setAttribute("class", cls);
-        Object.entries(extra || {}).forEach(([k, v]) => el.setAttribute(k, v));
-        return el;
-    };
-    svg.appendChild(mk("track"));
-    svg.appendChild(mk("fill", { "stroke-dasharray": c, "stroke-dashoffset": c * (1 - pct / 100) }));
-    const t = document.createElementNS(NS, "text");
-    t.setAttribute("x", 19); t.setAttribute("y", 19.5);
-    t.textContent = Math.round(pct);
-    svg.appendChild(t);
-    return svg;
-}
-
 function paintJournal(el, item) {
     const e = journal.entry(item.key);
-    el.querySelectorAll(".status, .progress-ring").forEach((n) => n.remove());
+    el.querySelectorAll(".status, .card-progress").forEach((n) => n.remove());
     el.classList.toggle("is-favourite", !!(e && e.favourite) || !!item.favourite);
     if (!e) return;
     const artEl = el.querySelector(".card-art");
     if (e.status) {
-        artEl.appendChild(h("span.status", { dataset: { s: e.status } }, journal.statusLabel(e.status, item.type)));
+        // under the title, so the picture stays a picture
+        const pct = e.status === "progress" && e.progress > 0 ? Math.round(e.progress) : 0;
+        el.querySelector(".card-info").appendChild(h("span.status", { dataset: { s: e.status } }, journal.statusLabel(e.status, item.type), pct ? h("b", null, `${pct}%`) : null));
+        if (pct) artEl.appendChild(h("i.card-progress", { style: { width: `${pct}%` } }));
     }
-    if (e.status === "progress" && e.progress > 0) artEl.appendChild(ring(e.progress));
 }
 
 // A Steam game with every achievement unlocked wears a small trophy
@@ -85,7 +66,7 @@ export function card(item, opts) {
     opts = opts || {};
     const el = h("button.card", {
         type: "button",
-        class: [opts.wide ? "wide" : "", opts.featured ? "is-featured" : ""].filter(Boolean).join(" ") || undefined,
+        class: [opts.wide ? "wide" : "", opts.lead ? "lead" : "", opts.featured ? "is-featured" : ""].filter(Boolean).join(" ") || undefined,
         "aria-label": `${item.title}${item.sub ? ", " + item.sub : ""}`,
         onclick: (e) => openDetail(item, e.currentTarget)
     });

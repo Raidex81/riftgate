@@ -18,7 +18,7 @@ function ensure() {
     return layers;
 }
 
-export function ambient(item) {
+export function ambient(item, { now = false } = {}) {
     if (!item || item.key === lastKey) return;
     if (document.documentElement.hasAttribute("data-wallpaper")) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -34,5 +34,5 @@ export function ambient(item) {
         next.style.setProperty("--amb-tint", `var(${TYPE_VAR[item.type] || "--amethyst"})`);
         next.classList.add("on"); prev.classList.remove("on");
         front = 1 - front;
-    }, 140);
+    }, now ? 0 : 140);
 }

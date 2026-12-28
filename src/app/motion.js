@@ -104,3 +104,33 @@ export function watchCards(stage) {
         }
     }).observe(stage, { childList: true, subtree: true });
 }
+
+// ---- Covers turn to the pointer ---------------------------------------------------------------
+// The cover under the mouse tilts a few degrees towards it and catches the
+// light (--rx, --ry, --mx, --my; gateway.css). One listener for the whole page,
+// at most once a frame. Not on touch screens, nor with reduced motion.
+export function watchTilt(stage) {
+    if (!stage || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let art = null, box = null, x = 0, y = 0, frame = 0;
+    const flat = () => { if (art) for (const p of ["--rx", "--ry", "--mx", "--my"]) art.style.removeProperty(p); art = null; };
+    const paint = () => {
+        frame = 0;
+        if (!art) return;
+        const px = Math.max(0, Math.min(1, (x - box.left) / box.width)), py = Math.max(0, Math.min(1, (y - box.top) / box.height));
+        art.style.setProperty("--rx", `${((.5 - py) * 9).toFixed(2)}deg`);
+        art.style.setProperty("--ry", `${((px - .5) * 11).toFixed(2)}deg`);
+        art.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+        art.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+    };
+    stage.addEventListener("pointermove", (e) => {
+        if (reduced()) return;
+        const card = e.target.closest && e.target.closest(".card");
+        const now = card && !card.classList.contains("skeleton") ? card.querySelector(".card-art") : null;
+        if (now !== art) { flat(); art = now; if (art) box = art.getBoundingClientRect(); }
+        if (!art) return;
+        x = e.clientX; y = e.clientY;
+        if (!frame) frame = requestAnimationFrame(paint);
+    }, { passive: true });
+    stage.addEventListener("pointerleave", flat);
+    stage.addEventListener("scroll", flat, { passive: true });
+}

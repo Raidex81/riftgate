@@ -272,3 +272,53 @@
 /* The Android app: the page sits between Android's own bars (the app adds the
    space), so nothing else to do; the status bar matches the top bar. */
 html.rg-android { background: var(--void, #07070d); }
+
+/* ---- The gateway on a phone (src/styles/gateway.css) ----------------------------------------
+   The ring stands above the words, never behind them; today's numbers are one line to swipe. */
+@media (max-width: 760px) {
+    .hero { height: min(72dvh, 560px); mask-image: linear-gradient(#000 calc(100% - 60px), transparent); -webkit-mask-image: linear-gradient(#000 calc(100% - 60px), transparent); }
+    .hero-copy { padding-bottom: 40px; gap: 8px; }
+    .hero-title { font-size: clamp(34px, 10.5vw, 46px); }
+    .hero-desc { font-size: 14px; -webkit-line-clamp: 2; }
+    .hero-kicker { font-size: 13px; }
+    .hero-actions { margin-top: 6px; }
+    .hero-actions .btn.lg { height: 44px; font-size: 15px; padding: 0 18px; }
+    .hero::before, :root[data-wallpaper] .hero::before { background: linear-gradient(0deg, color-mix(in srgb, var(--void) 80%, transparent) 4%, color-mix(in srgb, var(--void) 74%, transparent) 30%, color-mix(in srgb, var(--void) 20%, transparent) 58%, transparent); }
+    .hero-dots { bottom: 12px; left: var(--gutter); right: auto; }
+    .view-head h1 { font-size: 32px; }
+    .row { margin-bottom: 26px; }
+    .row-head h2 { font-size: 20px; }
+    .card-title { font-size: 13.5px; }
+    .pulse { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); margin-bottom: var(--s6); }
+    :root .pulse-item { padding: 2px 16px; font-size: 13px; }
+    .pulse-item b { font-size: 24px; }
+    .today-band { margin-bottom: var(--s8); gap: var(--s3); }
+    .today-band .moods { gap: 8px; }
+    .today-band .mood { min-height: 62px; padding: 8px 12px; column-gap: 10px; }
+    .today-band .mood > .mood-gem { width: 34px; height: 34px; grid-row: 1; }
+    .today-band .mood .mood-label { font-size: 17px; align-self: center; }
+    .today-band .mood .mood-hint { display: none; }
+    .today-band .mood.energy { grid-column: 1 / -1; }
+    .rs { display: none; }
+    /* only a sign of where you are: a phone scrolls with a thumb */
+    .app > .page-thread { pointer-events: none; width: 8px; bottom: var(--tabbar-h); opacity: 0; transition: opacity .3s; }
+    .app > .page-thread.is-moving { opacity: 1; }
+    .pt-line, .pt-marks { display: none; }
+}
+@media (max-width: 760px) {
+    .mast-art { height: 270px; }
+    .view:not([data-view="nexus"]) > .view-head { padding-top: 74px; }
+    .view-head h1 { font-size: 54px; font-weight: 800; font-stretch: 62%; line-height: .86; }
+    .hero-title { font-size: clamp(46px, 15vw, 66px); font-weight: 800; font-stretch: 62%; line-height: .86; }
+    .row-head h2 { font-size: 25px; font-weight: 750; font-stretch: 68%; }
+    .row-head h2 svg { display: none; }
+    .today-band h2 { font-size: 25px; font-weight: 750; font-stretch: 68%; }
+    .detail h1 { font-size: 44px; font-weight: 800; font-stretch: 62%; line-height: .88; }
+    .card.lead .card-title { font-size: 27px; }
+    :root .card.lead.lead .card-info { padding: 14px 16px; }
+}
+@media (max-width: 760px) {
+    :root { --card-w: calc(146px * var(--card-scale)) !important; }
+    .card.lead { width: calc(var(--card-w) * 2.2); }
+    .detail { width: 100vw; border: 0; background: var(--void); }
+}

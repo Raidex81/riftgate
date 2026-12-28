@@ -141,7 +141,7 @@ export default {
             const el = document.createElement("div"); el.id = "intro"; el.className = "intro"; el.setAttribute("aria-hidden", "true"); el.appendChild(document.createElement("canvas"));
             document.body.appendChild(el);
             try { sessionStorage.removeItem("r2-intro"); } catch (e) { /* ignore */ }
-            const { playIntro } = await import("../components/intro.js?again=" + Date.now());
+            const { playIntro } = await import(new URL("../components/intro.js?again=" + Date.now(), import.meta.url).href);
             playIntro({ enabled: true, sound: introSel.value !== "silent" });
         } }, icon("play"), "Watch it now");
         box.appendChild(setting("Opening animation", "The rift opening as Riftgate starts, with its own sound: the tear, the gem, the lightning (7 seconds; any click or key skips it). Only on a real start, never on a reload.",
