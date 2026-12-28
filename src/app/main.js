@@ -58,7 +58,9 @@ import { mountSourcesBanner } from "../components/sources-banner.js";
 import { openAddShow } from "../components/add-show.js";
 import { listenForFarewell } from "../components/farewell.js";
 import { listenForCloseAsk } from "../components/close-ask.js";
-import { pageChange, watchCards } from "./motion.js";
+import { pageChange, watchCards, watchTilt } from "./motion.js";
+import { masthead } from "../components/masthead.js";
+import { mountPageScroll } from "../components/page-scroll.js";
 
 setDetailOpener(openDetail);
 
@@ -90,6 +92,8 @@ const ALL = [...VIEWS, SETTINGS];
 
 const stage = document.getElementById("stage");
 watchCards(stage); // rows arrive card by card (motion.js)
+watchTilt(stage); // covers turn to the pointer
+mountPageScroll(document.getElementById("app"), stage);
 // Wide and ultrawide screens: the page keeps a comfortable width (--view-max,
 // layout.css), centred; --bleed is how far the stage reaches past it each side.
 {
@@ -136,6 +140,7 @@ function githubStar() {
 function buildTitlebar() {
     const maxBtn = h("button.win-btn", { type: "button", "aria-label": "Maximise", onclick: () => call("window-maximize-toggle") }, icon("max"));
     titlebar.append(
+        h("a.tb-word", { href: "#nexus", title: "Riftgate" }, "RIFTGATE"),
         h("button.search-trigger", { type: "button", onclick: () => openPalette() },
             icon("search"), h("span.grow", null, "Search your universe"), h("kbd", null, "Ctrl K")),
         h("div.titlebar-spacer"),
@@ -279,6 +284,7 @@ async function route() {
     if (t) await t.updateCallbackDone.catch(() => { if (!root.isConnected) swap(); });
     try {
         cleanup = (await v.view.render(root, { sub })) || null;
+        if (v.id !== "nexus") masthead(root);
         if (sub) history.replaceState(null, "", `#${v.id}`);
     } catch (err) {
         console.error(err);

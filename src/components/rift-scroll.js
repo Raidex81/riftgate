@@ -37,7 +37,7 @@ export function riftScroll(track) {
             if (c.classList.contains("skeleton")) s.classList.add("is-ghost");
             stars.appendChild(s);
         });
-        update();
+        soon();
     }
 
     function update() {
@@ -45,7 +45,7 @@ export function riftScroll(track) {
         const max = track.scrollWidth - track.clientWidth;
         const scrollable = max > 8 && list.length > 2;
         scrub.classList.toggle("is-off", !scrollable);
-        if (!scrollable) { list.forEach((c) => { c.style.removeProperty("--edge"); c.style.removeProperty("--lean"); }); return; }
+        if (!scrollable) { list.forEach((c) => { c.style.removeProperty("--edge"); c.classList.remove("is-bent"); c._edge = null; }); return; }
         // the lens: what's on screen, as part of the whole row
         const start = track.scrollLeft / track.scrollWidth;
         const span = track.clientWidth / track.scrollWidth;
@@ -55,18 +55,24 @@ export function riftScroll(track) {
         const t = track.getBoundingClientRect();
         const room = 30;
         const calm = reduced();
+        const rects = list.map((c) => c.getBoundingClientRect()); // every read before any write
         list.forEach((c, i) => {
-            const r = c.getBoundingClientRect();
+            const r = rects[i];
             let edge = 0;
             if (r.left < t.left + room) edge = -clamp((t.left + room - r.left) / r.width, 0, 1);
             else if (r.right > t.right - room) edge = clamp((r.right - (t.right - room)) / r.width, 0, 1);
             if (calm) edge = 0;
-            c.style.setProperty("--edge", edge.toFixed(3));
+            // only a card that's really cut off gets the bend (a flat one costs nothing to draw)
+            const e = edge.toFixed(3);
+            if (c._edge !== e) { c._edge = e; c.style.setProperty("--edge", e); c.classList.toggle("is-bent", edge !== 0); }
             const s = stars.children[i];
             if (s) s.classList.toggle("is-lit", r.right > t.left + room && r.left < t.right - room);
         });
     }
-    const soon = () => { if (!frame) frame = requestAnimationFrame(update); };
+    // a row far off screen waits until it's near
+    let near = true;
+    const soon = () => { if (near && !frame) frame = requestAnimationFrame(update); };
+    if (typeof IntersectionObserver === "function") new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) soon(); }, { rootMargin: "300px" }).observe(track);
 
     // ---- leaning with the motion, settling with a spring ------------------------------------
     let lastX = track.scrollLeft, lastT = performance.now(), lean = 0, vel = 0, springing = 0;
@@ -82,7 +88,7 @@ export function riftScroll(track) {
         }
         soon();
     }
-    function paintLean() { list.forEach((c) => c.style.setProperty("--lean", lean.toFixed(2))); }
+    function paintLean() { track.style.setProperty("--lean", lean.toFixed(2)); track.classList.toggle("is-leaning", lean !== 0); }
     // a damped spring back to upright once the row stops
     function settle() {
         const quiet = performance.now() - lastT > 60;

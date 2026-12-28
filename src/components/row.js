@@ -5,7 +5,7 @@
 //
 // opts: { id, title, icon, note, items (array, promise, or function that
 //         returns either — functions repaint when their data refreshes),
-//         wide, cardOpts, seeAllTitle, empty, hideEmpty, tools, limit,
+//         wide, lead (the first title large, on its wide picture), cardOpts, seeAllTitle, empty, hideEmpty, tools, limit,
 //         full: { kind, providerName }, enhance: async (items) => items,
 //         seeAll: async () => items (what See all lists, when it's more than the row),
 //         quietSource: the section shows its source's state itself (sectionState) }
@@ -102,7 +102,9 @@ export function row(opts) {
         show(true);
         left.hidden = right.hidden = false;
         const frag = document.createDocumentFragment();
-        items.slice(0, limit).forEach((it) => frag.appendChild(card(it, { wide: opts.wide, ...(opts.cardOpts || {}) })));
+        items.slice(0, limit).forEach((it, i) => i === 0 && opts.lead && it.backdrop && items.length > 3
+            ? frag.appendChild(card(it, { ...(opts.cardOpts || {}), wide: true, lead: true }))
+            : frag.appendChild(card(it, { wide: opts.wide, ...(opts.cardOpts || {}) })));
         track.appendChild(frag);
         track.scrollLeft = x;
         if (!opts.note) count.textContent = !opts.full && items.length > limit ? items.length.toLocaleString() : "";

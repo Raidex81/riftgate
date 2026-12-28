@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
+      - name: Get the packer (only the web build uses it)
+        run: npm install --no-save --no-package-lock --ignore-scripts esbuild@0.25.12
       - name: Build docs/web
         run: node web/build.mjs
       - name: Check the engine loads in a browser-like context

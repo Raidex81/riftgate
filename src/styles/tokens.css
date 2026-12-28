@@ -3,22 +3,27 @@
    components only ever use these variables, never raw values, so a theme is
    just a different set of tokens (see [data-accent] at the bottom). */
 
+@font-face { font-family: "Saira"; src: url("../fonts/saira-latin-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 50% 125%; font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Saira"; src: url("../fonts/saira-latin-ext-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 50% 125%; font-display: swap;
+    unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113; }
+
 :root {
     /* Colour — the rift palette, taken from the Riftgate boards */
-    --void: #07050d;          /* the app's base: deepest violet-black */
-    --nebula: #120b22;        /* raised surfaces: rails, panels */
-    --nebula-2: #1a1030;      /* surfaces on surfaces: cards, inputs */
-    --nebula-3: #24173f;      /* hover / pressed surfaces */
-    --line: #2e2150;          /* hairlines and resting frames */
-    --line-strong: #4a3480;
+    --void: #090717;          /* the app's base: deepest violet-black */
+    --nebula: #130f2c;        /* raised surfaces: rails, panels */
+    --nebula-2: #1c163f;      /* surfaces on surfaces: cards, inputs */
+    --nebula-3: #292058;      /* hover / pressed surfaces */
+    --line: #352c66;          /* hairlines and resting frames */
+    --line-strong: #574a94;
 
-    --amethyst: #8b3dff;      /* primary energy: selection, focus, actions */
+    --amethyst: #8557ff;      /* primary energy: selection, focus, actions */
     --amethyst-soft: #b98cff;
-    --rift-pink: #e03cff;     /* secondary energy: the rift's hot edge */
-    --starlight: #ede6ff;     /* main text */
+    --rift-pink: #ff5fc4;     /* secondary energy: the rift's hot edge */
+    --starlight: #f3efff;     /* main text */
     --starlight-2: #c9bfe6;   /* secondary text */
-    --dust: #9a8fb8;          /* muted text, meta */
-    --dust-2: #6e6390;        /* disabled, placeholders */
+    --dust: #aaa2cc;          /* muted text, meta */
+    --dust-2: #7d75a3;        /* disabled, placeholders */
     --hi: #fff;               /* strongest text (hover, current) */
     --on-accent: #fff;        /* text on the energy colours */
     --radius: 0px;            /* surfaces other than the gem cut round their corners */
@@ -43,11 +48,11 @@
     --energy: linear-gradient(135deg, var(--amethyst) 0%, var(--rift-pink) 100%);
     --energy-soft: linear-gradient(135deg, color-mix(in srgb, var(--amethyst) 28%, transparent), color-mix(in srgb, var(--rift-pink) 18%, transparent));
 
-    /* Type — one family, Bahnschrift (Windows' DIN), using its real widths:
-       condensed for display, normal for reading. Mac/Linux fall back to
-       close relatives. */
-    --font: "Bahnschrift", "DIN Alternate", "Avenir Next", "Segoe UI Variable Text", "DejaVu Sans", system-ui, sans-serif;
-    --font-display: "Bahnschrift Condensed", "Bahnschrift", "DIN Condensed", "Avenir Next Condensed", "DejaVu Sans Condensed", "DejaVu Sans", sans-serif;
+    /* Type — one family, Saira (src/fonts, SIL Open Font License), shipped with
+       Riftgate so it looks the same on Windows, Mac, Android and the web. Its
+       real widths do the work: condensed for display, normal for reading. */
+    --font: "Saira", "Bahnschrift", "DIN Alternate", "Avenir Next", "Segoe UI Variable Text", "DejaVu Sans", system-ui, sans-serif;
+    --font-display: "Saira", "Bahnschrift Condensed", "Bahnschrift", "DIN Condensed", "Avenir Next Condensed", "DejaVu Sans Condensed", "DejaVu Sans", sans-serif;
 
     /* Modular scale, ratio 1.25 from 14px body */
     --t-xs: 11.5px;
@@ -57,7 +62,7 @@
     --t-xl: 22px;
     --t-2xl: 27px;
     --t-3xl: 34px;
-    --t-4xl: 54px;
+    --t-4xl: 68px;
 
     /* Space — 4px grid */
     --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
@@ -73,7 +78,7 @@
     --titlebar-h: 40px;
     --gutter: 32px;
     --card-scale: 1;
-    --card-w: calc(178px * var(--card-scale));
+    --card-w: calc(206px * var(--card-scale));
 
     /* Motion */
     --ease: cubic-bezier(.2, .8, .2, 1);

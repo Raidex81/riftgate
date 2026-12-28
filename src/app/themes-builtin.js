@@ -9,8 +9,8 @@ const T = (id, name, tone, surface, pattern, font, colors, extra = {}) =>
 
 export const BUILTIN_THEMES = [
     T("rift", "Rift", "dark", "gem", "none", "rift",
-        { bg: "#07050d", panel: "#120b22", card: "#1a1030", hover: "#24173f", line: "#2e2150", accent: "#8b3dff", accent2: "#e03cff", text: "#ede6ff", muted: "#9a8fb8" },
-        { blurb: "The original: violet energy, gem-cut frames." }),
+        { bg: "#090717", panel: "#130f2c", card: "#1c163f", hover: "#292058", line: "#352c66", accent: "#8557ff", accent2: "#ff5fc4", text: "#f3efff", muted: "#aaa2cc" },
+        { blurb: "Ink, starlight and the rift's own glow." }),
     T("starfield", "Starfield", "dark", "gem", "stars", "rift",
         { bg: "#05060f", panel: "#0c0f22", card: "#121733", hover: "#1b2147", line: "#252c58", accent: "#6c7bff", accent2: "#b46cff", text: "#e8eaff", muted: "#8e93bf" },
         { blurb: "Deep space, a sky full of stars." }),
@@ -87,7 +87,7 @@ export const SURFACES = [
 ];
 export const PATTERNS = ["none", "stars", "grid", "dots", "diagonal", "checker", "waves", "scanlines", "aurora", "horizon"];
 export const FONTS = {
-    rift: { label: "Rift (DIN)", body: '"Bahnschrift", "DIN Alternate", "Segoe UI Variable Text", system-ui, sans-serif', display: '"Bahnschrift Condensed", "Bahnschrift", "DIN Condensed", sans-serif' },
+    rift: { label: "Rift", body: '"Saira", "Bahnschrift", "DIN Alternate", "Segoe UI Variable Text", system-ui, sans-serif', display: '"Saira", "Bahnschrift Condensed", "Bahnschrift", "DIN Condensed", sans-serif' },
     clean: { label: "Clean", body: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif', display: '"Segoe UI Variable Display", "Segoe UI Semibold", "Segoe UI", system-ui, sans-serif' },
     mono: { label: "Terminal", body: '"Cascadia Code", "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace', display: '"Cascadia Code", "Cascadia Mono", Consolas, monospace' },
     serif: { label: "Classic", body: 'Georgia, Cambria, "Times New Roman", serif', display: 'Cambria, Georgia, "Times New Roman", serif' },

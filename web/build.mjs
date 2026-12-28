@@ -4,7 +4,8 @@
 // The same interface (index.html + src/) and the same engine (main.js,
 // engine/, services/) as the desktop app: the engine's CommonJS modules are
 // packed into one script, with Node and Electron replaced by the small
-// browser versions in web/shims/. No npm packages are needed to build it.
+// browser versions in web/shims/. esbuild packs and shrinks it all (the web version is the only place it's used:
+// `npm install --no-save esbuild@0.25.12` first); without it the build still works, just slower to load.
 //
 //   node web/build.mjs
 import fs from "node:fs";
@@ -77,20 +78,50 @@ fs.writeFileSync(path.join(OUT, "runtime.js"), fs.readFileSync(path.join(OUT, "r
 // for a page that is served by GitHub Pages instead of the app's own server
 const SUPA = "https://hblndwtdksnxlzlhiqir.supabase.co";
 const CSP = `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' ${SUPA}; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';`;
+// ---- packed: a hundred small files become a handful, a quarter of the wait on a phone ----
+// The interface goes into src/app/main.js and a few chunks beside it (same folder, so every
+// address made from import.meta.url still points at the right place); the separate modules stay,
+// for "Watch the opening again" in Settings, which loads a fresh copy of the opening by itself.
+let esbuild = null;
+try { esbuild = await import("esbuild"); } catch { console.warn("web: esbuild isn't installed, so the files are published one by one (slower to load)"); }
+const packed = [];
+if (esbuild) {
+    const target = ["chrome120", "safari17", "firefox121"];
+    const res = await esbuild.build({ entryPoints: [path.join(ROOT, "src/app/main.js")], bundle: true, splitting: true, format: "esm", minify: true, target,
+        outdir: path.join(OUT, "src/app"), chunkNames: "pack-[hash]", metafile: true, allowOverwrite: true, legalComments: "none", logLevel: "warning" });
+    for (const f of Object.keys(res.metafile.outputs)) packed.push(path.relative(OUT, path.resolve(f)).split(path.sep).join("/"));
+    for (const f of ["engine.js", "runtime.js", "bridge.js"]) {
+        const p = path.join(OUT, f);
+        fs.writeFileSync(p, (await esbuild.transform(fs.readFileSync(p, "utf8"), { minify: true, target, legalComments: "none" })).code);
+    }
+}
 // every interface module, asked for at once (instead of one import after another)
 const mods = [];
 (function walk(rel) { for (const n of fs.readdirSync(path.join(ROOT, rel)).sort()) { const r = rel + "/" + n; if (fs.statSync(path.join(ROOT, r)).isDirectory()) walk(r); else if (n.endsWith(".js") && !/[\\/]lang[\\/]/.test(r)) mods.push(r); } })("src");
 let html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+// the packs the first page needs (not the ones a language or a section asks for later)
+function staticPacks() {
+    const seen = new Set();
+    (function walk(f) { if (seen.has(f)) return; seen.add(f); for (const m of fs.readFileSync(path.join(OUT, f), "utf8").matchAll(/(?:from|import)\s*"\.\/(pack-[\w-]+\.js)"/g)) walk("src/app/" + m[1]); })("src/app/main.js");
+    return [...seen];
+}
+// one stylesheet instead of thirteen, in the same order
+if (esbuild) {
+    const sheets = [...html.matchAll(/<link rel="stylesheet" href="(src\/styles\/[\w-]+\.css)">\n?/g)];
+    const css = sheets.map((m) => fs.readFileSync(path.join(ROOT, m[1]), "utf8")).join("\n");
+    fs.writeFileSync(path.join(OUT, "src/styles/all.css"), (await esbuild.transform(css, { loader: "css", minify: true, target: ["chrome120", "safari17", "firefox121"] })).code);
+    sheets.forEach((m, i) => { html = html.replace(m[0], i ? "" : '<link rel="stylesheet" href="src/styles/all.css">\n'); });
+}
 const head = `<meta http-equiv="Content-Security-Policy" content="${CSP}">
     <meta name="theme-color" content="#0b0d14">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="web-icons/icon-192.png">
     <link rel="apple-touch-icon" href="web-icons/icon-192.png">
     <link rel="stylesheet" href="web.css">
-    <script src="runtime.js"></script>
-    <script src="engine.js"></script>
-    <script src="bridge.js"></script>
-    ${mods.map((m) => `<link rel="modulepreload" href="${m}">`).join("\n    ")}`;
+    <script defer src="runtime.js"></script>
+    <script defer src="engine.js"></script>
+    <script defer src="bridge.js"></script>
+    ${(packed.length ? staticPacks() : mods).map((m) => `<link rel="modulepreload" href="${m}">`).join("\n    ")}`;
 if (!/<head[^>]*>/i.test(html)) throw new Error("index.html has no <head>");
 
 html = html.replace(/<meta[^>]+Content-Security-Policy[^>]*>\s*/i, "").replace(/<head([^>]*)>/i, (m) => `${m}\n    ${head}`);
@@ -114,8 +145,9 @@ fs.writeFileSync(path.join(OUT, "manifest.webmanifest"), JSON.stringify({
     // the service worker learns the build from its own file, so a new build replaces the old one
     // every file the app needs to start, saved by the service worker on install
     const pre = ["index.html", "engine.js", "runtime.js", "bridge.js", "web.css", "mobile.css", "mobile.js", "manifest.webmanifest", "web-icons/icon-192.png"];
-    const addDir = (rel) => { for (const n of fs.readdirSync(path.join(OUT, rel))) { const r = rel + "/" + n; if (fs.statSync(path.join(OUT, r)).isDirectory()) addDir(r); else if (/\.(js|css|svg|woff2?)$/.test(n)) pre.push(r); } };
+    const addDir = (rel) => { for (const n of fs.readdirSync(path.join(OUT, rel))) { const r = rel + "/" + n; if (fs.statSync(path.join(OUT, r)).isDirectory()) addDir(r); else if (/\.(js|css|svg|woff2?)$/.test(n) && (!packed.length || !/\.(js|css)$/.test(n))) pre.push(r); } };
     addDir("src");
+    if (packed.length) pre.push(...packed, "src/styles/all.css");
     const sw = fs.readFileSync(path.join(OUT, "sw.js"), "utf8").replace("__VERSION__", id).replace("__PRECACHE__", JSON.stringify(pre));
     fs.writeFileSync(path.join(OUT, "sw.js"), sw);
 }
