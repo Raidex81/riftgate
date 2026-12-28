@@ -95,16 +95,16 @@ export default {
 
         const W = interests.wants;
         const rows = shelf("theatre", [
-            row({ title: "In cinemas", icon: "film", items: D.inCinemas().then(noMature), full: { kind: "now-playing" } }),
+            row({ title: "In cinemas", icon: "film", lead: true, items: D.inCinemas().then(noMature), full: { kind: "now-playing" } }),
             row({ title: "New episodes of your shows", icon: "tv", items: () => Promise.all([D.latestEpisodes(), seen.load()]).then(([l]) => seen.unwatchedFirst(l)), empty: "Follow a show (Add a show, below, or open any series → Track this show) and its new episodes land here." }),
             row({ title: "My shows", id: "your-shows", icon: "journal", items: () => D.myShows(),
                 empty: "Follow any series or anime: Add a show finds it, even if Riftgate doesn't list it.",
                 tools: [h("button.btn.sm", { type: "button", title: "Search any series and add it to My shows", onclick: () => openAddShow() }, icon("plus"), "Add a show"),
                     h("button.btn.sm", { type: "button", title: "See every show you follow and remove the ones you've stopped watching", onclick: () => openManageShows() }, icon("list"), "Manage")] }),
-            row({ title: "Coming to cinemas", icon: "calendar", full: { kind: "upcoming-movies" },
+            row({ title: "Coming to cinemas", icon: "calendar", lead: true, full: { kind: "upcoming-movies" },
                 items: D.upcomingFilms().then((l) => noMature(l).map((m) => ({ ...m, sub: m.date ? until(m.date) : m.sub }))) }),
-            row({ title: "New series", icon: "tv", items: D.newSeries().then(noMature), full: { kind: "new-series" }, enhance: D.withProviders }),
-            W("anime") ? row({ title: "New anime", icon: "sparkles", items: D.newAnime().then(noMature), full: { kind: "new-anime" }, enhance: D.withProviders }) : null,
+            row({ title: "New series", icon: "tv", lead: true, items: D.newSeries().then(noMature), full: { kind: "new-series" }, enhance: D.withProviders }),
+            W("anime") ? row({ title: "New anime", icon: "sparkles", lead: true, items: D.newAnime().then(noMature), full: { kind: "new-anime" }, enhance: D.withProviders }) : null,
             // this season, with when each new episode airs where you are (MyAnimeList, through Jikan)
             W("anime") ? row({ title: "Airing this season", id: "anime-season", icon: "calendar", items: () => D.seasonAnime().then(noMature), hideEmpty: true,
                 note: "With when new episodes air, in your time" }) : null].filter(Boolean));

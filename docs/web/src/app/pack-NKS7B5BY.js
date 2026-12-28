@@ -1,0 +1,1 @@
+import{a as o}from"./pack-SLDHVBB7.js";var t=null;function d(i,l="ok",s=3200){t||(t=o("div.toasts",{role:"status","aria-live":"polite"}),document.body.appendChild(t));let e=o(`div.toast.${l}`,null,i);t.appendChild(e),setTimeout(()=>e.remove(),s)}export{d as a};
