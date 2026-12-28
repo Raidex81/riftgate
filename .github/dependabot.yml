@@ -6,6 +6,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # every github/codeql-action step must be on the same version, so they move together
+    groups:
+      codeql-action:
+        patterns: ["github/codeql-action*"]
   # the Android app (android/): AndroidX libraries and the Android build plugin, together once a month
   - package-ecosystem: gradle
     directory: /android
