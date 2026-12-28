@@ -3,6 +3,9 @@
 import { HISTORY } from "./changelog-history.js";
 
 export const CURRENT_NOTES = {
+    "2.0.24": [
+        "Security: descriptions from AniList are cleaned more thoroughly before they are shown, and the app's build and update steps now run with the fewest permissions they need"
+    ],
     "2.0.23": [
         "Fixed: free classics come from Project Gutenberg's own catalogue, which answers quickly, instead of a copy of it that was often down (it's still asked if Gutenberg can't answer)",
         "Fixed: this season's anime comes from AniList, which answers quickly; MyAnimeList (Jikan) is only asked when AniList can't",
