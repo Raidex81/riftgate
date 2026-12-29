@@ -4,9 +4,9 @@
 // still starting). Pictures Riftgate saved for you (covers/…) come from this
 // browser's storage, like the desktop app's local server serves them from AppData.
 "use strict";
-const VERSION = "2.0.24-cb15a435c0";
+const VERSION = "2.0.24-1cd3b91af5";
 const CACHE = "riftgate-web-" + VERSION;
-const PRECACHE = ["index.html","engine.js","runtime.js","bridge.js","web.css","mobile.css","mobile.js","manifest.webmanifest","web-icons/icon-192.png","src/fonts/saira-latin-ext-wdth-normal.woff2","src/fonts/saira-latin-wdth-normal.woff2","src/app/main.js","src/app/pack-NIE5KXJL.js","src/app/pack-QA5XUOWU.js","src/app/pack-SCDOZUQY.js","src/app/pack-7TSY2AFZ.js","src/app/pack-YBDOG5UD.js","src/app/pack-NKS7B5BY.js","src/app/pack-5N2NX2FP.js","src/app/pack-KF7FKP7Z.js","src/app/pack-WDW3FVXE.js","src/app/pack-SLDHVBB7.js","src/app/pack-OMLZDG6Z.js","src/styles/all.css"].map((u) => new URL(u, self.location).href);
+const PRECACHE = ["index.html","engine.js","runtime.js","bridge.js","web.css","mobile.css","mobile.js","manifest.webmanifest","web-icons/icon-192.png","src/fonts/saira-latin-ext-wdth-normal.woff2","src/fonts/saira-latin-wdth-normal.woff2","src/app/main.js","src/app/pack-NIE5KXJL.js","src/app/pack-X3QABVUF.js","src/app/pack-SCDOZUQY.js","src/app/pack-IF73R76B.js","src/app/pack-N7JNWCOK.js","src/app/pack-NKS7B5BY.js","src/app/pack-5N2NX2FP.js","src/app/pack-KF7FKP7Z.js","src/app/pack-WDW3FVXE.js","src/app/pack-SLDHVBB7.js","src/app/pack-OMLZDG6Z.js","src/styles/all.css"].map((u) => new URL(u, self.location).href);
 
 self.addEventListener("install", (e) => e.waitUntil((async () => {
     const c = await caches.open(CACHE);
