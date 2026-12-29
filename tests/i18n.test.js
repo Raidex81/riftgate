@@ -47,5 +47,12 @@ const { pathToFileURL } = require("url");
     assert.strictEqual(t("2 new free games"), "2 jogos grátis novos", "a blank used twice");
     assert.strictEqual(t("Move Popular on Netflix"), "Mover Popular na Netflix", "what's filled in is translated too");
     assert.strictEqual(t("Move game"), "Mover jogo");
+
+    // sentences that used to stay half in English
+    i18n.use(pt, "pt");
+    assert.strictEqual(t("7 jogos grátis right now. Free to keep or free to play, from every store."), "7 jogos grátis neste momento. Grátis para ficar ou free-to-play, de todas as lojas.");
+    assert.strictEqual(t("10 jogos, 2 aplicações · 361 h played in total"), "10 jogos, 2 aplicações · 361 h jogadas no total");
+    assert.strictEqual(t("Out on 23/02/2027"), "Sai a 23/02/2027");
+    assert.strictEqual(t("Out in 2027"), "Sai em 2027");
     console.log("i18n: all checks passed");
 })().catch((err) => { console.error(err); process.exit(1); });

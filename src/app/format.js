@@ -39,6 +39,12 @@ export function dateLong(dateStr) {
     return d.toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" });
 }
 
+// when something not out yet arrives: a day ("Out on 23 Feb 2027"), or as much as is known ("Out in 2027")
+export function outOn(date) {
+    if (!date) return "Coming soon";
+    return /^\d{4}-\d\d-\d\d/.test(date) || /\b\d{1,2}\b.*\b\d{4}$/.test(date) ? `Out on ${dateLong(date)}` : `Out in ${date}`;
+}
+
 export function money(value, currency) {
     if (typeof value !== "number") return "";
     if (value === 0) return "Free";

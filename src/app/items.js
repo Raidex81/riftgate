@@ -15,6 +15,7 @@
 // }
 
 import { locale } from "./i18n.js";
+import { outOn } from "./format.js";
 
 export function slug(s) {
     return (s || "").toLowerCase().normalize("NFKD").replace(/[®™©]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -233,7 +234,7 @@ export function fromUpcomingGame(g) {
         key: journalKey("game", g.name),
         kind: "upcoming", type: "game",
         title: g.name,
-        sub: g.releaseDate ? `Out ${g.releaseDate}` : "Coming soon",
+        sub: outOn(g.releaseDate),
         image: g.image || null,
         backdrop: g.image || null,
         date: g.releaseDate || null,

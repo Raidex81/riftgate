@@ -67,7 +67,7 @@ export function card(item, opts) {
     const el = h("button.card", {
         type: "button",
         class: [opts.wide ? "wide" : "", opts.lead ? "lead" : "", opts.featured ? "is-featured" : ""].filter(Boolean).join(" ") || undefined,
-        "aria-label": `${item.title}${item.sub ? ", " + item.sub : ""}`,
+        "aria-label": `${item.title}${item.sub ? ", " + tr(item.sub) : ""}`,
         onclick: (e) => openDetail(item, e.currentTarget)
     });
     el._item = item;
