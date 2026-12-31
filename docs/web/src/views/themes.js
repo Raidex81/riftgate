@@ -333,6 +333,7 @@ function sanitize(t) {
         glow: [0, 1, 2].includes(x.glow) ? x.glow : 1,
         onAccent: hex(x.onAccent) || "#ffffff",
         blurb: typeof x.blurb === "string" ? x.blurb.slice(0, 120) : undefined,
+        finish: x.finish === "steel" ? "steel" : undefined,
         season: x.season === "halloween" || x.season === "christmas" ? x.season : undefined,
         colors, wallpaper: wp
     };

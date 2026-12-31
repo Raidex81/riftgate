@@ -5,6 +5,7 @@ import { h, icon, clear } from "../app/dom.js";
 import * as S from "../app/seals.js";
 import { settings } from "../app/api.js";
 import { dateLong } from "../app/format.js";
+import { t } from "../app/i18n.js";
 
 const RARITY = ["", "Common", "Rare", "Epic", "Legendary"];
 
@@ -31,7 +32,7 @@ export function sealsSection() {
                 badge(x, { earned: got }),
                 h("div.seal-text", null,
                     h("b", null, hidden ? "???" : x.name),
-                    h("small", null, hidden ? x.hint : got ? `${RARITY[x.rarity]} · ${dateLong(have[x.id])}` : x.hint),
+                    h("small", null, hidden ? x.hint : got ? `${t(RARITY[x.rarity])} · ${dateLong(have[x.id])}` : x.hint),
                     p ? h("div.bar.seal-bar", null, h("i", { style: { width: `${Math.min(100, p[0] / p[1] * 100)}%` } })) : null,
                     p ? h("small.seal-prog", null, `${Math.min(p[0], p[1])} / ${p[1]}`) : null)));
         });
@@ -65,7 +66,7 @@ function next() {
     const x = queue.shift();
     const pop = h(`div.seal-pop.r${x.rarity}`, { role: "status" },
         badge(x, { earned: true, big: true }),
-        h("div", null, h("small", null, `Seal earned · ${RARITY[x.rarity]}`), h("b", null, x.name), h("span", null, x.hint)));
+        h("div", null, h("small", null, `Seal earned · ${t(RARITY[x.rarity])}`), h("b", null, x.name), h("span", null, x.hint)));
     pop.onclick = () => { location.hash = "journal"; pop.remove(); };
     document.body.appendChild(pop);
     ring(x.rarity);

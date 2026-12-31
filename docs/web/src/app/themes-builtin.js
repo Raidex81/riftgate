@@ -8,7 +8,11 @@ const T = (id, name, tone, surface, pattern, font, colors, extra = {}) =>
     ({ id: `builtin:${id}`, builtin: true, name, author: "Riftgate", tone, surface, pattern, font, glow: 1, colors, ...extra });
 
 export const BUILTIN_THEMES = [
-    T("rift", "Rift", "dark", "gem", "none", "rift",
+    // Riftgate's own, the look of its logo: amethyst steel on dark stone (steel.css)
+    T("rift", "Rift", "dark", "gem", "slate", "rift",
+        { bg: "#0e0d11", panel: "#17151b", card: "#1f1c25", hover: "#2b2634", line: "#3b3547", accent: "#9a68d8", accent2: "#c38cf0", text: "#f3f0f7", muted: "#aaa3b6" },
+        { blurb: "Amethyst steel on dark stone, like the logo.", finish: "steel" }),
+    T("rift-classic", "Classic Rift", "dark", "gem", "none", "rift",
         { bg: "#090717", panel: "#130f2c", card: "#1c163f", hover: "#292058", line: "#352c66", accent: "#8557ff", accent2: "#ff5fc4", text: "#f3efff", muted: "#aaa2cc" },
         { blurb: "Ink, starlight and the rift's own glow." }),
     T("starfield", "Starfield", "dark", "gem", "stars", "rift",
@@ -85,7 +89,7 @@ export const SURFACES = [
     { id: "brutal", label: "Brutal", hint: "Thick outlines, hard shadows" },
     { id: "round", label: "Rounded", hint: "Friendly round corners" }
 ];
-export const PATTERNS = ["none", "stars", "grid", "dots", "diagonal", "checker", "waves", "scanlines", "aurora", "horizon"];
+export const PATTERNS = ["none", "slate", "stars", "grid", "dots", "diagonal", "checker", "waves", "scanlines", "aurora", "horizon"];
 export const FONTS = {
     rift: { label: "Rift", body: '"Saira", "Bahnschrift", "DIN Alternate", "Segoe UI Variable Text", system-ui, sans-serif', display: '"Saira", "Bahnschrift Condensed", "Bahnschrift", "DIN Condensed", sans-serif' },
     clean: { label: "Clean", body: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif', display: '"Segoe UI Variable Display", "Segoe UI Semibold", "Segoe UI", system-ui, sans-serif' },
