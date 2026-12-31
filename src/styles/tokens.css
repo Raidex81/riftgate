@@ -9,21 +9,21 @@
     unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113; }
 
 :root {
-    /* Colour — the rift palette, taken from the Riftgate boards */
-    --void: #090717;          /* the app's base: deepest violet-black */
-    --nebula: #130f2c;        /* raised surfaces: rails, panels */
-    --nebula-2: #1c163f;      /* surfaces on surfaces: cards, inputs */
-    --nebula-3: #292058;      /* hover / pressed surfaces */
-    --line: #352c66;          /* hairlines and resting frames */
-    --line-strong: #574a94;
+    /* Colour — the rift palette, the colours of the logo: amethyst steel on dark stone */
+    --void: #0e0d11;          /* the app's base: dark stone */
+    --nebula: #17151b;        /* raised surfaces: rails, panels */
+    --nebula-2: #1f1c25;      /* surfaces on surfaces: cards, inputs */
+    --nebula-3: #2b2634;      /* hover / pressed surfaces */
+    --line: #3b3547;          /* hairlines and resting frames */
+    --line-strong: #6b6379;
 
-    --amethyst: #8557ff;      /* primary energy: selection, focus, actions */
-    --amethyst-soft: #b98cff;
-    --rift-pink: #ff5fc4;     /* secondary energy: the rift's hot edge */
-    --starlight: #f3efff;     /* main text */
-    --starlight-2: #c9bfe6;   /* secondary text */
-    --dust: #aaa2cc;          /* muted text, meta */
-    --dust-2: #7d75a3;        /* disabled, placeholders */
+    --amethyst: #9a68d8;      /* primary energy: selection, focus, actions */
+    --amethyst-soft: #c2a4e8;
+    --rift-pink: #c38cf0;     /* secondary energy: the rift's hot edge */
+    --starlight: #f3f0f7;     /* main text */
+    --starlight-2: #c5c2c9;   /* secondary text */
+    --dust: #aaa3b6;          /* muted text, meta */
+    --dust-2: #6f6a77;        /* disabled, placeholders */
     --hi: #fff;               /* strongest text (hover, current) */
     --on-accent: #fff;        /* text on the energy colours */
     --radius: 0px;            /* surfaces other than the gem cut round their corners */

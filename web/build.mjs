@@ -113,7 +113,7 @@ if (esbuild) {
     sheets.forEach((m, i) => { html = html.replace(m[0], i ? "" : '<link rel="stylesheet" href="src/styles/all.css">\n'); });
 }
 const head = `<meta http-equiv="Content-Security-Policy" content="${CSP}">
-    <meta name="theme-color" content="#0b0d14">
+    <meta name="theme-color" content="#0e0d11">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="web-icons/icon-192.png">
     <link rel="apple-touch-icon" href="web-icons/icon-192.png">
@@ -130,7 +130,7 @@ if (!/<\/head>/i.test(html)) throw new Error("index.html has no </head>");
 html = html.replace(/<\/head>/i, `    <link rel="stylesheet" href="mobile.css">\n    <script src="mobile.js" defer></script>\n</head>`);
 fs.writeFileSync(path.join(OUT, "index.html"), html);
 fs.writeFileSync(path.join(OUT, "manifest.webmanifest"), JSON.stringify({
-    name: "Riftgate", short_name: "Riftgate", start_url: "./", scope: "./", display: "standalone", background_color: "#0b0d14", theme_color: "#0b0d14",
+    name: "Riftgate", short_name: "Riftgate", start_url: "./", scope: "./", display: "standalone", background_color: "#0e0d11", theme_color: "#0e0d11",
     description: "Your games, films, series, anime and books in one place.",
     icons: [{ src: "web-icons/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "web-icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }]
 }, null, 2));

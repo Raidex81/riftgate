@@ -8,13 +8,16 @@
 // opening, scary picks, a Trick or treat mood and Halloween facts. On
 // 4 November Riftgate is itself again.
 //
-// The Christmas Rift (11 November to 6 January): pine green, berry red and
+// The Christmas Rift (11 November to 30 December): pine green, berry red and
 // gold over your theme's colours, snow falling over everything, a garland of
 // lights along the top, holly in the corners, a Santa hat on the gem, a tree,
 // presents, a fireplace with stockings and an elf by the Nexus rift, Santa's
 // sleigh crossing the opening in front of the gem (and the app now and then),
 // sleigh bells, an advent calendar, presents hidden around Riftgate to find,
 // Christmas picks, a Ho ho ho mood and Christmas facts.
+//
+// Then the New Year (31 December to 6 January): only a small "Happy 2027" by
+// Riftgate's name, in your own theme's colours (components/new-year.js).
 //
 // A theme can carry a season too (the Hallowed Rift and Christmas Rift themes
 // in Themes): with one of them on, its decorations stay all year, whatever
@@ -33,15 +36,23 @@ export const SEASONS = [
         hello: "The Hallowed Rift is open until 3 November. Something is stirring in it."
     },
     {
-        id: "christmas", name: "The Christmas Rift", from: [11, 11], to: [1, 6],
+        id: "christmas", name: "The Christmas Rift", from: [11, 11], to: [12, 30],
         theme: { tone: "dark", colors: { bg: "#050d0a", panel: "#0a1812", card: "#0f2119", hover: "#152d22", line: "#1f3f2f", accent: "#e3263b", accent2: "#f4c04e", text: "#f3fbf4", muted: "#9cb8a6" } },
         extra: { "--bolt-core": "#fff3c4" },
-        hello: "The Christmas Rift is open until 6 January. Snow is falling, and there are presents hidden all over Riftgate."
+        hello: "The Christmas Rift is open until 30 December. Snow is falling, and there are presents hidden all over Riftgate."
     }
 ];
 export const SEASON_IDS = SEASONS.map((s) => s.id);
 
-// The year a season belongs to (the Christmas Rift of 2026 runs into January 2027)
+// The year to wish on a given day: from New Year's Eve to 6 January (null otherwise)
+export function newYearOn(date = new Date()) {
+    const v = (date.getMonth() + 1) * 100 + date.getDate();
+    return v === 1231 ? date.getFullYear() + 1 : v <= 106 ? date.getFullYear() : null;
+}
+// ...unless seasonal events are off
+export const newYear = () => (enabled ? newYearOn() : null);
+
+// The year a season belongs to (January still belongs to the Christmas before it)
 export function seasonYear(date = new Date()) { return date.getMonth() + 1 <= 1 ? date.getFullYear() - 1 : date.getFullYear(); }
 const inRange = (d, [fm, fd], [tm, td]) => {
     const v = (d.getMonth() + 1) * 100 + d.getDate();
@@ -98,7 +109,7 @@ export function start({ on = true } = {}) {
     window.addEventListener("r2-theme-applied", paint);
     return active;
 }
-export function setEnabled(on) { enabled = !!on; paint(); }
+export function setEnabled(on) { enabled = !!on; paint(); window.dispatchEvent(new Event("r2-season-setting")); }
 
 // Once per season, a line to say it has begun
 export function greeted() {

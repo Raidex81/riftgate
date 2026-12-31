@@ -38,7 +38,7 @@ export const SEALS = [
     { id: "perfectionist", name: "Perfectionist", hint: "Unlock every Steam achievement in a game", icon: "trophy", rarity: 3, test: (s) => s.achPerfect },
     { id: "one-in-100", name: "One in a hundred", hint: "Unlock a Steam achievement fewer than 1% of players have", icon: "gem", rarity: 3, test: (s) => s.achLegendary },
     { id: "hallowed", name: "Hallowed", hint: "Be there while the Hallowed Rift is open (late October)", icon: "flame", rarity: 2, test: (s) => s.halloween },
-    { id: "jolly", name: "Jolly", hint: "Be there while the Christmas Rift is open (November to early January)", icon: "gift", rarity: 2, test: (s) => s.christmas },
+    { id: "jolly", name: "Jolly", hint: "Be there while the Christmas Rift is open (11 November to 30 December)", icon: "gift", rarity: 2, test: (s) => s.christmas },
     { id: "present-hunter", name: "Present hunter", hint: "Find 12 presents hidden around Riftgate in one Christmas", icon: "gift", rarity: 3, test: (s) => s.presents },
     { id: "advent", name: "Twenty-four doors", hint: "Open every door of the advent calendar", icon: "calendar", rarity: 3, test: (s) => s.advent },
     // secrets

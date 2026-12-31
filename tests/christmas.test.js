@@ -20,8 +20,11 @@ global.DocumentFragment = class { append() {} prepend() {} };
     assert.strictEqual(on(2026, 11, 10), null, "nothing on 10 November");
     assert.strictEqual(on(2026, 11, 11), "christmas", "the Christmas Rift opens on 11 November");
     assert.strictEqual(on(2026, 12, 25), "christmas");
-    assert.strictEqual(on(2027, 1, 1), "christmas", "it crosses the New Year");
-    assert.strictEqual(on(2027, 1, 6), "christmas", "it closes after 6 January");
+    assert.strictEqual(on(2026, 12, 30), "christmas", "its last day");
+    assert.strictEqual(on(2026, 12, 31), null, "New Year's Eve is Riftgate's own look again");
+    assert.strictEqual(on(2027, 1, 1), null);
+    const wish = (y, m, d) => season.newYearOn(at(y, m, d));
+    assert.deepStrictEqual([wish(2026, 12, 30), wish(2026, 12, 31), wish(2027, 1, 1), wish(2027, 1, 6), wish(2027, 1, 7), wish(2027, 12, 31)], [null, 2027, 2027, 2027, null, 2028], "the New Year's wish");
     assert.strictEqual(on(2027, 1, 7), null);
     assert.strictEqual(on(2026, 10, 31), "halloween", "the Hallowed Rift is untouched");
     assert.strictEqual(on(2026, 11, 4), null);
@@ -72,7 +75,7 @@ global.DocumentFragment = class { append() {} prepend() {} };
 
     // the Portuguese for everything the season says
     const pt = (await load("src/app/lang/pt.js")).default;
-    const must = ["The Christmas Rift is open until 6 January. Snow is falling, and there are presents hidden all over Riftgate.", "Advent calendar", "Ho ho ho", "Christmas picks",
+    const must = ["The Christmas Rift is open until 30 December. Snow is falling, and there are presents hidden all over Riftgate.", "Advent calendar", "Ho ho ho", "Christmas picks",
         "Present hunter", "Twenty-four doors", "Jolly", "Christmas Rift", "Hallowed Rift", "Let it snow", "Decorations", "You found a present! {0} of {1}. Inside: {2}", "Bah, humbug!", "You caught the Humbug! Bah, he says.", ...all];
     for (const s of must) assert.ok(pt[s], `Portuguese for ${JSON.stringify(s)}`);
 

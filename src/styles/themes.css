@@ -40,6 +40,10 @@
 
 /* ---- Patterns (also used on theme tiles: same variables) ------------------- */
 [data-pattern] { --pat: color-mix(in srgb, var(--line) 70%, transparent); --pat-2: color-mix(in srgb, var(--amethyst) 22%, transparent); }
+[data-pattern="slate"] { /* the stone Riftgate's logo lies on */
+    --pattern: url("../../assets/slate.jpg");
+    --pattern-size: cover;
+}
 [data-pattern="grid"] {
     --pattern: linear-gradient(var(--pat) 1px, transparent 1px), linear-gradient(90deg, var(--pat) 1px, transparent 1px);
     --pattern-size: 44px 44px;

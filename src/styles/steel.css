@@ -1,0 +1,65 @@
+/* Riftgate — amethyst steel on dark stone: the finish of the default theme, taken
+   from the logo. Brushed metal for what you press, a polished edge that catches
+   the light, matte stone for the page. Only when the theme asks for it
+   (theme.js sets data-finish="steel"); other themes keep their own materials. */
+
+:root[data-finish="steel"] {
+    --grain: repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 2px, rgba(0,0,0,.03) 2px 3px, transparent 3px 4px);
+    /* anodised, for the few things that call you; polished, for the main button and where you are */
+    --steel: linear-gradient(104deg, #4d2c80 0%, #7446b0 24%, #9b6cd2 39%, #7d4dba 52%, #54308a 76%, #7a4cb4 100%);
+    --polish: linear-gradient(104deg, #cdb8e6 0%, #f6f0fc 26%, #d9c6ee 44%, #b99ddb 62%, #efe5f9 84%, #cbb4e6 100%);
+    --edge: inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.42);
+    --edge-soft: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.35);
+    --energy: var(--grain), var(--steel);
+    --metal-text: linear-gradient(178deg, #ffffff 18%, #dccfea 46%, #a893c4 60%, #f1eaf8 84%);
+}
+/* a lamp above the stone, as in the logo's photo */
+:root[data-finish="steel"]:not([data-wallpaper]) .app::after {
+    background: radial-gradient(90% 70% at 22% -8%, rgba(214,200,236,.10), transparent 60%), radial-gradient(70% 60% at 88% 108%, rgba(126,66,196,.16), transparent 65%),
+        linear-gradient(color-mix(in srgb, var(--void) 34%, transparent), color-mix(in srgb, var(--void) 58%, transparent)), var(--pattern, none);
+    background-size: auto, auto, auto, cover; background-position: center;
+}
+
+/* ---- What you press ------------------------------------------------------------------ */
+:root[data-finish="steel"]:is([data-surface="gem"], [data-surface="round"]) {
+    .btn.primary { color: #1b1226; background: var(--grain), var(--polish); box-shadow: var(--edge); text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+    .btn.primary:hover { color: #fff; background: var(--energy); text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+    .rail-foot .today-btn.primary, .rail .rail-foot .today-btn { color: #fff; background: var(--energy); box-shadow: var(--edge); text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+    .btn:not(.primary, .ghost), .icon-btn, .row-arrow { background: var(--grain), linear-gradient(180deg, #39343f, #221f27); box-shadow: var(--edge-soft); }
+    .btn:not(.primary, .ghost):hover { background: var(--grain), linear-gradient(180deg, #4b4455, #2e2935); }
+    .icon-btn:hover, .row-arrow:hover { color: #1b1226; background: var(--grain), var(--polish); }
+    .chip { background: linear-gradient(180deg, #2f2b35, #211e26); box-shadow: var(--edge-soft); }
+    .chip:hover { background: linear-gradient(180deg, #413b4a, #2b2732); }
+    .chip:is([aria-pressed="true"], [aria-selected="true"]) { color: #1b1226; background: var(--grain), var(--polish); box-shadow: var(--edge); }
+    :is(.input, textarea) { background-color: #141217; box-shadow: inset 0 1px 3px rgba(0,0,0,.6), inset 0 -1px 0 rgba(255,255,255,.06); }
+    .input:focus { box-shadow: inset 0 1px 3px rgba(0,0,0,.6), inset 0 -2px 0 var(--amethyst); }
+    :is(.setting, .journal-box, .interest, .services, .promote, .account-box, .studio-panel, .seal-tile, .notice) { background: linear-gradient(180deg, rgba(58,52,66,.55), rgba(30,27,35,.62)); box-shadow: var(--edge-soft); }
+}
+
+/* ---- The frame ------------------------------------------------------------------------ */
+:root[data-finish="steel"] .tb-word > span, :root[data-finish="steel"] .brand-word { background: var(--metal-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-finish="steel"] .tb-word { text-shadow: none; }
+:root[data-finish="steel"] :is(.view-head h1, .stat b, .detail h1) { background: var(--metal-text); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .1em; margin-bottom: -.1em; }
+@media (min-width: 761px) {
+    :root[data-finish="steel"] .app > .rail { background: var(--grain), linear-gradient(100deg, rgba(62,56,71,.86), rgba(30,27,35,.90) 60%, rgba(44,39,51,.88)); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 1px 0 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.5); }
+    :root[data-finish="steel"] .rail .nav-item[aria-current="page"] { color: #1b1226; background: var(--grain), var(--polish); box-shadow: var(--edge); }
+    :root[data-finish="steel"] .search-trigger { box-shadow: inset 0 1px 3px rgba(0,0,0,.5), inset 0 -1px 0 rgba(255,255,255,.08); }
+}
+/* the gem keeps its own steel: a soft shadow under it instead of a neon halo */
+:root[data-finish="steel"] :is(.brand-gem, .about-gem, .account-gem) { filter: var(--logo-filter, none) drop-shadow(0 2px 5px rgba(0,0,0,.55)); animation: none; }
+/* covers lie on the stone; the light around the one you point at is the logo's */
+:root[data-finish="steel"] .card::before { background: linear-gradient(160deg, var(--tc, var(--amethyst)), #7e42c4); }
+:root[data-finish="steel"] .card.lead .card-title { text-shadow: 0 2px 14px rgba(0,0,0,.7); }
+
+/* a theme's tile in Themes shows its metal */
+.theme-tile[data-finish="steel"] .tt-btn { background: linear-gradient(104deg, #cdb8e6, #f6f0fc 30%, #b99ddb 65%, #efe5f9); }
+.theme-tile[data-finish="steel"] .tt-pat { background-size: cover; }
+
+/* ---- The New Year's wish (new-year.js), in any theme ---------------------------------- */
+.ny-wish { align-self: center; flex: none; margin-left: 4px; padding: 3px 10px; font: 650 11.5px/1.35 var(--font); font-stretch: 94%; letter-spacing: .04em; white-space: nowrap; color: var(--void);
+    background: linear-gradient(104deg, var(--amethyst-soft), var(--hi) 42%, var(--amethyst-soft)); clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+    animation: ny-in 700ms var(--ease) both; transition: opacity 260ms; }
+:root[data-tone="light"] .ny-wish { color: #fff; background: var(--amethyst); }
+.app.is-scrolled .ny-wish { opacity: 0; pointer-events: none; }
+@keyframes ny-in { from { opacity: 0; transform: translateX(-8px); } }
+@media (prefers-reduced-motion: reduce) { .ny-wish { animation: none; } }

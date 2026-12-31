@@ -3,7 +3,7 @@
 // Christmassy from your worlds (a game, a film, a series or a book, by what
 // reviewers and players think of it) or a Christmas fact; behind the 24th,
 // Christmas itself. A door missed is still there the next day, until
-// 6 January. Open all 24 for the Twenty-four doors seal. What's behind each
+// 30 December. Open all 24 for the Twenty-four doors seal. What's behind each
 // door is kept, so it's the same every time you look.
 
 import { h, icon, clear, coverSrc } from "../app/dom.js";
@@ -70,7 +70,7 @@ export function openAdvent() {
     const box = h("div.advent-box", null,
         h("div.advent-head", null,
             h("div.grow", null, h("h2", null, "Advent calendar"),
-                h("p", null, "One door a day, from 1 to 24 December. Behind each: something for Christmas from your worlds, or a Christmas fact. Missed one? It waits for you until 6 January.")),
+                h("p", null, "One door a day, from 1 to 24 December. Behind each: something for Christmas from your worlds, or a Christmas fact. Missed one? It waits for you until 30 December.")),
             h("button.icon-btn", { type: "button", "aria-label": "Close", onclick: () => close() }, icon("x"))),
         grid, note);
     const wrap = h("div.advent", { role: "dialog", "aria-modal": "true", "aria-label": "Advent calendar", onclick: (e) => { if (e.target === wrap) close(); } }, box);

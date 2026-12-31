@@ -245,7 +245,7 @@ the app.
 - **Seasonal events**: Riftgate changes with the year for a while, then
   goes back to your theme by itself. The Hallowed Rift, 22 October to
   3 November, with jack-o'-lanterns, candles, cobwebs, bats and a haunted
-  opening. The Christmas Rift, 11 November to 6 January: snow over
+  opening. The Christmas Rift, 11 November to 30 December: snow over
   everything, a garland of lights, holly, a Santa hat on the gem, a tree,
   presents, an elf, a snowman and a fireplace with stockings by the Nexus
   rift, Santa's sleigh crossing the opening in front of the gem (with sleigh

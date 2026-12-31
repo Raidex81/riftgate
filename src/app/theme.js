@@ -124,6 +124,7 @@ export function apply(t) {
     root.dataset.surface = SURFACES.some((s) => s.id === t.surface) ? t.surface : "gem";
     root.dataset.pattern = PATTERNS.includes(t.pattern) ? t.pattern : "none";
     root.dataset.tone = t.tone === "light" ? "light" : "dark";
+    if (t.finish === "steel" && t.tone !== "light") root.dataset.finish = "steel"; else delete root.dataset.finish; // brushed metal (steel.css)
     root.dataset.glow = String(clamp(t.glow, 0, 2, 1));
     current = wp;
     if (wp) {
@@ -165,7 +166,7 @@ export async function shrink(src, max = 2560, maxChars = 4e6, quality = .88) {
 export function tile(t, { thumb } = {}) {
     const vars = tokens(t);
     const wp = thumb || (t.wallpaper && t.wallpaper.src) || null;
-    const el = h("div.theme-tile", { dataset: { surface: t.surface || "gem", pattern: t.pattern || "none", tone: t.tone || "dark" }, "aria-hidden": "true" },
+    const el = h("div.theme-tile", { dataset: { surface: t.surface || "gem", pattern: t.pattern || "none", tone: t.tone || "dark", finish: t.finish || "" }, "aria-hidden": "true" },
         h("div.tt-bg", { style: wp ? { backgroundImage: `url("${/^https?:/i.test(wp) ? coverSrc(wp) : wp}")` } : null }),
         h("div.tt-pat"),
         h("div.tt-rail", null, h("i"), h("i"), h("i")),
@@ -185,7 +186,7 @@ export function draft(from) {
         id: null, name: from ? `${base.name} (mine)` : "My theme", tone: base.tone || "dark", surface: base.surface || "gem",
         pattern: base.pattern || "none", font: base.font || "rift", glow: base.glow ?? 1, onAccent: base.onAccent || "#ffffff",
         colors: { ...D, ...(base.colors || {}) }, wallpaper: base.wallpaper ? { ...base.wallpaper } : null, basedOn: base.id || null,
-        ...(base.season ? { season: base.season } : {})
+        ...(base.season ? { season: base.season } : {}), ...(base.finish ? { finish: base.finish } : {})
     }));
 }
 
@@ -199,13 +200,13 @@ export function paletteFrom(accent, tone = "dark") {
         ? { bg: H(95, 30), panel: H(97, 30), card: "#ffffff", hover: H(91, 35), line: H(84, 30), accent: hex, accent2: second, text: H(14, 30), muted: H(42, 15) }
         : { bg: H(4, 40), panel: H(8, 42), card: H(11, 40), hover: H(15, 40), line: H(21, 38), accent: hex, accent2: second, text: H(94, 60), muted: H(65, 18) };
 }
-// The logo is violet (hue 266): turn it to the theme's accent hue, and
+// The logo is violet (hue 267, saturation 59): turn it to the theme's accent hue, and
 // drain it for grey accents (Mono Noir)
 function logoFilterFor(accent) {
     if (!/^#[0-9a-f]{6}$/i.test(accent)) return "none";
     const [hh, ss] = hsl(accent);
-    const turn = ((hh - 266) % 360 + 360) % 360;
-    return `hue-rotate(${turn}deg) saturate(${Math.max(0, Math.min(1.3, ss / 85)).toFixed(2)})`;
+    const turn = ((hh - 267) % 360 + 360) % 360;
+    return `hue-rotate(${turn}deg) saturate(${Math.max(0, Math.min(1.5, ss / 59)).toFixed(2)})`;
 }
 function hsl(hex) {
     let r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
